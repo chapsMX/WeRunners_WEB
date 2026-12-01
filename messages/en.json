@@ -728,7 +728,8 @@
     "subtitle": "Running clubs from around the world, ranked by the kilometers their runners log. One runner, one club: every kilometer counts for theirs.",
     "tabs": {
       "month": "This month",
-      "week": "This week"
+      "week": "This week",
+      "past": "Past months"
     },
     "colClub": "Club",
     "colRunners": "Runners",
@@ -737,7 +738,8 @@
     "yourClub": "Your club",
     "empty": {
       "month": "No kilometers yet this month. The first run puts a club at #1.",
-      "week": "No kilometers yet this week. The first run puts a club at #1."
+      "week": "No kilometers yet this week. The first run puts a club at #1.",
+      "closed": "No kilometers counted for any club in {month}."
     },
     "footnote": "Only runs recorded by a device count, from the day a runner joins their club. Weeks start on Monday and months on the 1st (UTC).",
     "share": "Share",
@@ -748,8 +750,14 @@
       "eyebrow": "Running clubs worldwide",
       "subtitle": "Every kilometer counts for one club.",
       "top": "Top clubs this month",
-      "empty": "The first run puts a club at #1."
-    }
+      "empty": "The first run puts a club at #1.",
+      "topMonth": "Final standings · {month}"
+    },
+    "pickMonth": "Pick a month",
+    "final": "Final standings",
+    "shareTextMonth": "Final standings for {month}: running clubs ranked by kilometers on @w3runn3rs. Where did yours finish?",
+    "metaTitleMonth": "{month} final standings · Running club leaderboard · We Runners",
+    "metaDescriptionMonth": "How running clubs from around the world finished {month}, ranked by the kilometers their runners logged."
   },
   "worldRank": {
     "ranked": "#{rank} of {clubs} clubs worldwide this month",

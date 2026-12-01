@@ -1,14 +1,21 @@
 import type { NextRequest } from "next/server"
 import en from "@/messages/en.json"
 import es from "@/messages/es.json"
-import { getClubLeaderboard } from "@/lib/leaderboard"
+import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
 import { HeroCard, localImage, ogLang, ogResponse } from "@/lib/og"
 
-// Share image for /leaderboard (?lang=en|es): hero photo, title and this month's top 3.
+// Share image for /leaderboard (?lang=en|es): hero photo, title and this month's
+// top 3 — or a closed month's final top 3 (?month=YYYY-MM).
 export async function GET(request: NextRequest) {
   const lang = ogLang(request.nextUrl.searchParams.get("lang"))
   const t = (lang === "es" ? es : en).leaderboard
-  const [bg, board] = await Promise.all([localImage("/images/fondoHero.jpg"), getClubLeaderboard("month")])
+  const month = parseLeaderboardMonth(request.nextUrl.searchParams.get("month"))
+  const [bg, board] = await Promise.all([
+    localImage("/images/fondoHero.jpg"),
+    month ? getMonthLeaderboard(month) : getClubLeaderboard("month"),
+  ])
+  const monthName = month?.start.toLocaleDateString(lang, { month: "long", year: "numeric", timeZone: "UTC" })
+  const topLabel = monthName ? t.og.topMonth.replace("{month}", monthName) : t.og.top
   const top = board.rows.filter((r) => r.rank != null).slice(0, 3)
   const km = (m: number) => `${Math.round(m / 1000).toLocaleString(lang)} km`
 
@@ -17,12 +24,12 @@ export async function GET(request: NextRequest) {
       bg={bg}
       eyebrow={t.og.eyebrow}
       titleA={t.title}
-      subtitle={top.length ? undefined : `${t.og.subtitle} ${t.og.empty}`}
-      footer="app.w3runn3rs.com/leaderboard"
+      subtitle={top.length ? undefined : month ? t.og.subtitle : `${t.og.subtitle} ${t.og.empty}`}
+      footer={`app.w3runn3rs.com/leaderboard${month ? `?month=${month.key}` : ""}`}
       extra={
         top.length ? (
           <div style={{ display: "flex", flexDirection: "column", marginTop: 30, gap: 10 }}>
-            <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: 2 }}>{t.og.top}</div>
+            <div style={{ display: "flex", fontSize: 24, color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: 2 }}>{topLabel}</div>
             {top.map((r) => (
               <div key={r.club.id} style={{ display: "flex", alignItems: "center", fontSize: 36, color: "white" }}>
                 <span style={{ display: "flex", width: 64, color: "#63f807", fontWeight: 700 }}>#{r.rank}</span>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/prisma"
 import { APP_URL } from "@/lib/share"
+import { getLeaderboardMonths } from "@/lib/leaderboard"
 
 // robots.txt and sitemap.xml for app.w3runn3rs.com. One deployment serves both
 // hosts, so app/robots.ts and app/sitemap.ts pick these on the app host and the
@@ -37,10 +38,11 @@ export function appRobots(): MetadataRoute.Robots {
   }
 }
 
-// Public pages: the club directory, the leaderboard, every active club and
-// every runner profile. Run cards (/r/) and follower lists are noindex.
+// Public pages: the club directory, the leaderboard (and each closed month's
+// final standings), every active club and every runner profile. Run cards (/r/) and follower lists are noindex.
 export async function appSitemap(): Promise<MetadataRoute.Sitemap> {
-  const [clubs, users] = await Promise.all([
+  const [months, clubs, users] = await Promise.all([
+    getLeaderboardMonths(),
     prisma.club.findMany({ where: { active: true }, select: { slug: true, updatedAt: true }, orderBy: { createdAt: "asc" } }),
     prisma.user.findMany({
       where: { username: { not: null } },
@@ -53,6 +55,12 @@ export async function appSitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${APP_URL}/clubs`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${APP_URL}/leaderboard`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    ...months.map((m) => ({
+      url: `${APP_URL}/leaderboard?month=${m.key}`,
+      lastModified: m.end,
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
     ...clubs.map((c) => ({
       url: `${APP_URL}/clubs/${c.slug}`,
       lastModified: c.updatedAt,
