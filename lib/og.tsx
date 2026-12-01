@@ -51,11 +51,18 @@ function getSharp(): Promise<Sharp | null> {
   return sharpPromise
 }
 
-async function toDataUri(buffer: Buffer, contentType: string, resize?: { width: number; height: number }): Promise<string | null> {
+async function toDataUri(
+  buffer: Buffer,
+  contentType: string,
+  resize?: { width: number; height: number },
+  keepAlpha = false
+): Promise<string | null> {
   const sharp = await getSharp()
   if (sharp) {
     let img = sharp(buffer, { failOn: "none" }).rotate()
     if (resize) img = img.resize(resize.width, resize.height, { fit: "cover" })
+    // PNG keeps a logo's transparency (overlays); JPEG is lighter for photos.
+    if (keepAlpha) return `data:image/png;base64,${(await img.png().toBuffer()).toString("base64")}`
     const out = await img.jpeg({ quality: 80 }).toBuffer()
     return `data:image/jpeg;base64,${out.toString("base64")}`
   }
@@ -76,13 +83,17 @@ export async function localImage(publicPath: string, size: { width: number; heig
 }
 
 /** A remote image (avatar, club banner/logo). null if it can't be loaded in time. */
-export async function remoteImage(url: string | null | undefined, resize: { width: number; height: number }): Promise<string | null> {
+export async function remoteImage(
+  url: string | null | undefined,
+  resize: { width: number; height: number },
+  opts: { keepAlpha?: boolean } = {}
+): Promise<string | null> {
   if (!url || !/^https:\/\//.test(url)) return null
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) })
     if (!res.ok) return null
     const buffer = Buffer.from(await res.arrayBuffer())
-    return await toDataUri(buffer, res.headers.get("content-type") ?? "", resize)
+    return await toDataUri(buffer, res.headers.get("content-type") ?? "", resize, opts.keepAlpha)
   } catch {
     return null
   }
