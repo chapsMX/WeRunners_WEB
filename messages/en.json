@@ -751,7 +751,8 @@
       "subtitle": "Every kilometer counts for one club.",
       "top": "Top clubs this month",
       "empty": "The first run puts a club at #1.",
-      "topMonth": "Final standings · {month}"
+      "topMonth": "Final standings · {month}",
+      "liveMonth": "Live · {month}"
     },
     "pickMonth": "Pick a month",
     "final": "Final standings",
