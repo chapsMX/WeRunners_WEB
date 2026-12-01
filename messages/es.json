@@ -728,7 +728,8 @@
     "subtitle": "Clubes de corredores de todo el mundo, ordenados por los kilómetros que corren sus integrantes. Un corredor, un club: cada kilómetro cuenta para el suyo.",
     "tabs": {
       "month": "Este mes",
-      "week": "Esta semana"
+      "week": "Esta semana",
+      "past": "Meses anteriores"
     },
     "colClub": "Club",
     "colRunners": "Corredores",
@@ -737,7 +738,8 @@
     "yourClub": "Tu club",
     "empty": {
       "month": "Todavía no hay kilómetros este mes. La primera corrida pone a un club en el #1.",
-      "week": "Todavía no hay kilómetros esta semana. La primera corrida pone a un club en el #1."
+      "week": "Todavía no hay kilómetros esta semana. La primera corrida pone a un club en el #1.",
+      "closed": "Ningún club sumó kilómetros en {month}."
     },
     "footnote": "Solo cuentan las corridas grabadas por un dispositivo, desde el día en que el corredor se une a su club. La semana empieza el lunes y el mes el día 1 (UTC).",
     "share": "Compartir",
@@ -748,8 +750,14 @@
       "eyebrow": "Clubes de corredores del mundo",
       "subtitle": "Cada kilómetro cuenta para un club.",
       "top": "Top clubes del mes",
-      "empty": "La primera corrida pone a un club en el #1."
-    }
+      "empty": "La primera corrida pone a un club en el #1.",
+      "topMonth": "Resultados finales · {month}"
+    },
+    "pickMonth": "Elige un mes",
+    "final": "Resultados finales",
+    "shareTextMonth": "Resultados finales de {month}: clubes de corredores ordenados por kilómetros en @w3runn3rs. ¿En qué lugar quedó el tuyo?",
+    "metaTitleMonth": "Resultados finales de {month} · Leaderboard de clubes de corredores · We Runners",
+    "metaDescriptionMonth": "Así cerraron {month} los clubes de corredores de todo el mundo, ordenados por los kilómetros de sus corredores."
   },
   "worldRank": {
     "ranked": "#{rank} de {clubs} clubes en el mundo este mes",

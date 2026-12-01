@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { countryName } from "@/lib/countries"
@@ -9,17 +10,36 @@ import { APP_URL, shareLinks } from "@/lib/share"
 import type { ClubLeaderboard, LeaderboardPeriod } from "@/lib/leaderboard"
 import { ShareButtons } from "../ShareButtons"
 
-/** Global club leaderboard: tabs (month / week), ranked clubs, then clubs without km. */
-export function ClubLeaderboardView({ board, myClubId }: { board: ClubLeaderboard; myClubId: string | null }) {
+const monthStart = (key: string) => new Date(`${key}-01T00:00:00Z`)
+// "noviembre de 2026" → "Noviembre de 2026" when it stands alone (labels, picker).
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/**
+ * Global club leaderboard: tabs (month / week) + past months, ranked clubs, then
+ * clubs without km (live periods only; a closed month lists just its finishers).
+ */
+export function ClubLeaderboardView({
+  board,
+  months,
+  myClubId,
+}: {
+  board: ClubLeaderboard
+  /** Closed months with km ("2026-11"), newest first. */
+  months: string[]
+  myClubId: string | null
+}) {
   const t = useTranslations("leaderboard")
   const locale = useLocale()
+  const router = useRouter()
+  const monthName = (start: Date) => start.toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" })
   const km = (m: number, digits = 1) =>
     `${(m / 1000).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })} km`
 
   const start = new Date(board.start)
-  const periodLabel =
-    board.period === "month"
-      ? start.toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" })
+  const periodLabel = board.month
+    ? `${cap(monthName(start))} · ${t("final")}`
+    : board.period === "month"
+      ? monthName(start)
       : `${start.toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })} – ${new Date(
           start.getTime() + 6 * 86_400_000
         ).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })}`
@@ -28,10 +48,10 @@ export function ClubLeaderboardView({ board, myClubId }: { board: ClubLeaderboar
     <Link
       key={period}
       href={period === "month" ? "/leaderboard" : "/leaderboard?period=week"}
-      aria-current={board.period === period ? "page" : undefined}
+      aria-current={!board.month && board.period === period ? "page" : undefined}
       className={cn(
         "border px-4 py-2 text-sm font-semibold transition-colors",
-        board.period === period
+        !board.month && board.period === period
           ? "border-brand-green bg-brand-green text-brand-navy"
           : "border-line text-muted hover:border-brand-green hover:text-brand-green"
       )}
@@ -50,7 +70,10 @@ export function ClubLeaderboardView({ board, myClubId }: { board: ClubLeaderboar
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-muted">{t("share")}</span>
           <ShareButtons
-            links={shareLinks(t("shareText"), `${APP_URL}/leaderboard${locale === "es" ? "?lang=es" : ""}`)}
+            links={shareLinks(
+              board.month ? t("shareTextMonth", { month: monthName(start) }) : t("shareText"),
+              `${APP_URL}/leaderboard${board.month ? `?month=${board.month}${locale === "es" ? "&lang=es" : ""}` : locale === "es" ? "?lang=es" : ""}`
+            )}
             labels={{ x: t("shareX"), farcaster: t("shareFarcaster") }}
           />
         </div>
@@ -58,12 +81,32 @@ export function ClubLeaderboardView({ board, myClubId }: { board: ClubLeaderboar
 
       <div className="flex flex-wrap items-center gap-3">
         <nav className="flex gap-2">{["month", "week"].map((p) => tab(p as LeaderboardPeriod))}</nav>
+        {months.length > 0 && (
+          <select
+            aria-label={t("pickMonth")}
+            value={board.month ?? ""}
+            onChange={(e) => e.target.value && router.push(`/leaderboard?month=${e.target.value}`)}
+            className={cn(
+              "border bg-surface-alt/40 px-3 py-2 text-sm font-semibold transition-colors focus:outline-none",
+              board.month ? "border-brand-green text-brand-green" : "border-line text-muted hover:border-brand-green"
+            )}
+          >
+            <option value="" disabled>
+              {t("tabs.past")}
+            </option>
+            {months.map((key) => (
+              <option key={key} value={key}>
+                {cap(monthName(monthStart(key)))}
+              </option>
+            ))}
+          </select>
+        )}
         <span className="text-sm text-muted">{periodLabel}</span>
       </div>
 
       {board.rankedClubs === 0 && (
         <p className="border border-dashed border-line bg-surface-alt/30 p-4 text-center text-sm text-muted">
-          {t(`empty.${board.period}`)}
+          {board.month ? t("empty.closed", { month: monthName(start) }) : t(`empty.${board.period}`)}
         </p>
       )}
 

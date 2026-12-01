@@ -15,6 +15,44 @@ export function parseLeaderboardPeriod(value: unknown): LeaderboardPeriod {
   return value === "week" ? "week" : "month"
 }
 
+/** A closed month ("2026-11"): [start, end) in UTC. */
+export type LeaderboardMonth = { key: string; start: Date; end: Date }
+
+function monthOf(year: number, monthIndex: number): LeaderboardMonth {
+  const start = new Date(Date.UTC(year, monthIndex, 1))
+  const end = new Date(Date.UTC(year, monthIndex + 1, 1))
+  return { key: `${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}`, start, end }
+}
+
+/** ?month=YYYY-MM → that month, only if it's already closed (before the current one). */
+export function parseLeaderboardMonth(value: unknown, now = new Date()): LeaderboardMonth | null {
+  if (typeof value !== "string") return null
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value)
+  if (!m) return null
+  const month = monthOf(Number(m[1]), Number(m[2]) - 1)
+  return month.end <= leaderboardPeriodStart("month", now) ? month : null
+}
+
+/** Closed months with counted km, newest first (the "Past months" picker). */
+export async function getLeaderboardMonths(now = new Date(), db: Db = prisma): Promise<LeaderboardMonth[]> {
+  const first = await db.activity.findFirst({
+    where: { countsForLeaderboard: true, clubId: { not: null } },
+    orderBy: { activityDate: "asc" },
+    select: { activityDate: true },
+  })
+  if (!first) return []
+  const current = leaderboardPeriodStart("month", now)
+  const months: LeaderboardMonth[] = []
+  for (
+    let month = monthOf(first.activityDate.getUTCFullYear(), first.activityDate.getUTCMonth());
+    month.end <= current;
+    month = monthOf(month.start.getUTCFullYear(), month.start.getUTCMonth() + 1)
+  ) {
+    months.unshift(month)
+  }
+  return months
+}
+
 /** First instant of the period in UTC (week starts on Monday). */
 export function leaderboardPeriodStart(period: LeaderboardPeriod, now = new Date()): Date {
   if (period === "month") return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
@@ -46,6 +84,8 @@ export type ClubLeaderboardRow = {
 export type ClubLeaderboard = {
   period: LeaderboardPeriod
   start: Date
+  /** Set for a closed month (final standings); null = the live, current period. */
+  month: string | null
   rows: ClubLeaderboardRow[]
   /** Clubs with counted km in the period. */
   rankedClubs: number
@@ -85,7 +125,18 @@ export async function getClubLeaderboard(
   db: Db = prisma
 ): Promise<ClubLeaderboard> {
   const start = leaderboardPeriodStart(period, now)
-  const where = { countsForLeaderboard: true, clubId: { not: null }, activityDate: { gte: start } }
+  const rows = await rankedRows(db, { gte: start })
+  return { period, start, month: null, rows, rankedClubs: rows.filter((r) => r.rank != null).length }
+}
+
+/** Final standings of a closed month: only the clubs that logged km in it. */
+export async function getMonthLeaderboard(month: LeaderboardMonth, db: Db = prisma): Promise<ClubLeaderboard> {
+  const rows = (await rankedRows(db, { gte: month.start, lt: month.end })).filter((r) => r.rank != null)
+  return { period: "month", start: month.start, month: month.key, rows, rankedClubs: rows.length }
+}
+
+async function rankedRows(db: Db, activityDate: { gte: Date; lt?: Date }): Promise<ClubLeaderboardRow[]> {
+  const where = { countsForLeaderboard: true, clubId: { not: null }, activityDate }
   const [clubs, perClub, perRunner] = await Promise.all([
     db.club.findMany({
       where: { active: true },
@@ -103,8 +154,7 @@ export async function getClubLeaderboard(
     totals.set(c.clubId, { meters: c._sum.distanceMeters ?? 0, activities: c._count, runners: runners.get(c.clubId) ?? 0 })
   }
 
-  const rows = rankClubs(clubs, totals)
-  return { period, start, rows, rankedClubs: rows.filter((r) => r.rank != null).length }
+  return rankClubs(clubs, totals)
 }
 
 /** A club's place on the board (dashboard hero, club page badge). */
