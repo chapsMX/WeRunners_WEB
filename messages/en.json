@@ -205,7 +205,9 @@
       "shareText": "I just logged {dist} to {club} using @w3runn3rs, the global hub for running clubs.",
       "shareTextNoClub": "I just logged {dist} using @w3runn3rs, the global hub for running clubs.",
       "shareX": "Share on X",
-      "shareFarcaster": "Share on Farcaster"
+      "shareFarcaster": "Share on Farcaster",
+      "shareFacebook": "Share on Facebook",
+      "shareQuilcast": "Share on Quilcast"
     },
     "records": {
       "title": "Personal records",
@@ -659,7 +661,6 @@
       "noRuns": "no runs yet",
       "ran": "ran {date}",
       "received": "received {date}",
-      "counts": "Counts",
       "excluded": {
         "MANUAL": "Manual",
         "WEB_UPLOAD": "Web upload",
@@ -684,7 +685,14 @@
         "retry": "Retry",
         "retrying": "Retrying…",
         "retryFailed": "Retry failed"
-      }
+      },
+      "viewRun": "Open the run page",
+      "shareText": "{runner} ran {dist} for {club} on @w3runn3rs, the global hub for running clubs.",
+      "shareTextNoClub": "{runner} ran {dist} on @w3runn3rs, the global hub for running clubs.",
+      "shareX": "Share on X",
+      "shareFacebook": "Share on Facebook",
+      "shareFarcaster": "Share on Farcaster",
+      "shareQuilcast": "Share on Quilcast"
     },
     "ambassadors": {
       "total": "Applications",
@@ -966,7 +974,9 @@
     "shareTextNoClub": "I just ran {dist} on @w3runn3rs, the global hub for running clubs.",
     "shareX": "Share on X",
     "shareFarcaster": "Share on Farcaster",
-    "noRoute": "This run has no GPS route (treadmill or no signal), so the card shows the distance instead."
+    "noRoute": "This run has no GPS route (treadmill or no signal), so the card shows the distance instead.",
+    "shareFacebook": "Share on Facebook",
+    "shareQuilcast": "Share on Quilcast"
   },
   "clubInvite": {
     "copy": "Copy link",

@@ -205,7 +205,9 @@
       "shareText": "Acabo de sumar {dist} a {club} con @w3runn3rs, el hub global de clubes de corredores.",
       "shareTextNoClub": "Acabo de registrar {dist} con @w3runn3rs, el hub global de clubes de corredores.",
       "shareX": "Compartir en X",
-      "shareFarcaster": "Compartir en Farcaster"
+      "shareFarcaster": "Compartir en Farcaster",
+      "shareFacebook": "Compartir en Facebook",
+      "shareQuilcast": "Compartir en Quilcast"
     },
     "records": {
       "title": "Récords personales",
@@ -659,7 +661,6 @@
       "noRuns": "sin carreras",
       "ran": "corrió el {date}",
       "received": "llegó el {date}",
-      "counts": "Cuenta",
       "excluded": {
         "MANUAL": "Manual",
         "WEB_UPLOAD": "Subida web",
@@ -684,7 +685,14 @@
         "retry": "Reintentar",
         "retrying": "Reintentando…",
         "retryFailed": "No se pudo reintentar"
-      }
+      },
+      "viewRun": "Abrir la página de la carrera",
+      "shareText": "{runner} corrió {dist} para {club} en @w3runn3rs, el hub global de clubes de corredores.",
+      "shareTextNoClub": "{runner} corrió {dist} en @w3runn3rs, el hub global de clubes de corredores.",
+      "shareX": "Compartir en X",
+      "shareFacebook": "Compartir en Facebook",
+      "shareFarcaster": "Compartir en Farcaster",
+      "shareQuilcast": "Compartir en Quilcast"
     },
     "ambassadors": {
       "total": "Aplicaciones",
@@ -966,7 +974,9 @@
     "shareTextNoClub": "Acabo de correr {dist} en @w3runn3rs, el hub global de clubes de corredores.",
     "shareX": "Compartir en X",
     "shareFarcaster": "Compartir en Farcaster",
-    "noRoute": "Esta corrida no tiene ruta GPS (caminadora o sin señal), así que la tarjeta muestra la distancia."
+    "noRoute": "Esta corrida no tiene ruta GPS (caminadora o sin señal), así que la tarjeta muestra la distancia.",
+    "shareFacebook": "Compartir en Facebook",
+    "shareQuilcast": "Compartir en Quilcast"
   },
   "clubInvite": {
     "copy": "Copiar link",

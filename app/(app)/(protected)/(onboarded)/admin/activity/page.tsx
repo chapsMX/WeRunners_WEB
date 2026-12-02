@@ -6,6 +6,12 @@ import { formatDistance, formatDuration } from "@/lib/format"
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 import { RetryEventButton } from "@/components/app/admin/RetryEventButton"
 import { getOpsHealth } from "@/lib/ops-health"
+import { APP_URL, runShareLinks } from "@/lib/share"
+import { runPath } from "@/lib/run-card"
+import { ShareButtons } from "@/components/app/ShareButtons"
+
+/** How a runner is named in the admin's share text: @username, else their name. */
+const runnerTag = (r: { name: string; username: string | null }) => (r.username ? `@${r.username}` : r.name)
 
 const SOURCE: Record<string, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto", COROS: "Coros", MANUAL: "Manual" }
 
@@ -103,18 +109,32 @@ export default async function AdminActivityPage() {
                     {a.deviceName && a.deviceName !== "unknown" ? ` (${a.deviceName})` : ""} · {t("received", { date: dateTime(a.createdAt) })}
                   </p>
                 </div>
-                <span
-                  className={
-                    a.counts
-                      ? "border border-brand-green/50 bg-brand-green/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-brand-green"
-                      : "border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted"
-                  }
-                  title={a.exclusionReason ?? undefined}
-                >
-                  {a.counts ? t("counts") : t(`excluded.${a.exclusionReason ?? "UNKNOWN"}`)}
-                </span>
+                {/* Only runs that don't count get a tag (why). */}
+                {!a.counts && (
+                  <span className="border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted" title={a.exclusionReason ?? undefined}>
+                    {t(`excluded.${a.exclusionReason ?? "UNKNOWN"}`)}
+                  </span>
+                )}
                 <span className="w-20 text-right text-sm text-muted">{formatDuration(a.durationSeconds)}</span>
-                <span className="w-20 text-right text-sm font-bold text-foreground">{formatDistance(a.distanceMeters)}</span>
+                <a
+                  href={runPath(a)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t("viewRun")}
+                  className="w-20 text-right text-sm font-bold text-foreground underline-offset-2 hover:text-brand-green hover:underline"
+                >
+                  {formatDistance(a.distanceMeters)}
+                </a>
+                <ShareButtons
+                  links={runShareLinks(
+                    a.clubName
+                      ? t("shareText", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters), club: a.clubName })
+                      : t("shareTextNoClub", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters) }),
+                    `${APP_URL}${runPath(a)}`,
+                    "share_admin"
+                  )}
+                  labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
+                />
               </li>
             ))}
           </ul>

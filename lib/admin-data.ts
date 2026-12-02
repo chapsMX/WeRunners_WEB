@@ -138,6 +138,8 @@ export type ActiveUserRow = {
 
 export type LatestActivityRow = {
   id: string
+  /** Short share code: public page at /r/<shortId> (else /runs/<id>). */
+  shortId: string | null
   runner: { name: string; username: string | null }
   clubName: string | null
   distanceMeters: number
@@ -176,6 +178,7 @@ export async function getActivityOverview(db: Db = prisma) {
       take: ADMIN_LATEST_ACTIVITIES,
       select: {
         id: true,
+        shortId: true,
         distanceMeters: true,
         durationSeconds: true,
         activityDate: true,
@@ -220,6 +223,7 @@ export async function getActivityOverview(db: Db = prisma) {
     latest: latest.map(
       (a): LatestActivityRow => ({
         id: a.id,
+        shortId: a.shortId,
         runner: { name: a.user.name || "Runner", username: a.user.username },
         clubName: a.club?.name ?? null,
         distanceMeters: a.distanceMeters,

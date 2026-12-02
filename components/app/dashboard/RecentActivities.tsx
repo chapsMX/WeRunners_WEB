@@ -11,7 +11,7 @@ import {
 import type { ActivityRow } from "@/lib/dashboard-data"
 import { ActivityIcon } from "../icons"
 import Link from "next/link"
-import { APP_URL, shareLinks } from "@/lib/share"
+import { APP_URL, runShareLinks } from "@/lib/share"
 
 const runPath = (a: { id: string; shortId: string | null }) => (a.shortId ? `/r/${a.shortId}` : `/runs/${a.id}`)
 import { ShareButtons } from "../ShareButtons"
@@ -103,12 +103,13 @@ export function RecentActivities({
                   // The link is the run's card page: its preview shows the route + stats.
                   const club = a.clubName ?? clubName
                   const dist = formatDistance(a.distanceMeters)
-                  return shareLinks(
+                  return runShareLinks(
                     club ? t("shareText", { dist, club }) : t("shareTextNoClub", { dist }),
-                    `${APP_URL}${runPath(a)}`
+                    `${APP_URL}${runPath(a)}`,
+                    "share_user"
                   )
                 })()}
-                labels={{ x: t("shareX"), farcaster: t("shareFarcaster") }}
+                labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
               />
             </li>
           ))}

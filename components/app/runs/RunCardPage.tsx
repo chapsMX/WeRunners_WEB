@@ -4,7 +4,7 @@ import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { shareMetadata } from "@/lib/app-share-metadata"
 import { runPath, runStats, type RunCardData } from "@/lib/run-card"
-import { APP_URL, shareLinks } from "@/lib/share"
+import { APP_URL, runShareLinks } from "@/lib/share"
 import { ShareButtons } from "@/components/app/ShareButtons"
 
 const km = (m: number) => `${(m / 1000).toFixed(2)} km`
@@ -73,11 +73,12 @@ export async function RunCardPage({ run }: { run: RunCardData }) {
         <span className="ml-auto flex items-center gap-2">
           <span className="text-xs font-medium text-muted">{t("share")}</span>
           <ShareButtons
-            links={shareLinks(
+            links={runShareLinks(
               run.club ? t("shareText", { dist, club: run.club.name }) : t("shareTextNoClub", { dist }),
-              `${APP_URL}${runPath(run)}`
+              `${APP_URL}${runPath(run)}`,
+              "share_user"
             )}
-            labels={{ x: t("shareX"), farcaster: t("shareFarcaster") }}
+            labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
           />
         </span>
       </div>
