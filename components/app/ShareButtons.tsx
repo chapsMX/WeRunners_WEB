@@ -1,16 +1,19 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { FarcasterIcon, XIcon } from "@/components/ui/SocialIcons"
+import { FacebookIcon, FarcasterIcon, QuilcastIcon, XIcon } from "@/components/ui/SocialIcons"
 
-/** X + Farcaster share buttons. `tone="light"` for use over images (banner). */
+/**
+ * Share buttons: X + Farcaster, plus Facebook and Quilcast when their links are
+ * given (run shares). `tone="light"` for use over images (banner).
+ */
 export function ShareButtons({
   links,
   labels,
   tone = "default",
 }: {
-  links: { x: string; farcaster: string }
-  labels: { x: string; farcaster: string }
+  links: { x: string; farcaster: string; facebook?: string; quilcast?: string | null }
+  labels: { x: string; farcaster: string; facebook?: string; quilcast?: string }
   tone?: "default" | "light"
 }) {
   const cls = cn(
@@ -24,9 +27,19 @@ export function ShareButtons({
       <a href={links.x} target="_blank" rel="noopener noreferrer" aria-label={labels.x} title={labels.x} className={cls}>
         <XIcon size={14} />
       </a>
+      {links.facebook && (
+        <a href={links.facebook} target="_blank" rel="noopener noreferrer" aria-label={labels.facebook ?? "Facebook"} title={labels.facebook ?? "Facebook"} className={cls}>
+          <FacebookIcon size={14} />
+        </a>
+      )}
       <a href={links.farcaster} target="_blank" rel="noopener noreferrer" aria-label={labels.farcaster} title={labels.farcaster} className={cls}>
         <FarcasterIcon size={14} />
       </a>
+      {links.quilcast && (
+        <a href={links.quilcast} target="_blank" rel="noopener noreferrer" aria-label={labels.quilcast ?? "Quilcast"} title={labels.quilcast ?? "Quilcast"} className={cls}>
+          <QuilcastIcon size={14} />
+        </a>
+      )}
     </span>
   )
 }
