@@ -16,7 +16,8 @@ export default function SignInForm({
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard"
 
-  const [mode, setMode] = useState<Mode>(inviteClub ? "signup" : "signin")
+  // ?mode=signup (e.g. the admin's account invite email) opens on "create account".
+  const [mode, setMode] = useState<Mode>(inviteClub || searchParams.get("mode") === "signup" ? "signup" : "signin")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [name, setName] = useState("")

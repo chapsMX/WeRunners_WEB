@@ -9,14 +9,17 @@ export function darkEmailLayout({
   cta,
   afterCtaHtml = "",
   showSocials = true,
+  lang = "en",
 }: {
   title: string;
-  emoji: string;
-  heading: string;
+  /** Emoji + heading on top of the card; leave both out for a plain letter. */
+  emoji?: string;
+  heading?: string;
   bodyHtml: string;
   cta?: { href: string; label: string };
   afterCtaHtml?: string;
   showSocials?: boolean;
+  lang?: string;
 }): string {
   const ctaHtml = cta
     ? `
@@ -49,7 +52,7 @@ export function darkEmailLayout({
 
   return /* html */ `
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -67,8 +70,8 @@ export function darkEmailLayout({
           </tr>
           <tr>
             <td style="background-color:#111827;border:1px solid #1f2937;border-radius:16px;padding:40px 36px;">
-              <p style="margin:0 0 16px;font-size:48px;text-align:center;">${emoji}</p>
-              <h1 style="margin:0 0 12px;font-size:28px;font-weight:800;color:#ffffff;text-align:center;line-height:1.2;">${heading}</h1>
+              ${emoji ? `<p style="margin:0 0 16px;font-size:48px;text-align:center;">${emoji}</p>` : ""}
+              ${heading ? `<h1 style="margin:0 0 12px;font-size:28px;font-weight:800;color:#ffffff;text-align:center;line-height:1.2;">${heading}</h1>` : ""}
               ${bodyHtml}
               ${ctaHtml}
               ${afterCtaHtml}

@@ -1,4 +1,5 @@
 // Server-only: data for the superadmin panel's Waitlist and Activity tabs.
+import type { OutreachType } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { connectedWatches, getAccessStatus, normalizeEmail, type AccessState } from "@/lib/admin/access-status"
 
@@ -33,6 +34,8 @@ export type AccessRow = WaitlistRow &
       clubName: string | null
       watches: ("GARMIN" | "POLAR")[]
     } | null
+    /** From outreach_emails: emails that went out (SENT) and the last one. */
+    outreach: { sent: number; attempts: number; last: { sentAt: Date; type: OutreachType } | null }
   }
 
 /**
@@ -60,6 +63,21 @@ export async function getWaitlistOverview(db: Db = prisma) {
     },
   })
   const byEmail = new Map(users.map((u) => [normalizeEmail(u.email), u]))
+  const outreach = await db.outreachEmail.findMany({
+    where: { waitlistEntryId: { in: entries.filter((e) => e.betaAccess).map((e) => e.id) } },
+    orderBy: { sentAt: "desc" },
+    select: { waitlistEntryId: true, sentAt: true, type: true, status: true },
+  })
+  const outreachByEntry = new Map<string, AccessRow["outreach"]>()
+  for (const o of outreach) {
+    const cur = outreachByEntry.get(o.waitlistEntryId) ?? { sent: 0, attempts: 0, last: null }
+    cur.attempts++
+    if (o.status === "SENT") {
+      cur.sent++
+      cur.last ??= { sentAt: o.sentAt, type: o.type }
+    }
+    outreachByEntry.set(o.waitlistEntryId, cur)
+  }
 
   const pending: WaitlistRow[] = []
   const access: AccessRow[] = []
@@ -86,6 +104,7 @@ export async function getWaitlistOverview(db: Db = prisma) {
               watches: connectedWatches(accessUser),
             }
           : null,
+      outreach: outreachByEntry.get(e.id) ?? { sent: 0, attempts: 0, last: null },
     })
   }
   access.reverse()
