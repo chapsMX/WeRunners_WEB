@@ -6,10 +6,12 @@ type Props = {
   slug: string;
   locale: string;
   title: string;
+  /** Section under the locale (default "blog"; events use "events"). */
+  section?: string;
 };
 
-export function ShareButtons({ slug, locale, title }: Props) {
-  const url = `${SITE_URL}/${locale}/blog/${slug}`;
+export function ShareButtons({ slug, locale, title, section = "blog" }: Props) {
+  const url = `${SITE_URL}/${locale}/${section}/${slug}`;
   const encoded = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
 

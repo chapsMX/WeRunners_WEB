@@ -14,6 +14,22 @@ datasource db {
 // ENUMS
 // ─────────────────────────────────────────────
 
+enum EventType {
+  RACE // carrera con inscripción (5K, medio maratón…)
+  SOCIAL_RUN // social run / meetup / fun run
+  CLUB_RUN // entrenamiento abierto de un club
+  TRAIL
+  OTHER
+}
+
+// Eventos de usuarios entran PENDING y pasan por moderación; los del admin
+// se publican directo (APPROVED). Solo APPROVED es público.
+enum EventStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum Role {
   RUNNER
   CLUB_ADMIN
@@ -290,6 +306,7 @@ model User {
   polarConnection       DeviceConnectionPolar?
   stravaConnection      DeviceConnectionStrava?
   ambassadorApplication AmbassadorApplication?
+  submittedEvents       Event[]                 @relation("EventSubmitter")
 
   @@map("user")
 }
@@ -394,6 +411,7 @@ model Club {
   leaderboard            LeaderboardEntry[]
   snapshots              WeeklySnapshot[]
   ambassadorApplications AmbassadorApplication[]
+  events                 Event[]
 
   @@map("clubs")
 }
@@ -846,4 +864,57 @@ model ActivityRoute {
   updatedAt  DateTime       @updatedAt
 
   @@map("activity_routes")
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENTOS (www.w3runn3rs.com/{en,es}/events)
+// ═══════════════════════════════════════════════════════════
+
+// Carreras, social runs y entrenamientos de clubes. Públicos (SEO) cuando
+// status = APPROVED. El contenido va en un solo idioma (`language`): la página
+// existe en /en y /es pero el canonical apunta a ese idioma.
+model Event {
+  id       String      @id @default(cuid())
+  slug     String      @unique // social-run-01-cdmx-2026-12-06
+  title    String
+  type     EventType   @default(RACE)
+  status   EventStatus @default(PENDING)
+  language String      @default("es") // idioma del contenido: "es" | "en"
+
+  // startsAt = instante real (UTC); se muestra en `timezone` (hora del lugar).
+  startsAt DateTime
+  endsAt   DateTime?
+  timezone String    @default("America/Mexico_City")
+
+  city    String
+  country String  @default("MX")
+  venue   String? // "Casa Julieta"
+  address String?
+
+  distances   String[] // etiquetas: "5K", "10K", "21K", "42K", "3K"…
+  description String   @db.Text // texto plano; los saltos de línea se respetan
+
+  // Portada (página del evento, ancha) y tarjeta (listado), como en el blog.
+  coverImageUrl String?
+  cardImageUrl  String?
+
+  url                String? // sitio oficial / inscripción (https://…)
+  organizerName      String
+  organizerInstagram String? // handle sin @
+  organizerFacebook  String? // URL de la página
+
+  clubId String?
+  club   Club?   @relation(fields: [clubId], references: [id], onDelete: SetNull)
+
+  // Quién lo propuso (null = creado por el admin) y la moderación.
+  submittedById   String?
+  submittedBy     User?     @relation("EventSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, startsAt])
+  @@map("events")
 }

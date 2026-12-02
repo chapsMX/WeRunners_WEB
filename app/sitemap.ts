@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { headers } from "next/headers";
 import { getAllPosts, getPostAlternates } from "@/lib/blog";
 import { appSitemap, isAppHost } from "@/lib/app-seo";
+import { getEventSitemapEntries } from "@/lib/events";
 
 const BASE_URL = "https://www.w3runn3rs.com";
 const locales = ["en", "es"] as const;
@@ -70,6 +71,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: alt.languages },
       });
     }
+  }
+
+  // Events: one URL each, in the language the event is written in (its canonical).
+  for (const event of await getEventSitemapEntries()) {
+    entries.push({
+      url: `${BASE_URL}/${event.language}/events/${event.slug}`,
+      lastModified: event.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
   }
 
   return entries;
