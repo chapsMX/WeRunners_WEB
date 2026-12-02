@@ -1,32 +1,34 @@
 import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
-import { getWaitlistOverview, type WaitlistRow } from "@/lib/admin-data"
+import { getWaitlistOverview, type AccessRow, type WaitlistRow } from "@/lib/admin-data"
 import { GrantBetaButton } from "@/components/app/clubs/ApproveRegistrationButton"
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 
 // Superadmin › Waitlist: everyone on the list, who has access, who signed up.
 export default async function AdminWaitlistPage() {
   const { t, locale } = await getAppTranslator("clubAdmin.waitlist")
-  const { rows, totals } = await getWaitlistOverview()
-  const pending = rows.filter((r) => !r.beta)
-  const granted = rows.filter((r) => r.beta).reverse()
+  const { pending, access: granted, totals } = await getWaitlistOverview()
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium" })
 
-  const status = (r: WaitlistRow) =>
-    !r.account
-      ? t("status.noAccount")
-      : !r.account.onboarded
+  const status = (r: WaitlistRow | AccessRow) =>
+    !("status" in r)
+      ? r.hasAccount
         ? t("status.onboarding")
-        : r.account.clubName
-          ? t("status.inClub", { club: r.account.clubName })
-          : t("status.noClub")
+        : t("status.noAccount")
+      : !r.account
+        ? t("status.noAccount")
+        : !r.account.onboarded
+          ? t("status.onboarding")
+          : r.account.clubName
+            ? t("status.inClub", { club: r.account.clubName })
+            : t("status.noClub")
 
-  const row = (r: WaitlistRow, action: boolean) => (
+  const row = (r: WaitlistRow | AccessRow, action: boolean) => (
     <li key={r.email} className="flex flex-wrap items-center gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-foreground">
           {r.name || r.email}
-          {r.account?.username && (
+          {"account" in r && r.account?.username && (
             <Link href={`/u/${r.account.username}`} className="ml-2 text-xs font-normal text-muted hover:text-brand-green">
               @{r.account.username}
             </Link>

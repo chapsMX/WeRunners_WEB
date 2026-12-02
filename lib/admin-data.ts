@@ -1,5 +1,6 @@
 // Server-only: data for the superadmin panel's Waitlist and Activity tabs.
 import { prisma } from "@/lib/prisma"
+import { connectedWatches, getAccessStatus, normalizeEmail, type AccessState } from "@/lib/admin/access-status"
 
 type Db = typeof prisma
 
@@ -8,53 +9,95 @@ const ACTIVE_WINDOW_DAYS = 30
 
 // ── Waitlist ────────────────────────────────────────────────
 
+/** Waiting for access (betaAccess = false). */
 export type WaitlistRow = {
+  id: string
   email: string
   name: string | null
   createdAt: Date
-  beta: boolean
   /** Came through this club's invite link (which granted access). */
   inviteClubName: string | null
-  /** Account in the app with this email. */
-  account: { username: string | null; onboarded: boolean; clubName: string | null } | null
+  /** Already signed up in the app (waiting on the "You're on the list" screen). */
+  hasAccount: boolean
 }
 
-/** Everyone on the waitlist (oldest first) with their access/account status. */
+/** Has beta access: where they stand (lib/admin/access-status). */
+export type AccessRow = WaitlistRow &
+  AccessState & {
+    account: {
+      name: string
+      username: string | null
+      locale: string
+      createdAt: Date
+      onboarded: boolean
+      clubName: string | null
+      watches: ("GARMIN" | "POLAR")[]
+    } | null
+  }
+
+/**
+ * Everyone on the waitlist: who's waiting (oldest first) and, for those with
+ * access (newest first), whether they're active, missing onboarding or haven't
+ * created their account. One query for the matching accounts (by email).
+ */
 export async function getWaitlistOverview(db: Db = prisma) {
   const entries = await db.waitlistEntry.findMany({
     orderBy: { createdAt: "asc" },
-    select: { email: true, name: true, createdAt: true, betaAccess: true, inviteClub: { select: { name: true } } },
+    select: { id: true, email: true, name: true, createdAt: true, betaAccess: true, inviteClub: { select: { name: true } } },
   })
   const users = await db.user.findMany({
-    where: { email: { in: entries.map((e) => e.email), mode: "insensitive" } },
+    where: { email: { in: entries.map((e) => normalizeEmail(e.email)), mode: "insensitive" } },
     select: {
       email: true,
+      name: true,
       username: true,
+      locale: true,
+      createdAt: true,
       onboardingCompletedAt: true,
       memberships: { where: { activeUserId: { not: null } }, select: { club: { select: { name: true } } } },
+      garminConnection: { select: { isActive: true } },
+      polarConnection: { select: { isActive: true } },
     },
   })
-  const byEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]))
-  const rows: WaitlistRow[] = entries.map((e) => {
-    const u = byEmail.get(e.email.toLowerCase())
-    return {
-      email: e.email,
-      name: e.name,
-      createdAt: e.createdAt,
-      beta: e.betaAccess,
-      inviteClubName: e.inviteClub?.name ?? null,
-      account: u
-        ? { username: u.username, onboarded: Boolean(u.onboardingCompletedAt), clubName: u.memberships[0]?.club.name ?? null }
-        : null,
+  const byEmail = new Map(users.map((u) => [normalizeEmail(u.email), u]))
+
+  const pending: WaitlistRow[] = []
+  const access: AccessRow[] = []
+  for (const e of entries) {
+    const u = byEmail.get(normalizeEmail(e.email))
+    const base = { id: e.id, email: e.email, name: e.name, createdAt: e.createdAt, inviteClubName: e.inviteClub?.name ?? null, hasAccount: Boolean(u) }
+    if (!e.betaAccess) {
+      pending.push(base)
+      continue
     }
-  })
+    const accessUser = u ? { ...u, activeMembership: u.memberships[0] ?? null } : null
+    access.push({
+      ...base,
+      ...getAccessStatus(accessUser),
+      account:
+        u && accessUser
+          ? {
+              name: u.name,
+              username: u.username,
+              locale: u.locale,
+              createdAt: u.createdAt,
+              onboarded: Boolean(u.onboardingCompletedAt),
+              clubName: u.memberships[0]?.club.name ?? null,
+              watches: connectedWatches(accessUser),
+            }
+          : null,
+    })
+  }
+  access.reverse()
+
   return {
-    rows,
+    pending,
+    access,
     totals: {
-      total: rows.length,
-      withAccess: rows.filter((r) => r.beta).length,
-      withAccount: rows.filter((r) => r.account).length,
-      onboarded: rows.filter((r) => r.account?.onboarded).length,
+      total: entries.length,
+      withAccess: access.length,
+      withAccount: byEmail.size,
+      onboarded: access.filter((r) => r.account?.onboarded).length,
     },
   }
 }
