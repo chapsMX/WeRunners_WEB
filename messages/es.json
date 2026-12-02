@@ -914,7 +914,6 @@
     "total": "Total",
     "viewPublic": "Ver página pública",
     "edit": "Editar",
-    "submittedByRunner": "Lo propuso un corredor",
     "status": {
       "APPROVED": "Publicado",
       "PENDING": "Pendiente",
@@ -975,8 +974,21 @@
         "image": "Sube las imágenes con los botones.",
         "slug": "El slug solo puede tener letras, números y guiones.",
         "slugTaken": "Otro evento ya usa ese slug.",
-        "forbidden": "No puedes hacer eso."
-      }
+        "forbidden": "No puedes hacer eso.",
+        "limit": "Ya tienes 3 eventos esperando revisión."
+      },
+      "submit": "Enviar a revisión"
+    },
+    "proposedBy": "Lo propuso {name}",
+    "rejectedWith": "Rechazado: {reason}",
+    "pendingNotice": "Un corredor propuso este evento. Revisa los datos (puedes editarlos) y apruébalo o recházalo. En ambos casos le llega un correo.",
+    "moderation": {
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "confirmReject": "Confirmar rechazo",
+      "reasonPlaceholder": "Motivo para el corredor (opcional)",
+      "failed": "Algo salió mal. Intenta de nuevo.",
+      "emailFailed": "Guardado, pero falló el correo al corredor."
     }
   },
   "eventsPage": {
@@ -987,8 +999,8 @@
     "subtitle": "Carreras, social runs y entrenamientos abiertos de clubes. Encuentra tu próxima línea de salida.",
     "upcoming": "Próximos",
     "past": "Eventos pasados",
-    "empty": "Todavía no hay eventos próximos. ¿Organizas una salida? Escríbenos a run@w3runn3rs.com.",
-    "submit": "¿Organizas una salida? Mándanosla a run@w3runn3rs.com y la agregamos.",
+    "empty": "Todavía no hay eventos próximos. ¿Organizas una salida? Proponla.",
+    "submit": "¿Organizas una salida? Proponla y la agregamos cuando la revisemos.",
     "back": "Todos los eventos",
     "when": "Cuándo",
     "where": "Dónde",
@@ -1000,6 +1012,20 @@
     "localTime": "Hora local · {tz}",
     "happened": "Este evento ya pasó.",
     "inLanguage": "Detalles del evento en {language}.",
-    "share": "Comparte este evento"
+    "share": "Comparte este evento",
+    "submitCta": "Propón un evento"
+  },
+  "eventSubmit": {
+    "title": "Propón un evento",
+    "intro": "Carreras, social runs, entrenamientos abiertos de clubes. Revisamos cada evento antes de publicarlo y te avisamos por correo.",
+    "backToMine": "Mis eventos",
+    "mineTitle": "Mis eventos",
+    "mineIntro": "Los eventos que propusiste y en qué van.",
+    "newEvent": "Propón un evento",
+    "sent": "Listo. Revisamos cada evento y te avisamos por correo en cuanto esté publicado.",
+    "empty": "Todavía no has propuesto eventos.",
+    "limitReached": "Tienes {max} eventos esperando revisión. Podrás proponer más cuando los revisemos.",
+    "viewEvent": "Ver evento",
+    "reason": "Motivo: {reason}"
   }
 }

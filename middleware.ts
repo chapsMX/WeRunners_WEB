@@ -46,6 +46,7 @@ const APP_PATH_PREFIXES = [
   "/runs/",
   "/r/",
   "/ambassadors/", // /ambassadors/apply (the app); /ambassadors itself is the landing (www, i18n)
+  "/my-events", // events a runner proposes (needs an account, not beta access)
 ]
 
 function isAppSubdomain(request: NextRequest): boolean {

@@ -5,8 +5,10 @@ import { countryOptions } from "@/lib/countries"
 import { prisma } from "@/lib/prisma"
 import { getEventForAdmin } from "@/lib/events"
 import { utcToZoned } from "@/lib/event-time"
-import { EventForm, type EventFormInitial } from "@/components/app/admin/events/EventForm"
-import { deleteEventAction, updateEventAction } from "../actions"
+import { EventForm } from "@/components/app/admin/events/EventForm"
+import type { EventFormInitial } from "@/lib/event-form"
+import { EventModeration } from "@/components/app/admin/events/EventModeration"
+import { deleteEventAction, moderateEventAction, updateEventAction } from "../actions"
 
 // Public event pages live on www (relative in dev: localhost serves both).
 const WWW = process.env.NODE_ENV === "production" ? "https://www.w3runn3rs.com" : ""
@@ -59,6 +61,12 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           </a>
         )}
       </div>
+      {event.status === "PENDING" && (
+        <div className="space-y-2 border border-amber-400/60 bg-amber-400/5 p-4">
+          <p className="text-sm text-foreground">{t("pendingNotice")}</p>
+          <EventModeration onDecide={moderateEventAction.bind(null, event.id)} />
+        </div>
+      )}
       <EventForm
         initial={initial}
         clubs={clubs}

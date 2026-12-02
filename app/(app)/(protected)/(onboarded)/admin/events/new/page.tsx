@@ -2,7 +2,8 @@ import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { countryOptions } from "@/lib/countries"
 import { prisma } from "@/lib/prisma"
-import { EMPTY_EVENT_FORM, EventForm } from "@/components/app/admin/events/EventForm"
+import { EventForm } from "@/components/app/admin/events/EventForm"
+import { EMPTY_EVENT_FORM } from "@/lib/event-form"
 import { createEventAction } from "../actions"
 
 export default async function NewEventPage() {
