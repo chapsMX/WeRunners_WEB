@@ -9,9 +9,10 @@ const TABS = [
   { key: "waitlist", href: "/admin/waitlist" },
   { key: "activity", href: "/admin/activity" },
   { key: "ambassadors", href: "/admin/ambassadors" },
+  { key: "events", href: "/admin/events" },
 ] as const
 
-/** Superadmin panel tabs: Clubs | Waitlist | Activity | Ambassadors. */
+/** Superadmin panel tabs: Clubs | Waitlist | Activity | Ambassadors | Events. */
 export function AdminTabs() {
   const t = useTranslations("clubAdmin.tabs")
   const pathname = usePathname()
