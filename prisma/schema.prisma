@@ -193,6 +193,8 @@ model WaitlistEntry {
   // (clubId de arriba es otra cosa: el club que eligió en el form del landing.)
   inviteClubId String?
   inviteClub   Club?   @relation(fields: [inviteClubId], references: [id], onDelete: SetNull)
+
+  outreachEmails OutreachEmail[]
 }
 
 model ClubRegistration {
@@ -307,6 +309,7 @@ model User {
   stravaConnection      DeviceConnectionStrava?
   ambassadorApplication AmbassadorApplication?
   submittedEvents       Event[]                 @relation("EventSubmitter")
+  outreachSent          OutreachEmail[]         @relation("OutreachSender")
 
   @@map("user")
 }
@@ -917,4 +920,41 @@ model Event {
 
   @@index([status, startsAt])
   @@map("events")
+}
+
+// ── Outreach (superadmin › Waitlist) ────────────────────────
+// Every invite/reminder sent by hand from the panel, one row per recipient and
+// attempt. "Last sent" and "# sent" come from here (nothing on WaitlistEntry).
+
+enum OutreachType {
+  ACCOUNT_INVITE // has access, no account yet
+  ONBOARDING_REMINDER // has an account, missing club and/or watch
+}
+
+enum OutreachStatus {
+  SENT
+  FAILED
+}
+
+model OutreachEmail {
+  id              String         @id @default(cuid())
+  waitlistEntryId String
+  waitlistEntry   WaitlistEntry  @relation(fields: [waitlistEntryId], references: [id], onDelete: Cascade)
+  email           String
+  type            OutreachType
+  // NO_ACCOUNT | NEEDS_ONBOARDING:club | :device | :club+device, when it was
+  // sent (to measure conversion later).
+  statusAtSend    String
+  locale          String // "en" | "es"
+  subject         String
+  body            String         @db.Text // final text, already personalized
+  status          OutreachStatus @default(SENT)
+  resendId        String?
+  error           String?
+  sentById        String
+  sentBy          User           @relation("OutreachSender", fields: [sentById], references: [id])
+  sentAt          DateTime       @default(now())
+
+  @@index([waitlistEntryId, sentAt])
+  @@map("outreach_emails")
 }

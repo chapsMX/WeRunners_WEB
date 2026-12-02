@@ -564,6 +564,83 @@
         "onboarding": "registrado · onboarding pendiente",
         "noClub": "sin club",
         "inClub": "en {club}"
+      },
+      "tabs": {
+        "waitlist": "Waitlist ({count})",
+        "active": "Activos ({count})",
+        "onboarding": "Sin onboarding ({count})",
+        "noAccount": "Sin cuenta ({count})"
+      },
+      "cols": {
+        "runner": "Corredor",
+        "club": "Club",
+        "watch": "Reloj",
+        "joinedList": "Se anotó",
+        "account": "Cuenta",
+        "missing": "Le falta",
+        "lastSent": "Último envío",
+        "sent": "Envíos"
+      },
+      "missing": {
+        "club": "Club",
+        "device": "Reloj",
+        "both": "Ambos"
+      },
+      "send": "Enviar",
+      "sendSelected": "Enviar a seleccionados ({count})",
+      "selectAll": "Seleccionar todos",
+      "emptyActive": "Todavía nadie tiene todo listo.",
+      "emptyOnboarding": "Todos los que tienen cuenta ya están listos.",
+      "emptyNoAccount": "Todos los que tienen acceso ya crearon su cuenta.",
+      "activeHint": "Activo = está en un club y tiene Garmin o Polar conectado: sus kilómetros cuentan.",
+      "onboardingHint": "Tiene cuenta pero le falta club, reloj o ambos. Strava no cuenta como reloj.",
+      "noAccountHint": "Tiene acceso a la beta pero nunca creó la cuenta con ese correo.",
+      "outreachType": {
+        "ACCOUNT_INVITE": "Invitación a crear cuenta",
+        "ONBOARDING_REMINDER": "Recordatorio de onboarding"
+      },
+      "composer": {
+        "recipients": "{count, plural, one {# destinatario} other {# destinatarios}}",
+        "language": "Idioma",
+        "senderName": "Firma",
+        "subject": "Asunto",
+        "body": "Mensaje",
+        "bodyHint": "Línea en blanco = párrafo nuevo · **negritas** · [texto](https://…) · líneas que empiezan con “1.” o “-” hacen una lista · un párrafo que solo es un link se vuelve el botón verde. El pie (por qué lo recibe + responder para darse de baja) se agrega solo.",
+        "variables": "Variables, se llenan por destinatario:",
+        "unknown": "Variables desconocidas, se mandan tal cual: {vars}",
+        "preview": "Vista previa",
+        "previewOf": "{n} de {total}",
+        "to": "Para",
+        "prev": "Anterior",
+        "next": "Siguiente",
+        "recentlySent": "{days, plural, =0 {se le escribió hoy} one {se le escribió hace # día} other {se le escribió hace # días}}",
+        "cooldown": "A {count, plural, one {# destinatario} other {# destinatarios}} se le escribió en los últimos 7 días. Aun así puedes enviar.",
+        "reset": "Texto original",
+        "resetConfirm": "¿Reemplazar el asunto y el mensaje con el texto original?",
+        "cancel": "Cancelar",
+        "confirm": "Enviar {count, plural, one {# correo} other {# correos}}",
+        "sending": "Enviando…",
+        "from": "De We Runners (noreply@w3runn3rs.com) · las respuestas llegan a run@w3runn3rs.com"
+      },
+      "result": "{sent} enviados, {failed} fallaron",
+      "resultSkipped": "{count} omitidos: ya no corresponden a este correo ({emails})",
+      "errors": {
+        "invalid": "Revisa el asunto y el mensaje.",
+        "empty": "Elige al menos a un corredor.",
+        "tooMany": "Máximo 100 a la vez.",
+        "forbidden": "Solo admins.",
+        "network": "No se pudo enviar. Intenta de nuevo."
+      },
+      "history": {
+        "title": "Correos a {email}",
+        "empty": "Todavía no se le ha enviado nada.",
+        "by": "por {name}",
+        "FAILED": "Falló",
+        "SENT": "Enviado",
+        "viewBody": "Ver mensaje",
+        "hideBody": "Ocultar mensaje",
+        "close": "Cerrar",
+        "loading": "Cargando…"
       }
     },
     "activity": {
