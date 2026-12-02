@@ -564,6 +564,83 @@
         "onboarding": "signed up · onboarding pending",
         "noClub": "no club",
         "inClub": "in {club}"
+      },
+      "tabs": {
+        "waitlist": "Waitlist ({count})",
+        "active": "Active ({count})",
+        "onboarding": "Needs onboarding ({count})",
+        "noAccount": "No account ({count})"
+      },
+      "cols": {
+        "runner": "Runner",
+        "club": "Club",
+        "watch": "Watch",
+        "joinedList": "Joined list",
+        "account": "Account",
+        "missing": "Missing",
+        "lastSent": "Last sent",
+        "sent": "Sent"
+      },
+      "missing": {
+        "club": "Club",
+        "device": "Watch",
+        "both": "Both"
+      },
+      "send": "Send",
+      "sendSelected": "Send to selected ({count})",
+      "selectAll": "Select all",
+      "emptyActive": "Nobody is fully set up yet.",
+      "emptyOnboarding": "Everyone with an account is set up.",
+      "emptyNoAccount": "Everyone with access has an account.",
+      "activeHint": "Active = in a club and a Garmin or Polar connected: their kilometers count.",
+      "onboardingHint": "Has an account but is missing a club, a watch or both. Strava doesn't count as a watch.",
+      "noAccountHint": "Has beta access but never created the account with that email.",
+      "outreachType": {
+        "ACCOUNT_INVITE": "Account invite",
+        "ONBOARDING_REMINDER": "Onboarding reminder"
+      },
+      "composer": {
+        "recipients": "{count, plural, one {# recipient} other {# recipients}}",
+        "language": "Language",
+        "senderName": "Signed by",
+        "subject": "Subject",
+        "body": "Message",
+        "bodyHint": "Blank line = new paragraph · **bold** · [text](https://…) · lines starting with “1.” or “-” make a list · a paragraph that's only a link becomes the green button. The footer (why they get it + reply to opt out) is added automatically.",
+        "variables": "Variables, filled in per recipient:",
+        "unknown": "Unknown variables, sent as typed: {vars}",
+        "preview": "Preview",
+        "previewOf": "{n} of {total}",
+        "to": "To",
+        "prev": "Previous",
+        "next": "Next",
+        "recentlySent": "emailed {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "cooldown": "{count, plural, one {# recipient was} other {# recipients were}} emailed in the last 7 days. You can still send.",
+        "reset": "Default text",
+        "resetConfirm": "Replace the subject and message with the default text?",
+        "cancel": "Cancel",
+        "confirm": "Send {count, plural, one {# email} other {# emails}}",
+        "sending": "Sending…",
+        "from": "From We Runners (noreply@w3runn3rs.com) · replies go to run@w3runn3rs.com"
+      },
+      "result": "{sent} sent, {failed} failed",
+      "resultSkipped": "{count} skipped: they no longer fit this email ({emails})",
+      "errors": {
+        "invalid": "Check the subject and the message.",
+        "empty": "Pick at least one runner.",
+        "tooMany": "Up to 100 at a time.",
+        "forbidden": "Admins only.",
+        "network": "Couldn't send. Try again."
+      },
+      "history": {
+        "title": "Emails to {email}",
+        "empty": "Nothing sent yet.",
+        "by": "by {name}",
+        "FAILED": "Failed",
+        "SENT": "Sent",
+        "viewBody": "View message",
+        "hideBody": "Hide message",
+        "close": "Close",
+        "loading": "Loading…"
       }
     },
     "activity": {
