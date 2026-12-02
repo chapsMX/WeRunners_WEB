@@ -7,55 +7,7 @@ import { upload } from "@vercel/blob/client"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
-export type EventFormState = { ok?: boolean; error?: string; id?: string; slug?: string }
-
-export type EventFormInitial = {
-  title: string
-  slug: string
-  type: string
-  status: string
-  language: string
-  startsAt: string // "2026-12-06T09:30", wall clock in `timezone`
-  endsAt: string
-  timezone: string
-  city: string
-  country: string
-  venue: string
-  address: string
-  distances: string[]
-  description: string
-  coverImageUrl: string | null
-  cardImageUrl: string | null
-  url: string
-  organizerName: string
-  organizerInstagram: string
-  organizerFacebook: string
-  clubId: string
-}
-
-export const EMPTY_EVENT_FORM: EventFormInitial = {
-  title: "",
-  slug: "",
-  type: "RACE",
-  status: "APPROVED",
-  language: "es",
-  startsAt: "",
-  endsAt: "",
-  timezone: "America/Mexico_City",
-  city: "",
-  country: "MX",
-  venue: "",
-  address: "",
-  distances: [],
-  description: "",
-  coverImageUrl: null,
-  cardImageUrl: null,
-  url: "",
-  organizerName: "",
-  organizerInstagram: "",
-  organizerFacebook: "",
-  clubId: "",
-}
+import type { EventFormInitial, EventFormState } from "@/lib/event-form"
 
 // Fixed list (not Intl.supportedValuesOf) so server and browser render the same options.
 const TIME_ZONES = [
@@ -103,7 +55,11 @@ const smallBtn =
 
 type ImageKind = "cover" | "card"
 
-/** Admin form for an event: create (then go to its edit page) or edit. */
+/**
+ * Event form. Admin: create (then go to its edit page) or edit, with status,
+ * slug and club. Submit (a runner proposing an event): no status/slug/club,
+ * images through the runner upload route, then back to /my-events.
+ */
 export function EventForm({
   initial,
   clubs,
@@ -111,6 +67,7 @@ export function EventForm({
   action,
   mode,
   onDelete,
+  variant = "admin",
 }: {
   initial: EventFormInitial
   clubs: { id: string; name: string }[]
@@ -119,7 +76,9 @@ export function EventForm({
   action: (prev: EventFormState, form: FormData) => Promise<EventFormState>
   mode: "create" | "edit"
   onDelete?: () => Promise<{ ok: boolean }>
+  variant?: "admin" | "submit"
 }) {
+  const admin = variant === "admin"
   const t = useTranslations("eventAdmin")
   const tt = useTranslations("eventTypes")
   const router = useRouter()
@@ -135,8 +94,8 @@ export function EventForm({
   const otherDistances = initial.distances.filter((d) => !known.has(d)).join(", ")
 
   useEffect(() => {
-    if (mode === "create" && state.ok && state.id) router.push(`/admin/events/${state.id}`)
-  }, [mode, state, router])
+    if (mode === "create" && state.ok && state.id) router.push(admin ? `/admin/events/${state.id}` : "/my-events?sent=1")
+  }, [mode, state, router, admin])
 
   async function handleImage(kind: ImageKind, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -144,7 +103,7 @@ export function EventForm({
     setUploadError(false)
     setUploading(kind)
     try {
-      const blob = await upload(`events/${kind}-${file.name}`, file, { access: "public", handleUploadUrl: "/api/admin/events/image" })
+      const blob = await upload(`events/${kind}-${file.name}`, file, { access: "public", handleUploadUrl: admin ? "/api/admin/events/image" : "/api/events/image" })
       setImages((prev) => ({ ...prev, [kind]: blob.url }))
     } catch {
       setUploadError(true)
@@ -224,13 +183,13 @@ export function EventForm({
     >
       {text("title", { required: true })}
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className={cn("grid gap-5", admin ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {select("type", TYPES.map((v) => ({ value: v, label: tt(v) })))}
         {select("language", [
           { value: "es", label: "Español" },
           { value: "en", label: "English" },
         ])}
-        {select("status", STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) })))}
+        {admin && select("status", STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) })))}
       </div>
 
       <div className="grid gap-5 sm:grid-cols-3">
@@ -281,14 +240,16 @@ export function EventForm({
         {text("organizerName", { required: true })}
         {text("organizerInstagram", { placeholder: "@" })}
         {text("organizerFacebook", { type: "url", placeholder: "https://facebook.com/…" })}
-        {select("clubId", [{ value: "", label: t("form.noClub") }, ...clubs.map((c) => ({ value: c.id, label: c.name }))])}
-        <div>
-          <label htmlFor="ev-slug" className={label}>
-            {t("form.slug")}
-          </label>
-          <input id="ev-slug" name="slug" defaultValue={initial.slug} className={input} />
-          <p className={hint}>{t("form.slugHint")}</p>
-        </div>
+        {admin && select("clubId", [{ value: "", label: t("form.noClub") }, ...clubs.map((c) => ({ value: c.id, label: c.name }))])}
+        {admin && (
+          <div>
+            <label htmlFor="ev-slug" className={label}>
+              {t("form.slug")}
+            </label>
+            <input id="ev-slug" name="slug" defaultValue={initial.slug} className={input} />
+            <p className={hint}>{t("form.slugHint")}</p>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
@@ -297,7 +258,7 @@ export function EventForm({
           disabled={pending || uploading !== null}
           className="bg-brand-green px-5 py-2.5 text-sm font-bold text-brand-navy transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? t("form.saving") : mode === "create" ? t("form.create") : t("form.save")}
+          {pending ? t("form.saving") : !admin ? t("form.submit") : mode === "create" ? t("form.create") : t("form.save")}
         </button>
         {state.error && <p className="text-sm text-red-400">{t(`form.errors.${state.error}`)}</p>}
         {state.ok && mode === "edit" && <p className="text-sm text-brand-green">{t("form.saved")}</p>}

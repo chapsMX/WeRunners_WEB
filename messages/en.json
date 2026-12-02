@@ -914,7 +914,6 @@
     "total": "Total",
     "viewPublic": "View public page",
     "edit": "Edit",
-    "submittedByRunner": "Submitted by a runner",
     "status": {
       "APPROVED": "Published",
       "PENDING": "Pending review",
@@ -975,8 +974,21 @@
         "image": "Upload the images with the buttons.",
         "slug": "The slug can only have letters, numbers and dashes.",
         "slugTaken": "Another event already uses that slug.",
-        "forbidden": "You can't do that."
-      }
+        "forbidden": "You can't do that.",
+        "limit": "You already have 3 events waiting for review."
+      },
+      "submit": "Send for review"
+    },
+    "proposedBy": "Proposed by {name}",
+    "rejectedWith": "Rejected: {reason}",
+    "pendingNotice": "A runner proposed this event. Review the details (you can edit them), then approve or reject it. The runner gets an email either way.",
+    "moderation": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "confirmReject": "Confirm rejection",
+      "reasonPlaceholder": "Reason for the runner (optional)",
+      "failed": "Something went wrong. Try again.",
+      "emailFailed": "Saved, but the email to the runner failed."
     }
   },
   "eventsPage": {
@@ -987,8 +999,8 @@
     "subtitle": "Races, social runs and open club runs. Find your next start line.",
     "upcoming": "Upcoming",
     "past": "Past events",
-    "empty": "No upcoming events yet. Organizing a run? Tell us at run@w3runn3rs.com.",
-    "submit": "Organizing a run? Send it to us at run@w3runn3rs.com and we'll add it.",
+    "empty": "No upcoming events yet. Organizing a run? Propose it.",
+    "submit": "Organizing a run? Propose it and we’ll add it once it’s reviewed.",
     "back": "All events",
     "when": "When",
     "where": "Where",
@@ -1000,6 +1012,20 @@
     "localTime": "Local time · {tz}",
     "happened": "This event already happened.",
     "inLanguage": "Event details in {language}.",
-    "share": "Share this event"
+    "share": "Share this event",
+    "submitCta": "Propose an event"
+  },
+  "eventSubmit": {
+    "title": "Propose an event",
+    "intro": "Races, social runs, open club runs. We review every event before it goes live and email you when it does.",
+    "backToMine": "My events",
+    "mineTitle": "My events",
+    "mineIntro": "Events you proposed and where they stand.",
+    "newEvent": "Propose an event",
+    "sent": "Got it. We review every event and email you as soon as it’s live.",
+    "empty": "You haven’t proposed any events yet.",
+    "limitReached": "You have {max} events waiting for review. You can propose more once we review them.",
+    "viewEvent": "View event",
+    "reason": "Reason: {reason}"
   }
 }

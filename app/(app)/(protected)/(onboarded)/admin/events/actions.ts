@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { isSuperadmin } from "@/lib/club-admin"
-import { createEvent, eventFromForm, updateEvent } from "@/lib/events"
-import type { EventFormState } from "@/components/app/admin/events/EventForm"
+import { createEvent, eventFromForm, moderateEvent, updateEvent } from "@/lib/events"
+import { sendEventDecisionEmail } from "@/lib/event-emails"
+import type { EventFormState } from "@/lib/event-form"
 
 async function requireAdmin(): Promise<boolean> {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -48,4 +49,25 @@ export async function deleteEventAction(id: string): Promise<{ ok: boolean }> {
   if (!event) return { ok: false }
   revalidateEventPages(event.slug)
   return { ok: true }
+}
+
+/**
+ * Approve or reject a (usually runner-submitted) event. The runner gets an
+ * email with the link or the reason; admin-created events email nobody.
+ */
+export async function moderateEventAction(
+  id: string,
+  decision: "APPROVED" | "REJECTED",
+  reason: string | null
+): Promise<{ ok: boolean; emailed?: boolean }> {
+  if (!(await requireAdmin())) return { ok: false }
+  const event = await moderateEvent(id, decision, reason)
+  if (!event) return { ok: false }
+  const emailed = event.submittedBy
+    ? await sendEventDecisionEmail(event, event.submittedBy, decision, event.rejectionReason)
+    : undefined
+  revalidateEventPages(event.slug)
+  revalidatePath(`/admin/events/${id}`)
+  revalidatePath("/my-events")
+  return { ok: true, emailed }
 }

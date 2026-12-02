@@ -80,11 +80,26 @@ export async function getEventSitemapEntries(db: Db = prisma) {
 
 // ── Admin ───────────────────────────────────────────────────
 
+/** Every event, pending ones first (the moderation queue), then by date. */
 export async function listEventsForAdmin(db: Db = prisma) {
-  return db.event.findMany({
+  const events = await db.event.findMany({
     orderBy: [{ startsAt: "desc" }],
-    select: { id: true, slug: true, title: true, status: true, type: true, startsAt: true, timezone: true, city: true, country: true, language: true, submittedById: true },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      status: true,
+      type: true,
+      startsAt: true,
+      timezone: true,
+      city: true,
+      country: true,
+      language: true,
+      rejectionReason: true,
+      submittedBy: { select: { name: true, username: true, email: true } },
+    },
   })
+  return [...events.filter((e) => e.status === "PENDING"), ...events.filter((e) => e.status !== "PENDING")]
 }
 
 export async function getEventForAdmin(id: string, db: Db = prisma) {
@@ -107,6 +122,7 @@ export type EventFormError =
   | "image"
   | "slug"
   | "slugTaken"
+  | "limit"
 
 export type EventInput = {
   title: string
@@ -282,4 +298,48 @@ export async function updateEvent(id: string, input: EventInput, db: Db = prisma
     data: { ...data, slug, ...(current.status !== input.status ? { reviewedAt: new Date() } : {}) },
   })
   return { ok: true as const, event, previousSlug: current.slug }
+}
+
+// ── Runner submissions (moderated) ──────────────────────────
+
+/** Pending events a runner can have at once (anti-spam). */
+export const MAX_PENDING_SUBMISSIONS = 3
+
+/**
+ * A signed-in runner proposes an event: always PENDING, no club link, slug
+ * generated. Only an admin decision makes it public.
+ */
+export async function submitEvent(userId: string, input: EventInput, db: Db = prisma) {
+  const pending = await db.event.count({ where: { submittedById: userId, status: "PENDING" } })
+  if (pending >= MAX_PENDING_SUBMISSIONS) return { ok: false as const, error: "limit" as const }
+  const event = await createEvent({ ...input, status: "PENDING", slug: null, clubId: null }, db)
+  const withSubmitter = await db.event.update({ where: { id: event.id }, data: { submittedById: userId } })
+  return { ok: true as const, event: withSubmitter }
+}
+
+export async function listUserEvents(userId: string, db: Db = prisma) {
+  return db.event.findMany({
+    where: { submittedById: userId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, slug: true, title: true, status: true, language: true, startsAt: true, timezone: true, city: true, rejectionReason: true },
+  })
+}
+
+/**
+ * Admin decision on an event. Returns what the decision email needs (the
+ * submitter is null for events the admin created).
+ */
+export async function moderateEvent(
+  id: string,
+  decision: "APPROVED" | "REJECTED",
+  reason: string | null,
+  db: Db = prisma
+) {
+  const current = await db.event.findUnique({ where: { id }, select: { id: true } })
+  if (!current) return null
+  return db.event.update({
+    where: { id },
+    data: { status: decision, reviewedAt: new Date(), rejectionReason: decision === "REJECTED" ? reason?.trim().slice(0, 500) || null : null },
+    include: { submittedBy: { select: { email: true, name: true, locale: true } } },
+  })
 }
