@@ -10,8 +10,12 @@ import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { useAlternateUrl } from "@/components/providers/AlternateUrlProvider";
 
+// The club leaderboard lives in the app (relative in dev: localhost serves both).
+const APP_URL = process.env.NODE_ENV === "production" ? "https://app.w3runn3rs.com" : "";
+
 const NAV_LINKS = [
   { href: "/waitlist", labelKey: "nav.waitlist" },
+  { href: `${APP_URL}/leaderboard`, labelKey: "nav.leaderboard", app: true },
   { href: "/events", labelKey: "nav.events" },
   { href: "/blog", labelKey: "nav.blog" },
   { href: "/ambassadors", labelKey: "nav.ambassadors" },
@@ -74,13 +78,13 @@ export default function Header() {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.map(({ href, labelKey }) => (
+            {NAV_LINKS.map(({ href, labelKey, app }) => (
               <Link
                 key={href}
-                href={`/${locale}${href}`}
+                href={app ? href : `/${locale}${href}`}
                 className={cn(
                   "text-base font-medium transition-colors",
-                  pathname.includes(href)
+                  !app && pathname.includes(href)
                     ? "text-brand-lime"
                     : textBase
                 )}
@@ -190,10 +194,10 @@ export default function Header() {
       {mobileOpen && (
         <div className="md:hidden bg-background/95 backdrop-blur-md border-b border-line">
           <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-4">
-            {NAV_LINKS.map(({ href, labelKey }) => (
+            {NAV_LINKS.map(({ href, labelKey, app }) => (
               <Link
                 key={href}
-                href={`/${locale}${href}`}
+                href={app ? href : `/${locale}${href}`}
                 className="text-sm font-medium text-foreground/80 hover:text-brand-lime transition-colors"
                 onClick={() => setMobileOpen(false)}
               >
