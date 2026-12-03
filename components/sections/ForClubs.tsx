@@ -73,7 +73,7 @@ export default function ForClubs() {
             size="lg"
             className="text-white"
             onClick={() => {
-              trackEvent.registerClub("for_clubs");
+              trackEvent.registerClubClick("for_clubs");
               window.location.href = `/${locale}/for-clubs`;
             }}
           >

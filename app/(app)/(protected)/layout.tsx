@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth"
 import { resolveBetaAccess } from "@/lib/beta-access"
 import { inviteClubIdFromCookie } from "@/lib/club-invite"
 import { AMBASSADOR_INTENT_COOKIE } from "@/lib/ambassador-intent"
+import { AnalyticsUser } from "@/components/app/AnalyticsUser"
 
 // Capa 1 del área protegida: sesión + beta gate.
 // El gate de onboarding y el AppShell viven en el grupo (onboarded);
@@ -24,5 +25,12 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
     redirect("/auth/waiting")
   }
 
-  return <>{children}</>
+  // GA4 user_id (internal id, never email). Before children so it's set
+  // before their on-mount events (sign_up, join_group).
+  return (
+    <>
+      <AnalyticsUser userId={session.user.id} />
+      {children}
+    </>
+  )
 }

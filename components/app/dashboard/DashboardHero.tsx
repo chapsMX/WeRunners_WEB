@@ -174,6 +174,7 @@ export function DashboardHero({
               tone="light"
               links={shareLinks(t("clubShare.text", { club: membership.clubName }), clubInviteUrl(membership.clubSlug))}
               labels={{ x: t("recent.shareX"), farcaster: t("recent.shareFarcaster") }}
+              track={{ contentType: "club_invite", itemId: membership.clubSlug }}
             />
           </div>
         )}

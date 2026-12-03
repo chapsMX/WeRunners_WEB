@@ -110,6 +110,7 @@ export function RecentActivities({
                   )
                 })()}
                 labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
+                track={{ contentType: "run", itemId: a.id }}
               />
             </li>
           ))}

@@ -75,6 +75,7 @@ export function ClubLeaderboardView({
               `${APP_URL}/leaderboard${board.month ? `?month=${board.month}${locale === "es" ? "&lang=es" : ""}` : locale === "es" ? "?lang=es" : ""}`
             )}
             labels={{ x: t("shareX"), farcaster: t("shareFarcaster") }}
+            track={{ contentType: "leaderboard", ...(board.month ? { itemId: board.month } : {}) }}
           />
         </div>
       </header>

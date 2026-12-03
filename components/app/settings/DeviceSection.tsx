@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { ConnectDeviceBanner, GARMIN_CONNECT_PATH } from "@/components/app/dashboard/DeviceConnect"
 import { DeviceIcon } from "@/components/app/icons"
+import { trackEvent } from "@/lib/analytics"
 
 // Garmin data-sharing settings live in Garmin Connect (we can't change them).
 export const GARMIN_PERMISSIONS_URL = "https://connect.garmin.com/modern/settings/accountInformation"
@@ -44,6 +45,7 @@ export function DeviceSection({ device }: { device: DeviceStatus }) {
     try {
       const res = await fetch(`/api/integrations/${device!.provider}/disconnect`, { method: "POST" })
       if (!res.ok && res.status !== 404) throw new Error(String(res.status))
+      if (res.ok) trackEvent.disconnectDevice(device!.provider)
       setConfirming(false)
       router.refresh() // server re-reads the (now inactive) connection
     } catch {

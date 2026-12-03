@@ -11,6 +11,7 @@ import { joinSelectedClub } from "@/lib/clubs"
 import { sendJoinRequestEmails } from "@/lib/admin-emails"
 import { CLUB_INVITE_COOKIE } from "@/lib/club-invite"
 import { AMBASSADOR_APPLY_PATH, AMBASSADOR_INTENT_COOKIE } from "@/lib/ambassador-intent"
+import { onboardingQuery, type OnboardingClubOutcome } from "@/lib/onboarding-tracking"
 
 export type OnboardingState = {
   error?: {
@@ -41,7 +42,7 @@ export async function completeOnboarding(
   // Already in a club (picked as its owner by the superadmin) → no club step.
   const assigned = await prisma.clubMembership.findUnique({
     where: { activeUserId: session.user.id },
-    select: { id: true },
+    select: { clubId: true },
   })
   const clubChoice = assigned ? "assigned" : String(formData.get("club") ?? "")
   if (!clubChoice) {
@@ -147,7 +148,20 @@ export async function completeOnboarding(
     })
   }
 
+  // Analytics: the landing page also fires `join_group` from these params.
+  let outcome: OnboardingClubOutcome = { club: "none" }
+  if (assigned) {
+    outcome = { club: "joined", clubId: assigned.clubId, method: "assigned" }
+  } else if (clubChoice !== "none") {
+    const membership = await prisma.clubMembership.findUnique({
+      where: { activeUserId: session.user.id },
+      select: { clubId: true },
+    })
+    if (membership) outcome = { club: "joined", clubId: membership.clubId, method: "onboarding" }
+    else if (request) outcome = { club: "requested", clubId: request.club.id, method: "onboarding" }
+  }
+  const query = onboardingQuery(google ? "google" : "email", outcome)
+
   // Came to apply as an ambassador → straight back to the application.
-  const signup = google ? "google" : "email"
-  redirect(jar.has(AMBASSADOR_INTENT_COOKIE) ? `${AMBASSADOR_APPLY_PATH}?signup=${signup}` : `/dashboard?signup=${signup}`)
+  redirect(jar.has(AMBASSADOR_INTENT_COOKIE) ? `${AMBASSADOR_APPLY_PATH}?${query}` : `/dashboard?${query}`)
 }

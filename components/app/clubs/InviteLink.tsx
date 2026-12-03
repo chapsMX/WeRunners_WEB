@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { clubInviteUrl, shareLinks } from "@/lib/share"
+import { trackEvent } from "@/lib/analytics"
 import { ShareButtons } from "../ShareButtons"
 
 /**
@@ -17,6 +18,7 @@ export function InviteLink({ slug, clubName, compact = false }: { slug: string; 
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
+      trackEvent.share({ method: "copy_link", contentType: "club_invite", itemId: slug })
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -42,6 +44,7 @@ export function InviteLink({ slug, clubName, compact = false }: { slug: string; 
         <ShareButtons
           links={shareLinks(t("shareText", { club: clubName }), url)}
           labels={{ x: t("shareX"), farcaster: t("shareFarcaster") }}
+          track={{ contentType: "club_invite", itemId: slug }}
         />
       </div>
     </div>

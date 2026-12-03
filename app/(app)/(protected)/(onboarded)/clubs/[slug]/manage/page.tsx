@@ -141,6 +141,7 @@ export default async function ManageClubPage({ params }: { params: Promise<{ slu
             {t("requests.title", { count: joinRequests.length })}
           </h2>
           <JoinRequests
+            clubId={access.club.id}
             requests={joinRequests.map((r) => ({
               id: r.id,
               name: r.user.name || "Runner",
