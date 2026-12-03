@@ -6,6 +6,9 @@ import { DashboardView } from "@/components/app/dashboard/DashboardView"
 import { parseGarminResult } from "@/lib/garmin/results"
 import { parsePolarResult } from "@/lib/polar/results"
 import { OnboardingTracker } from "@/components/app/OnboardingTracker"
+import { FirstActivityTracker } from "@/components/app/FirstActivityTracker"
+import { firstActivityToTrack } from "@/lib/first-activity"
+import { prisma } from "@/lib/prisma"
 import { parseOnboardingSignals, type TrackingSearchParams } from "@/lib/onboarding-tracking"
 
 export const metadata: Metadata = {
@@ -19,7 +22,11 @@ export default async function DashboardPage({
   searchParams: Promise<{ garmin?: string | string[]; polar?: string | string[] } & TrackingSearchParams>
 }) {
   const session = await auth.api.getSession({ headers: await headers() })
-  const [data, params] = await Promise.all([getDashboardData(session!.user.id), searchParams])
+  const [data, params, firstActivityProvider] = await Promise.all([
+    getDashboardData(session!.user.id),
+    searchParams,
+    firstActivityToTrack(prisma, session!.user.id),
+  ])
 
   const firstName = (session?.user?.name ?? "").split(" ")[0] || "Runner"
 
@@ -28,6 +35,7 @@ export default async function DashboardPage({
   return (
     <>
       {signals && <OnboardingTracker signals={signals} />}
+      {firstActivityProvider && <FirstActivityTracker provider={firstActivityProvider} />}
       <DashboardView
         data={data}
         firstName={firstName}

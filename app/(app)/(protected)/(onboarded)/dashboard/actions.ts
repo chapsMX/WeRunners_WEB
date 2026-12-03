@@ -30,3 +30,18 @@ export async function updateBanner(url: string | null): Promise<BannerResult> {
   revalidatePath("/dashboard")
   return { ok: true }
 }
+
+/**
+ * Claims the one-time GA4 `first_activity_synced` for the signed-in runner.
+ * true only for the call that set the mark, so the event fires once even with
+ * two tabs open or a refresh mid-flight.
+ */
+export async function claimFirstActivityTracking(): Promise<boolean> {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) return false
+  const { count } = await prisma.user.updateMany({
+    where: { id: session.user.id, firstActivityTrackedAt: null },
+    data: { firstActivityTrackedAt: new Date() },
+  })
+  return count === 1
+}
