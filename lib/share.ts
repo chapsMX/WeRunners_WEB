@@ -35,10 +35,11 @@ export function withUtm(url: string, source: ShareNetwork, campaign: ShareCampai
 }
 
 /**
- * Quilcast compose link. null until we have its share URL format: the button
- * stays hidden meanwhile.
+ * Quilcast compose link: same parameters as Farcaster's (text, embeds[]) on
+ * quilcast.com. Quilcast is rolling it out; until then it opens without the prefill.
  */
-const quilcastCompose: ((text: string, url: string) => string) | null = null
+const quilcastCompose: ((text: string, url: string) => string) | null = (text, url) =>
+  shareLinks(text, url).farcaster.replace("https://farcaster.xyz/", "https://quilcast.com/")
 
 /** X, Facebook, Farcaster (+ Quilcast) share links for a run, each with its own UTMs. */
 export function runShareLinks(text: string, url: string, campaign: ShareCampaign): RunShareLinks {
