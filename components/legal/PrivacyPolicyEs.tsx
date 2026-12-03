@@ -5,7 +5,7 @@ export function PrivacyPolicyEs() {
   return (
     <>
       <h1>Política de privacidad</h1>
-      <p className="text-slate-400 text-sm">Última actualización: 26 de noviembre de 2026 | Ciudad de México, México</p>
+      <p className="text-slate-400 text-sm">Última actualización: 3 de diciembre de 2026 | Ciudad de México, México</p>
 
       <p>
         Este aviso de privacidad explica qué datos personales recaba We Runners, para qué los usamos, qué pueden ver otras
