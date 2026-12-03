@@ -9,7 +9,8 @@ import { countryName } from "@/lib/countries"
 import { getAmbassadorEligibility, getMyApplication } from "@/lib/ambassador-applications"
 import { AMBASSADOR_APPLY_PATH } from "@/lib/ambassador-intent"
 import { AmbassadorApplyForm } from "@/components/app/ambassadors/AmbassadorApplyForm"
-import { SignUpTracker } from "@/components/app/SignUpTracker"
+import { OnboardingTracker } from "@/components/app/OnboardingTracker"
+import { parseOnboardingSignals, type TrackingSearchParams } from "@/lib/onboarding-tracking"
 
 export const metadata: Metadata = {
   title: "Ambassador application · We Runners",
@@ -25,12 +26,11 @@ const primary =
 export default async function AmbassadorApplyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ signup?: string | string[] }>
+  searchParams: Promise<TrackingSearchParams>
 }) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session) redirect(`/auth/sign-in?callbackUrl=${encodeURIComponent(AMBASSADOR_APPLY_PATH)}`)
-  const { signup } = await searchParams
-  const signUpMethod = signup === "google" || signup === "email" ? signup : null
+  const signals = parseOnboardingSignals(await searchParams)
 
   const { t, locale } = await getAppTranslator("ambassadorApply")
   const [user, application] = await Promise.all([
@@ -44,7 +44,7 @@ export default async function AmbassadorApplyPage({
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-6 py-8 lg:px-8">
-      {signUpMethod && <SignUpTracker method={signUpMethod} />}
+      {signals && <OnboardingTracker signals={signals} />}
       <header>
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-green">{t("eyebrow")}</p>
         <h1 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{t("title")}</h1>

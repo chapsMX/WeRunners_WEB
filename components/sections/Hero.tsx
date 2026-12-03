@@ -61,7 +61,7 @@ export default function Hero() {
             size="lg"
             className="text-white"
             onClick={() => {
-              trackEvent.registerClub("hero");
+              trackEvent.registerClubClick("hero");
               window.location.href = `/${locale}/for-clubs`;
             }}
           >

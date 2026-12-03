@@ -5,7 +5,7 @@ export function PrivacyPolicyEn() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-slate-400 text-sm">Last updated: November 26, 2026 | Mexico City, Mexico</p>
+      <p className="text-slate-400 text-sm">Last updated: December 3, 2026 | Mexico City, Mexico</p>
 
       <p>
         This policy explains what personal data We Runners collects, what we use it for, what other people can see, and
@@ -76,7 +76,13 @@ export function PrivacyPolicyEn() {
       <ul>
         <li>
           We use <strong>Google Analytics 4</strong> on the website and the app to understand how the Service is used
-          (pages visited, device type, approximate location by country or city, and events such as signing up).
+          (pages visited, device type, approximate location by country or city, and events such as signing up,
+          connecting a device, joining a club or sharing a run).
+        </li>
+        <li>
+          When you&apos;re signed in to the app, we send Google Analytics an internal account ID (a random code, not
+          your name, email or username) so we can understand how the app is used across your devices and sessions.
+          We never send your name, email or username to Google Analytics.
         </li>
         <li>Our hosting provider keeps technical logs (such as IP address and browser) for security and troubleshooting.</li>
       </ul>

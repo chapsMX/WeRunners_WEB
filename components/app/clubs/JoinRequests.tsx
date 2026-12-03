@@ -5,11 +5,12 @@ import Link from "next/link"
 import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
 import { decideJoinRequestAction } from "@/app/(app)/(protected)/(onboarded)/clubs/[slug]/manage/actions"
+import { trackEvent } from "@/lib/analytics"
 
 type RequestRow = { id: string; name: string; username: string | null; image: string | null; requestedAt: string }
 
 /** Pending join requests with approve / reject (owner, collaborators, superadmin). */
-export function JoinRequests({ requests }: { requests: RequestRow[] }) {
+export function JoinRequests({ clubId, requests }: { clubId: string; requests: RequestRow[] }) {
   const t = useTranslations("clubAdmin.requests")
   const [pending, start] = useTransition()
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -22,7 +23,10 @@ export function JoinRequests({ requests }: { requests: RequestRow[] }) {
     start(async () => {
       const res = await decideJoinRequestAction(r.id, approve)
       if (!res.ok) setMessage(t(`errors.${res.error}`))
-      else if (!res.emailed) setMessage(t("emailFailed"))
+      else {
+        trackEvent.joinRequestDecided(clubId, approve ? "approved" : "rejected")
+        if (!res.emailed) setMessage(t("emailFailed"))
+      }
       setBusyId(null)
     })
   }

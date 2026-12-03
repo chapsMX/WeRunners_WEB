@@ -41,5 +41,7 @@ export async function createClubRequestAction(_prev: ClubRequestState, form: For
   revalidatePath("/dashboard")
   revalidatePath("/admin/clubs")
   // Came from the ambassador application (club required) → back to it.
-  redirect(str("next") === AMBASSADOR_APPLY_PATH ? AMBASSADOR_APPLY_PATH : "/dashboard")
+  // ?club_request=submitted → the landing page fires GA4 `register_club` (lib/onboarding-tracking).
+  const to = str("next") === AMBASSADOR_APPLY_PATH ? AMBASSADOR_APPLY_PATH : "/dashboard"
+  redirect(`${to}?club_request=submitted`)
 }

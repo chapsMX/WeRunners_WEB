@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import type { getClubViewerState } from "@/lib/club-page"
 import { cancelJoinRequestAction, joinClubAction } from "@/app/(app)/(protected)/(onboarded)/clubs/actions"
+import { trackEvent } from "@/lib/analytics"
 
 type Viewer = Awaited<ReturnType<typeof getClubViewerState>>
 
@@ -76,6 +77,7 @@ export function ClubJoinButton({
           start(async () => {
             const r = await joinClubAction(clubId)
             if (!r.ok) setError(t(`errors.${r.error}`, { club: r.clubName ?? "" }))
+            else trackEvent.joinGroup({ clubId, status: r.status, method: "club_page", switched: Boolean(r.leftClubName) })
             router.refresh()
           })
         }}

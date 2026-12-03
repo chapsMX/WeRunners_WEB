@@ -79,6 +79,7 @@ export async function RunCardPage({ run }: { run: RunCardData }) {
               "share_user"
             )}
             labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
+            track={{ contentType: "run", itemId: run.id }}
           />
         </span>
       </div>
