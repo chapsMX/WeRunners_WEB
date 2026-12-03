@@ -285,6 +285,10 @@ model User {
   // Se setea al terminar el flujo de primer ingreso.
   onboardingCompletedAt DateTime?
 
+  // Analytics: when GA4 `first_activity_synced` was fired (first counting run
+  // seen on the dashboard). null + a counting run → the dashboard fires it once.
+  firstActivityTrackedAt DateTime?
+
   // Qué dispositivo tiene conectado HOY. Las credenciales reales
   // viven en su tabla específica (DeviceConnectionGarmin, DeviceConnectionPolar, etc.)
   // porque cada proveedor entrega datos distintos. Un usuario, un dispositivo activo.

@@ -96,6 +96,10 @@ export const trackEvent = {
 
   disconnectDevice: (provider: DeviceProvider) =>
     track("disconnect_device", { provider }),
+
+  /** Once per runner: their first run that counts for a club, seen on the dashboard. */
+  firstActivitySynced: (provider: DeviceProvider) =>
+    track("first_activity_synced", { provider }),
 };
 
 export type SignUpMethod = "google" | "email";
