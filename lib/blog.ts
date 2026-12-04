@@ -4,6 +4,8 @@ import matter from "gray-matter";
 
 export type PostFrontmatter = {
   title: string;
+  /** Optional <title> for search results (used as-is); falls back to the title. */
+  seoTitle?: string;
   date: string;
   excerpt: string;
   author?: string;
@@ -51,6 +53,7 @@ export function getPostBySlug(slug: string, locale: string): Post | null {
     slug,
     content,
     title: data.title ?? "Untitled",
+    seoTitle: data.seoTitle,
     date: data.date ?? "",
     excerpt: data.excerpt ?? "",
     author: data.author,
