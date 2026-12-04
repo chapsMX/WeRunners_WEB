@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${SITE_URL}/images/share.png`;
 
   return {
-    title: `${post.title} — We Runners Blog`,
+    title: post.seoTitle ?? `${post.title} — We Runners Blog`,
     description: post.excerpt,
     openGraph: {
       title: post.title,
