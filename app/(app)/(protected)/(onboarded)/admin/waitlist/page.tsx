@@ -6,6 +6,9 @@ import { GrantBetaButton } from "@/components/app/clubs/ApproveRegistrationButto
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 import { OutreachTable } from "@/components/app/admin/waitlist/OutreachTable"
 import { cn } from "@/lib/utils"
+import type { WatchProvider } from "@/lib/admin/access-status"
+
+const WATCH_LABEL: Record<WatchProvider, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto" }
 
 const TABS = ["waitlist", "active", "onboarding", "noAccount"] as const
 type Tab = (typeof TABS)[number]
@@ -118,7 +121,7 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
                         <p className="truncate text-xs text-muted">{r.email}</p>
                       </td>
                       <td className="px-2 py-3 text-foreground">{r.account?.clubName}</td>
-                      <td className="px-2 py-3 text-foreground">{r.account?.watches.map((w) => (w === "GARMIN" ? "Garmin" : "Polar")).join(", ")}</td>
+                      <td className="px-2 py-3 text-foreground">{r.account?.watches.map((w) => WATCH_LABEL[w]).join(", ")}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-muted">{date(r.createdAt)}</td>
                     </tr>
                   ))}

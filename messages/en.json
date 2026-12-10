@@ -248,6 +248,14 @@
         "in_use": "That Polar account is already linked to another We Runners account.",
         "other_provider": "You already have another device connected. Disconnect it first.",
         "failed": "We couldn’t connect Polar. Please try again."
+      },
+      "suuntoResult": {
+        "connected": "Suunto connected. We’re still testing the Suunto sync, so your runs will start showing up here soon.",
+        "denied": "You cancelled the Suunto connection.",
+        "invalid_state": "The connection expired. Please try again.",
+        "in_use": "That Suunto account is already linked to another We Runners account.",
+        "other_provider": "You already have another device connected. Disconnect it first.",
+        "failed": "We couldn’t connect Suunto. Please try again."
       }
     },
     "noClub": {
@@ -374,7 +382,8 @@
       "connected": "{provider} connected",
       "polarSharingLabel": "What Polar shares with We Runners",
       "polarSharingHint": "Your runs (exercises) sync automatically. Polar consents are managed in your Polar account.",
-      "manageInPolar": "Manage in your Polar account"
+      "manageInPolar": "Manage in your Polar account",
+      "suuntoTestingHint": "We’re still testing the Suunto sync. Your runs will start showing up here soon."
     }
   },
   "profile": {
@@ -685,6 +694,14 @@
         "retry": "Retry",
         "retrying": "Retrying…",
         "retryFailed": "Retry failed"
+      },
+      "suunto": {
+        "title": "Suunto notifications · latest {count}",
+        "empty": "No Suunto notifications yet.",
+        "unknownUser": "not linked",
+        "gear": "Gear",
+        "noGear": "no gear",
+        "hint": "Raw notifications, stored as received. They don’t create runs or count for clubs yet: we’re comparing gear across watch, phone, manual and imported workouts."
       },
       "viewRun": "Open the run page",
       "shareText": "{runner} ran {dist} for {club} on @w3runn3rs, the global hub for running clubs.",

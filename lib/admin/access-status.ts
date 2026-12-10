@@ -18,7 +18,7 @@ export type AccessUser = {
   activeMembership: unknown | null
   garminConnection?: Connection
   polarConnection?: Connection
-  // Suunto goes here once it has a connection table.
+  suuntoConnection?: Connection
   /** Strava is never a watch (no activity ingestion): ignored on purpose. */
   stravaConnection?: Connection
 }
@@ -26,11 +26,14 @@ export type AccessUser = {
 /** Waitlist and accounts are matched by email, normalized on both sides. */
 export const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
-/** Watch providers the runner has connected right now (Garmin, Polar). */
-export function connectedWatches(user: AccessUser): ("GARMIN" | "POLAR")[] {
-  const out: ("GARMIN" | "POLAR")[] = []
+export type WatchProvider = "GARMIN" | "POLAR" | "SUUNTO"
+
+/** Watch providers the runner has connected right now (Garmin, Polar, Suunto). */
+export function connectedWatches(user: AccessUser): WatchProvider[] {
+  const out: WatchProvider[] = []
   if (user.garminConnection?.isActive) out.push("GARMIN")
   if (user.polarConnection?.isActive) out.push("POLAR")
+  if (user.suuntoConnection?.isActive) out.push("SUUNTO")
   return out
 }
 

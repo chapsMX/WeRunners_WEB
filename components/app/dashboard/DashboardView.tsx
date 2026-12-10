@@ -4,6 +4,7 @@ import type { DashboardData } from "@/lib/dashboard-data"
 import { DashboardHero } from "./DashboardHero"
 import type { GarminResult } from "@/lib/garmin/results"
 import type { PolarResult } from "@/lib/polar/results"
+import type { SuuntoResult } from "@/lib/suunto/results"
 import { ActivitySharingWarning, ConnectDeviceBanner, DeviceResultNotice } from "./DeviceConnect"
 import { RankGrid } from "./RankGrid"
 import { PersonalStats } from "./PersonalStats"
@@ -17,11 +18,13 @@ export function DashboardView({
   firstName,
   garminResult,
   polarResult,
+  suuntoResult,
 }: {
   data: DashboardData
   firstName: string
   garminResult?: GarminResult | null
   polarResult?: PolarResult | null
+  suuntoResult?: SuuntoResult | null
 }) {
 
   return (
@@ -36,9 +39,10 @@ export function DashboardView({
 
       {/* Contenido con margen interior */}
       <div className="space-y-8 px-6 pt-8 lg:px-8">
-        {/* Resultado al volver del proveedor (?garmin=… / ?polar=…) */}
+        {/* Resultado al volver del proveedor (?garmin=… / ?polar=… / ?suunto=…) */}
         {garminResult && <DeviceResultNotice provider="garmin" result={garminResult} />}
         {polarResult && <DeviceResultNotice provider="polar" result={polarResult} />}
+        {suuntoResult && <DeviceResultNotice provider="suunto" result={suuntoResult} />}
 
         {/* Sin dispositivo: un botón por proveedor que lleva directo a su conexión */}
         {!data.deviceConnected && <ConnectDeviceBanner />}

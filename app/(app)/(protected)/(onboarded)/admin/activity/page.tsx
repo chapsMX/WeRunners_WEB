@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
-import { getActivityOverview, ADMIN_LATEST_ACTIVITIES } from "@/lib/admin-data"
+import { getActivityOverview, getSuuntoEvents, ADMIN_LATEST_ACTIVITIES, ADMIN_SUUNTO_EVENTS } from "@/lib/admin-data"
 import { formatDistance, formatDuration } from "@/lib/format"
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 import { RetryEventButton } from "@/components/app/admin/RetryEventButton"
@@ -18,7 +18,7 @@ const SOURCE: Record<string, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNT
 // Superadmin › Activity: webhook health (Garmin/Polar), active users and the latest runs received.
 export default async function AdminActivityPage() {
   const { t, locale } = await getAppTranslator("clubAdmin.activity")
-  const [{ users, totals, latest }, health] = await Promise.all([getActivityOverview(), getOpsHealth()])
+  const [{ users, totals, latest }, health, suuntoEvents] = await Promise.all([getActivityOverview(), getOpsHealth(), getSuuntoEvents()])
   const provider = { garmin: "Garmin", polar: "Polar" } as const
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium" })
   const dateTime = (d: Date) => d.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })
@@ -82,6 +82,36 @@ export default async function AdminActivityPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      {/* Suunto: raw notifications, stored but not processed yet (ingest = PR 2) */}
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{t("suunto.title", { count: ADMIN_SUUNTO_EVENTS })}</h2>
+        {suuntoEvents.length === 0 ? (
+          <p className="border border-dashed border-line bg-surface-alt/30 p-6 text-center text-sm text-muted">{t("suunto.empty")}</p>
+        ) : (
+          <ul className="divide-y divide-line border border-line bg-surface-alt/40">
+            {suuntoEvents.map((e) => (
+              <li key={e.id} className="px-4 py-3">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {e.eventType}
+                  <span className="ml-2 font-normal text-muted">
+                    · {e.username ?? "—"}
+                    {e.runner ? ` → ${e.runner.username ? `@${e.runner.username}` : e.runner.name}` : ` (${t("suunto.unknownUser")})`}
+                  </span>
+                </p>
+                <p className="truncate text-xs text-muted">
+                  {t("suunto.gear")}:{" "}
+                  {e.gear ? [e.gear.manufacturer, e.gear.name, e.gear.productType].map((v) => v ?? "—").join(" · ") : t("suunto.noGear")}
+                </p>
+                <p className="truncate text-xs text-muted">
+                  {t("received", { date: dateTime(e.receivedAt) })} · <span className="font-mono">{e.workoutKey ?? "—"}</span> · <span className="font-mono">{e.id}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-xs text-muted">{t("suunto.hint")}</p>
       </section>
 
       {/* Latest runs received */}
