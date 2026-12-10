@@ -1,7 +1,7 @@
 // Server-only: data for the superadmin panel's Waitlist and Activity tabs.
 import type { OutreachType } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { connectedWatches, getAccessStatus, normalizeEmail, type AccessState } from "@/lib/admin/access-status"
+import { connectedWatches, getAccessStatus, normalizeEmail, type AccessState, type WatchProvider } from "@/lib/admin/access-status"
 
 type Db = typeof prisma
 
@@ -32,7 +32,7 @@ export type AccessRow = WaitlistRow &
       createdAt: Date
       onboarded: boolean
       clubName: string | null
-      watches: ("GARMIN" | "POLAR")[]
+      watches: WatchProvider[]
     } | null
     /** From outreach_emails: emails that went out (SENT) and the last one. */
     outreach: { sent: number; attempts: number; last: { sentAt: Date; type: OutreachType } | null }
@@ -60,6 +60,7 @@ export async function getWaitlistOverview(db: Db = prisma) {
       memberships: { where: { activeUserId: { not: null } }, select: { club: { select: { name: true } } } },
       garminConnection: { select: { isActive: true } },
       polarConnection: { select: { isActive: true } },
+      suuntoConnection: { select: { isActive: true } },
     },
   })
   const byEmail = new Map(users.map((u) => [normalizeEmail(u.email), u]))
@@ -237,4 +238,53 @@ export async function getActivityOverview(db: Db = prisma) {
       })
     ),
   }
+}
+
+export const ADMIN_SUUNTO_EVENTS = 30
+
+export type SuuntoEventRow = {
+  id: string
+  eventType: string
+  username: string | null
+  workoutKey: string | null
+  gear: { name: string | null; manufacturer: string | null; productType: string | null } | null
+  receivedAt: Date
+  /** We Runners user linked to that Suunto username (any state), if any. */
+  runner: { name: string; username: string | null } | null
+}
+
+const gearField = (v: unknown) => (typeof v === "string" && v ? v : null)
+
+/**
+ * Latest raw Suunto notifications (Admin › Activity). Read-only: they are not
+ * processed until the ingest (PR 2); this is how we compare `gear` across
+ * watch / phone / manual / imported workouts.
+ */
+export async function getSuuntoEvents(db: Db = prisma): Promise<SuuntoEventRow[]> {
+  const events = await db.suuntoWebhookEvent.findMany({
+    orderBy: { receivedAt: "desc" },
+    take: ADMIN_SUUNTO_EVENTS,
+    select: { id: true, eventType: true, username: true, workoutKey: true, payload: true, receivedAt: true },
+  })
+  const usernames = [...new Set(events.map((e) => e.username).filter((u): u is string => Boolean(u)))]
+  const links = usernames.length
+    ? await db.deviceConnectionSuunto.findMany({
+        where: { suuntoUsername: { in: usernames } },
+        select: { suuntoUsername: true, user: { select: { name: true, username: true } } },
+      })
+    : []
+  const runnerBy = new Map(links.map((l) => [l.suuntoUsername, l.user]))
+  return events.map((e) => {
+    const payload = e.payload && typeof e.payload === "object" && !Array.isArray(e.payload) ? (e.payload as Record<string, unknown>) : {}
+    const g = payload.gear && typeof payload.gear === "object" ? (payload.gear as Record<string, unknown>) : null
+    return {
+      id: e.id,
+      eventType: e.eventType,
+      username: e.username,
+      workoutKey: e.workoutKey,
+      gear: g ? { name: gearField(g.name), manufacturer: gearField(g.manufacturer), productType: gearField(g.productType) } : null,
+      receivedAt: e.receivedAt,
+      runner: (e.username && runnerBy.get(e.username)) || null,
+    }
+  })
 }

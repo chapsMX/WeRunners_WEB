@@ -12,13 +12,13 @@ export const GARMIN_PERMISSIONS_URL = "https://connect.garmin.com/modern/setting
 // Polar consents / data sharing live in the Polar account.
 export const POLAR_ACCOUNT_URL = "https://account.polar.com"
 
-const PROVIDER_LABEL = { garmin: "Garmin", polar: "Polar" } as const
+const PROVIDER_LABEL = { garmin: "Garmin", polar: "Polar", suunto: "Suunto" } as const
 
 export type DeviceStatus = {
-  provider: "garmin" | "polar"
+  provider: "garmin" | "polar" | "suunto"
   connectedAt: string // ISO
   lastSyncAt: string | null // ISO — last activity received
-  activitySharing: boolean | null // Garmin ACTIVITY_EXPORT granted; null = not confirmed yet (Polar: always true)
+  activitySharing: boolean | null // Garmin ACTIVITY_EXPORT granted; null = not confirmed yet (Polar/Suunto: always true)
 } | null
 
 function relative(iso: string, locale: string): string {
@@ -129,6 +129,13 @@ export function DeviceSection({ device }: { device: DeviceStatus }) {
               >
                 {t("manageInPolar")} ↗
               </a>
+            </div>
+          )}
+
+          {/* Suunto: connected, but runs aren't ingested yet (sync in testing). */}
+          {device.provider === "suunto" && (
+            <div className="border-t border-line pt-5">
+              <p className="text-sm text-muted">{t("suuntoTestingHint")}</p>
             </div>
           )}
 

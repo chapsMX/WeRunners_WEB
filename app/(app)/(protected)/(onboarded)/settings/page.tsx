@@ -61,13 +61,20 @@ export default async function SettingsPage() {
     ? await recheckGarminPermissions(session.user.id)
     : null
   const sharing = garmin ? sharingState(fresh ?? garmin) : null
-  // One device provider per runner: Garmin, otherwise Polar.
+  // One device provider per runner: Garmin, otherwise Polar, otherwise Suunto.
   const polar = garmin
     ? null
     : await prisma.deviceConnectionPolar.findFirst({
         where: { userId: session.user.id, isActive: true },
         select: { connectedAt: true, lastSyncAt: true },
       })
+  const suunto =
+    garmin || polar
+      ? null
+      : await prisma.deviceConnectionSuunto.findFirst({
+          where: { userId: session.user.id, isActive: true },
+          select: { connectedAt: true, lastSyncAt: true },
+        })
   const device = garmin
     ? {
         provider: "garmin" as const,
@@ -82,7 +89,14 @@ export default async function SettingsPage() {
           lastSyncAt: polar.lastSyncAt?.toISOString() ?? null,
           activitySharing: true,
         }
-      : null
+      : suunto
+        ? {
+            provider: "suunto" as const,
+            connectedAt: suunto.connectedAt.toISOString(),
+            lastSyncAt: suunto.lastSyncAt?.toISOString() ?? null,
+            activitySharing: true,
+          }
+        : null
 
   return (
     <SettingsForm

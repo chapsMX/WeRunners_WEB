@@ -310,6 +310,7 @@ model User {
   clubRequests          ClubRegistration[]      @relation("ClubRequests")
   joinRequests          ClubJoinRequest[]       @relation("JoinRequests")
   polarConnection       DeviceConnectionPolar?
+  suuntoConnection      DeviceConnectionSuunto?
   stravaConnection      DeviceConnectionStrava?
   ambassadorApplication AmbassadorApplication?
   submittedEvents       Event[]                 @relation("EventSubmitter")
@@ -541,6 +542,7 @@ model Activity {
   records PersonalRecord[]
   garmin  GarminActivity? // payload crudo cuando source = GARMIN
   polar   PolarActivity? // payload crudo cuando source = POLAR
+  suunto  SuuntoActivity? // payload crudo cuando source = SUUNTO
   route   ActivityRoute? // forma de la ruta para tarjetas de share (sin coordenadas)
 
   @@unique([userId, source, externalId])
@@ -831,6 +833,68 @@ model PolarActivity {
 
   @@index([polarUserId, startTime])
   @@map("polar_activities")
+}
+
+// Suunto — Cloud API (ApiZone). OAuth2 sin PKCE; el username de Suunto viene
+// en la respuesta del token (`user`) y es la llave de los webhooks.
+model DeviceConnectionSuunto {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  suuntoUsername String   @unique // `user` del token / claim del JWT
+  accessToken    String   @db.Text // AES-256-GCM (lib/garmin/crypto)
+  refreshToken   String   @db.Text // rota en cada refresh: guardar siempre el último
+  tokenExpiresAt DateTime // `exp` del JWT (expires_in 86400)
+  scope          String? // "workout"
+
+  connectedAt    DateTime  @default(now())
+  lastSyncAt     DateTime?
+  isActive       Boolean   @default(true)
+  deregisteredAt DateTime? // nuestro deauthorize, o 401/403 al refrescar (no hay webhook de baja)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("device_connections_suunto")
+}
+
+// Webhook crudo de Suunto (notificaciones JSON). Se guarda, se responde 200
+// (< 2 s) y se procesa después (PR 2).
+model SuuntoWebhookEvent {
+  id          String    @id @default(cuid())
+  eventType   String // payload.type: WORKOUT_CREATED | ...
+  username    String? // payload.username
+  workoutKey  String? // payload.workout.workoutKey
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  attempts    Int       @default(0)
+  error       String?   @db.Text
+
+  @@index([processedAt, receivedAt])
+  @@index([username])
+  @@map("suunto_webhook_events")
+}
+
+// Workout crudo de Suunto (uno por workoutKey), solo carreras, ligado a su
+// fila canónica. Se llena en PR 2.
+model SuuntoActivity {
+  id               String   @id @default(cuid())
+  workoutKey       String   @unique
+  suuntoUsername   String
+  activityTypeId   Int // activityId de Suunto App (1 running, 22 trail, 53 treadmill…)
+  startTime        DateTime
+  gearName         String?
+  gearManufacturer String?
+  gearProductType  String?
+  raw              Json
+  receivedAt       DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  activityId String   @unique
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([suuntoUsername, startTime])
+  @@map("suunto_activities")
 }
 
 // Strava — OAuth2 estándar

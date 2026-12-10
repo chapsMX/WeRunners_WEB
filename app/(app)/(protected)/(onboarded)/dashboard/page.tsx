@@ -5,6 +5,7 @@ import { getDashboardData } from "@/lib/dashboard-data"
 import { DashboardView } from "@/components/app/dashboard/DashboardView"
 import { parseGarminResult } from "@/lib/garmin/results"
 import { parsePolarResult } from "@/lib/polar/results"
+import { parseSuuntoResult } from "@/lib/suunto/results"
 import { OnboardingTracker } from "@/components/app/OnboardingTracker"
 import { FirstActivityTracker } from "@/components/app/FirstActivityTracker"
 import { firstActivityToTrack } from "@/lib/first-activity"
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ garmin?: string | string[]; polar?: string | string[] } & TrackingSearchParams>
+  searchParams: Promise<{ garmin?: string | string[]; polar?: string | string[]; suunto?: string | string[] } & TrackingSearchParams>
 }) {
   const session = await auth.api.getSession({ headers: await headers() })
   const [data, params, firstActivityProvider] = await Promise.all([
@@ -41,6 +42,7 @@ export default async function DashboardPage({
         firstName={firstName}
         garminResult={parseGarminResult(params.garmin)}
         polarResult={parsePolarResult(params.polar)}
+        suuntoResult={parseSuuntoResult(params.suunto)}
       />
     </>
   )

@@ -5,20 +5,22 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { GarminResult } from "@/lib/garmin/results"
 import type { PolarResult } from "@/lib/polar/results"
-import { trackEvent } from "@/lib/analytics"
+import type { SuuntoResult } from "@/lib/suunto/results"
+import { trackEvent, type DeviceProvider } from "@/lib/analytics"
 import { DeviceIcon } from "../icons"
 
 /** Full navigation (plain <a>, not next/link): the route redirects to Garmin. */
 export const GARMIN_CONNECT_PATH = "/api/integrations/garmin/connect"
 export const POLAR_CONNECT_PATH = "/api/integrations/polar/connect"
+export const SUUNTO_CONNECT_PATH = "/api/integrations/suunto/connect"
 
-// Providers shown in the banner. Garmin and Polar are live; the rest render disabled.
+// Providers shown in the banner (all live). A provider without href renders disabled.
 // Text buttons for now — brand logos come later (check each brand's guidelines).
-const DEVICES = [
+const DEVICES: readonly { id: DeviceProvider; label: string; href: string | null }[] = [
   { id: "garmin", label: "Garmin", href: GARMIN_CONNECT_PATH },
   { id: "polar", label: "Polar", href: POLAR_CONNECT_PATH },
-  { id: "suunto", label: "Suunto", href: null },
-] as const
+  { id: "suunto", label: "Suunto", href: SUUNTO_CONNECT_PATH },
+]
 
 /** "No device connected" banner with one button per provider. */
 export function ConnectDeviceBanner() {
@@ -85,11 +87,40 @@ const POLAR_TONE: Record<PolarResult, Tone> = {
   failed: "error",
 }
 
-type ResultProps = { provider: "garmin"; result: GarminResult } | { provider: "polar"; result: PolarResult }
+const SUUNTO_TONE: Record<SuuntoResult, Tone> = {
+  connected: "ok",
+  denied: "warn",
+  invalid_state: "error",
+  in_use: "error",
+  other_provider: "warn",
+  failed: "error",
+}
 
-/** One-time notice after returning from a provider (?garmin=<result> / ?polar=<result>). */
+type ResultProps =
+  | { provider: "garmin"; result: GarminResult }
+  | { provider: "polar"; result: PolarResult }
+  | { provider: "suunto"; result: SuuntoResult }
+
+const RESULT_NAMESPACE = {
+  garmin: "dashboard.devices.result",
+  polar: "dashboard.devices.polarResult",
+  suunto: "dashboard.devices.suuntoResult",
+} as const
+
+function toneOf(props: ResultProps): Tone {
+  switch (props.provider) {
+    case "garmin":
+      return GARMIN_TONE[props.result]
+    case "polar":
+      return POLAR_TONE[props.result]
+    case "suunto":
+      return SUUNTO_TONE[props.result]
+  }
+}
+
+/** One-time notice after returning from a provider (?garmin= / ?polar= / ?suunto=<result>). */
 export function DeviceResultNotice(props: ResultProps) {
-  const t = useTranslations(props.provider === "polar" ? "dashboard.devices.polarResult" : "dashboard.devices.result")
+  const t = useTranslations(RESULT_NAMESPACE[props.provider])
   const { provider, result } = props
 
   // Track the outcome once, then drop the query param so a refresh doesn't
@@ -101,7 +132,7 @@ export function DeviceResultNotice(props: ResultProps) {
     window.history.replaceState(window.history.state, "", url)
   }, [provider, result])
 
-  const tone = props.provider === "polar" ? POLAR_TONE[props.result] : GARMIN_TONE[props.result]
+  const tone = toneOf(props)
   return (
     <p
       role="status"
