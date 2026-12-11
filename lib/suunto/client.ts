@@ -141,7 +141,7 @@ export function isWorkoutKey(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{24}$/i.test(value)
 }
 
-/** GET /v3/workouts/{key} — full JSON summary. Used by the ingest (PR 2). */
+/** GET /v3/workouts/{key} — full JSON summary (the workout itself, unwrapped). */
 export async function getWorkout(accessToken: string, workoutKey: string): Promise<unknown> {
   if (!isWorkoutKey(workoutKey)) throw new SuuntoApiError("Unexpected workoutKey", 400)
   const res = await fetch(`${SUUNTO_API}/v3/workouts/${workoutKey}`, {
@@ -153,7 +153,10 @@ export async function getWorkout(accessToken: string, workoutKey: string): Promi
     cache: "no-store",
   })
   if (!res.ok) throw new SuuntoApiError("GET workout failed", res.status)
-  return res.json()
+  // Envelope: { error, payload, metadata }.
+  const data = (await res.json()) as { error?: unknown; payload?: unknown }
+  if (data?.error) throw new SuuntoApiError("GET workout returned an error", res.status)
+  return data?.payload ?? data
 }
 
 /** Log-safe error summary (never tokens or bodies). */

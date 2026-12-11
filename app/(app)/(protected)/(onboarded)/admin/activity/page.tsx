@@ -15,11 +15,11 @@ const runnerTag = (r: { name: string; username: string | null }) => (r.username 
 
 const SOURCE: Record<string, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto", COROS: "Coros", MANUAL: "Manual" }
 
-// Superadmin › Activity: webhook health (Garmin/Polar), active users and the latest runs received.
+// Superadmin › Activity: webhook health (Garmin/Polar/Suunto), active users and the latest runs received.
 export default async function AdminActivityPage() {
   const { t, locale } = await getAppTranslator("clubAdmin.activity")
   const [{ users, totals, latest }, health, suuntoEvents] = await Promise.all([getActivityOverview(), getOpsHealth(), getSuuntoEvents()])
-  const provider = { garmin: "Garmin", polar: "Polar" } as const
+  const provider = { garmin: "Garmin", polar: "Polar", suunto: "Suunto" } as const
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium" })
   const dateTime = (d: Date) => d.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })
 
@@ -84,7 +84,7 @@ export default async function AdminActivityPage() {
         )}
       </section>
 
-      {/* Suunto: raw notifications, stored but not processed yet (ingest = PR 2) */}
+      {/* Suunto: latest raw notifications, to compare `gear` across recordings */}
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{t("suunto.title", { count: ADMIN_SUUNTO_EVENTS })}</h2>
         {suuntoEvents.length === 0 ? (
@@ -105,7 +105,7 @@ export default async function AdminActivityPage() {
                   {e.gear ? [e.gear.manufacturer, e.gear.name, e.gear.productType].map((v) => v ?? "—").join(" · ") : t("suunto.noGear")}
                 </p>
                 <p className="truncate text-xs text-muted">
-                  {t("received", { date: dateTime(e.receivedAt) })} · <span className="font-mono">{e.workoutKey ?? "—"}</span> · <span className="font-mono">{e.id}</span>
+                  {t("received", { date: dateTime(e.receivedAt) })} · {e.processed ? t("suunto.processed") : t("suunto.pending")} · <span className="font-mono">{e.workoutKey ?? "—"}</span> · <span className="font-mono">{e.id}</span>
                 </p>
               </li>
             ))}

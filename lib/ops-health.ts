@@ -6,13 +6,18 @@
 import { prisma } from "@/lib/prisma"
 import { MAX_EVENT_ATTEMPTS, processGarminEvent } from "@/lib/garmin/events"
 import { MAX_POLAR_EVENT_ATTEMPTS, processPolarEvent } from "@/lib/polar/events"
+import { MAX_SUUNTO_EVENT_ATTEMPTS, processSuuntoEvent } from "@/lib/suunto/events"
 
-type Db = Pick<typeof prisma, "garminWebhookEvent" | "polarWebhookEvent" | "activity">
+type Db = Pick<typeof prisma, "garminWebhookEvent" | "polarWebhookEvent" | "suuntoWebhookEvent" | "activity">
 
-export const WEBHOOK_PROVIDERS = ["garmin", "polar"] as const
+export const WEBHOOK_PROVIDERS = ["garmin", "polar", "suunto"] as const
 export type WebhookProvider = (typeof WEBHOOK_PROVIDERS)[number]
 
-const MAX_ATTEMPTS: Record<WebhookProvider, number> = { garmin: MAX_EVENT_ATTEMPTS, polar: MAX_POLAR_EVENT_ATTEMPTS }
+const MAX_ATTEMPTS: Record<WebhookProvider, number> = {
+  garmin: MAX_EVENT_ATTEMPTS,
+  polar: MAX_POLAR_EVENT_ATTEMPTS,
+  suunto: MAX_SUUNTO_EVENT_ATTEMPTS,
+}
 const DAY_MS = 24 * 60 * 60 * 1000
 /** Unprocessed events younger than this are probably still being processed. */
 const STUCK_AFTER_MS = 60 * 60 * 1000
@@ -59,7 +64,7 @@ export type OpsHealth = {
   paceFlags: PaceFlag[]
 }
 
-/** Counts shared by both event tables (same columns for these fields). */
+/** Counts shared by every event table (same columns for these fields). */
 type EventCounter = { count: (args: { where: Record<string, unknown> }) => Promise<number> }
 
 async function providerHealth(provider: WebhookProvider, events: EventCounter, since: Date): Promise<ProviderHealth> {
@@ -78,16 +83,19 @@ export async function getOpsHealth(now = new Date(), db: Db = prisma): Promise<O
   const stuck = { processedAt: null, receivedAt: { lt: new Date(now.getTime() - STUCK_AFTER_MS) } }
   const pick = { id: true, receivedAt: true, attempts: true, error: true } as const
 
-  const [garmin, polar, garminStuck, polarStuck] = await Promise.all([
+  const [garmin, polar, suunto, garminStuck, polarStuck, suuntoStuck] = await Promise.all([
     providerHealth("garmin", db.garminWebhookEvent as unknown as EventCounter, since),
     providerHealth("polar", db.polarWebhookEvent as unknown as EventCounter, since),
+    providerHealth("suunto", db.suuntoWebhookEvent as unknown as EventCounter, since),
     db.garminWebhookEvent.findMany({ where: stuck, orderBy: { receivedAt: "desc" }, take: PROBLEMS_LIMIT, select: { ...pick, summaryType: true } }),
     db.polarWebhookEvent.findMany({ where: stuck, orderBy: { receivedAt: "desc" }, take: PROBLEMS_LIMIT, select: { ...pick, eventType: true } }),
+    db.suuntoWebhookEvent.findMany({ where: stuck, orderBy: { receivedAt: "desc" }, take: PROBLEMS_LIMIT, select: { ...pick, eventType: true } }),
   ])
 
   const problems: ProblemEvent[] = [
     ...garminStuck.map((e) => ({ provider: "garmin" as const, id: e.id, type: e.summaryType, receivedAt: e.receivedAt, attempts: e.attempts, error: e.error, exhausted: e.attempts >= MAX_EVENT_ATTEMPTS })),
     ...polarStuck.map((e) => ({ provider: "polar" as const, id: e.id, type: e.eventType, receivedAt: e.receivedAt, attempts: e.attempts, error: e.error, exhausted: e.attempts >= MAX_POLAR_EVENT_ATTEMPTS })),
+    ...suuntoStuck.map((e) => ({ provider: "suunto" as const, id: e.id, type: e.eventType, receivedAt: e.receivedAt, attempts: e.attempts, error: e.error, exhausted: e.attempts >= MAX_SUUNTO_EVENT_ATTEMPTS })),
   ]
     .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime())
     .slice(0, PROBLEMS_LIMIT)
@@ -109,7 +117,7 @@ export async function getOpsHealth(now = new Date(), db: Db = prisma): Promise<O
 
   return {
     generatedAt: now,
-    providers: [garmin, polar],
+    providers: [garmin, polar, suunto],
     problems,
     paceFlags: flagged.map((a) => ({
       id: a.id,
@@ -256,6 +264,12 @@ export async function retryWebhookEvent(
     const reset = await prisma.garminWebhookEvent.updateMany({ where: { id: eventId, processedAt: null }, data: { attempts: 0 } })
     if (reset.count === 0) return { ok: false, error: "not_found_or_processed" }
     const r = await processGarminEvent(eventId)
+    return { ok: r.ok, error: r.error }
+  }
+  if (provider === "suunto") {
+    const reset = await prisma.suuntoWebhookEvent.updateMany({ where: { id: eventId, processedAt: null }, data: { attempts: 0 } })
+    if (reset.count === 0) return { ok: false, error: "not_found_or_processed" }
+    const r = await processSuuntoEvent(eventId)
     return { ok: r.ok, error: r.error }
   }
   const reset = await prisma.polarWebhookEvent.updateMany({ where: { id: eventId, processedAt: null }, data: { attempts: 0 } })

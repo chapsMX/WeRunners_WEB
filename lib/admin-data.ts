@@ -249,6 +249,7 @@ export type SuuntoEventRow = {
   workoutKey: string | null
   gear: { name: string | null; manufacturer: string | null; productType: string | null } | null
   receivedAt: Date
+  processed: boolean
   /** We Runners user linked to that Suunto username (any state), if any. */
   runner: { name: string; username: string | null } | null
 }
@@ -256,15 +257,14 @@ export type SuuntoEventRow = {
 const gearField = (v: unknown) => (typeof v === "string" && v ? v : null)
 
 /**
- * Latest raw Suunto notifications (Admin › Activity). Read-only: they are not
- * processed until the ingest (PR 2); this is how we compare `gear` across
- * watch / phone / manual / imported workouts.
+ * Latest raw Suunto notifications (Admin › Activity), read-only: how we
+ * compare `gear` across watch / phone / manual / imported workouts.
  */
 export async function getSuuntoEvents(db: Db = prisma): Promise<SuuntoEventRow[]> {
   const events = await db.suuntoWebhookEvent.findMany({
     orderBy: { receivedAt: "desc" },
     take: ADMIN_SUUNTO_EVENTS,
-    select: { id: true, eventType: true, username: true, workoutKey: true, payload: true, receivedAt: true },
+    select: { id: true, eventType: true, username: true, workoutKey: true, payload: true, receivedAt: true, processedAt: true },
   })
   const usernames = [...new Set(events.map((e) => e.username).filter((u): u is string => Boolean(u)))]
   const links = usernames.length
@@ -284,6 +284,7 @@ export async function getSuuntoEvents(db: Db = prisma): Promise<SuuntoEventRow[]
       workoutKey: e.workoutKey,
       gear: g ? { name: gearField(g.name), manufacturer: gearField(g.manufacturer), productType: gearField(g.productType) } : null,
       receivedAt: e.receivedAt,
+      processed: e.processedAt !== null,
       runner: (e.username && runnerBy.get(e.username)) || null,
     }
   })

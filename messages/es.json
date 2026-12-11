@@ -250,7 +250,7 @@
         "failed": "No pudimos conectar Polar. Intenta de nuevo."
       },
       "suuntoResult": {
-        "connected": "Suunto conectado. Seguimos probando la sincronización con Suunto, así que pronto verás aquí tus carreras.",
+        "connected": "Suunto conectado. Tus próximas carreras se sincronizan solas.",
         "denied": "Cancelaste la conexión con Suunto.",
         "invalid_state": "La conexión expiró. Intenta de nuevo.",
         "in_use": "Esa cuenta de Suunto ya está ligada a otra cuenta de We Runners.",
@@ -383,7 +383,7 @@
       "polarSharingLabel": "Qué comparte Polar con We Runners",
       "polarSharingHint": "Tus carreras (ejercicios) se sincronizan solas. Los consentimientos de Polar se administran en tu cuenta de Polar.",
       "manageInPolar": "Administrar en tu cuenta de Polar",
-      "suuntoTestingHint": "Seguimos probando la sincronización con Suunto. Pronto verás aquí tus carreras."
+      "suuntoSharingHint": "Las carreras que grabas con tu reloj Suunto o con la app de Suunto se sincronizan solas. Los entrenamientos agregados a mano no cuentan para tu club."
     }
   },
   "profile": {
@@ -677,6 +677,7 @@
         "BEFORE_JOIN": "Antes de unirse",
         "IMPLAUSIBLE_PACE": "Ritmo dudoso",
         "DUPLICATE": "Duplicada",
+        "EDITED": "Editada",
         "UNKNOWN": "No cuenta"
       },
       "webhooks": {
@@ -701,7 +702,9 @@
         "unknownUser": "sin ligar",
         "gear": "Dispositivo",
         "noGear": "sin dispositivo",
-        "hint": "Notificaciones crudas, guardadas tal como llegan. Todavía no crean carreras ni cuentan para los clubes: estamos comparando el dispositivo entre reloj, teléfono, entradas manuales e importadas."
+        "processed": "procesada",
+        "pending": "pendiente",
+        "hint": "Notificaciones crudas, tal como llegan. Las procesadas aparecen arriba en la lista de carreras; el dispositivo ayuda a distinguir reloj, teléfono, entradas manuales e importadas."
       },
       "viewRun": "Abrir la página de la carrera",
       "shareText": "{runner} corrió {dist} para {club} en @w3runn3rs, el hub global de clubes de corredores.",

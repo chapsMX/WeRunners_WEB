@@ -3,15 +3,15 @@
 // A completely quiet day (no runners, no runs, no problems) sends nothing.
 import { resend } from "@/lib/resend"
 import { APP_URL } from "@/lib/share"
-import type { DailySummary, OpsHealth } from "@/lib/ops-health"
+import type { DailySummary, OpsHealth, WebhookProvider } from "@/lib/ops-health"
 
 const FROM = "We Runners <noreply@w3runn3rs.com>"
 const TEAM_INBOX = "run@w3runn3rs.com"
 
 export type RetrySummary = { pending: number; ok: number; failed: number }
-type Retries = Record<"garmin" | "polar", RetrySummary>
+type Retries = Record<WebhookProvider, RetrySummary>
 
-const PROVIDER = { garmin: "Garmin", polar: "Polar" } as const
+const PROVIDER: Record<WebhookProvider, string> = { garmin: "Garmin", polar: "Polar", suunto: "Suunto" }
 const SOURCE: Record<string, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto", COROS: "Coros", MANUAL: "Manual" }
 const REASON: Record<string, string> = {
   MANUAL: "manual",

@@ -250,7 +250,7 @@
         "failed": "We couldn’t connect Polar. Please try again."
       },
       "suuntoResult": {
-        "connected": "Suunto connected. We’re still testing the Suunto sync, so your runs will start showing up here soon.",
+        "connected": "Suunto connected. Your next runs will sync automatically.",
         "denied": "You cancelled the Suunto connection.",
         "invalid_state": "The connection expired. Please try again.",
         "in_use": "That Suunto account is already linked to another We Runners account.",
@@ -383,7 +383,7 @@
       "polarSharingLabel": "What Polar shares with We Runners",
       "polarSharingHint": "Your runs (exercises) sync automatically. Polar consents are managed in your Polar account.",
       "manageInPolar": "Manage in your Polar account",
-      "suuntoTestingHint": "We’re still testing the Suunto sync. Your runs will start showing up here soon."
+      "suuntoSharingHint": "Runs you record with your Suunto watch or the Suunto App sync automatically. Workouts added by hand don’t count for your club."
     }
   },
   "profile": {
@@ -677,6 +677,7 @@
         "BEFORE_JOIN": "Before joining",
         "IMPLAUSIBLE_PACE": "Pace flag",
         "DUPLICATE": "Duplicate",
+        "EDITED": "Edited",
         "UNKNOWN": "Excluded"
       },
       "webhooks": {
@@ -701,7 +702,9 @@
         "unknownUser": "not linked",
         "gear": "Gear",
         "noGear": "no gear",
-        "hint": "Raw notifications, stored as received. They don’t create runs or count for clubs yet: we’re comparing gear across watch, phone, manual and imported workouts."
+        "processed": "processed",
+        "pending": "pending",
+        "hint": "Raw notifications as received. Processed ones are in the runs list above; the gear helps tell watch, phone, manual and imported workouts apart."
       },
       "viewRun": "Open the run page",
       "shareText": "{runner} ran {dist} for {club} on @w3runn3rs, the global hub for running clubs.",

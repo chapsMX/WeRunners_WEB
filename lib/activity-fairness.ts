@@ -62,12 +62,14 @@ export type FairnessInput = {
   deviceName: string | null
   isManual: boolean
   isWebUpload: boolean
+  /** Edited by hand in the provider (Suunto isEdited): the distance may have changed. */
+  isEdited?: boolean
   avgPaceSecPerKm: number | null
 }
 
 /**
- * Order matters: manual → web upload → club on the day → implausible pace →
- * duplicate. clubId is only set on runs that count, so club totals are a plain
+ * Order matters: manual → web upload → edited → club on the day → implausible
+ * pace → duplicate. clubId is only set on runs that count, so club totals are a plain
  * SUM by clubId.
  */
 export async function decideFairness(
@@ -78,6 +80,7 @@ export async function decideFairness(
   let clubId: string | null = null
   if (r.isManual) reason = "MANUAL"
   else if (r.isWebUpload) reason = "WEB_UPLOAD"
+  else if (r.isEdited) reason = "EDITED"
   else {
     const club = await clubOnDate(tx, r.userId, r.activityDate)
     if (club.reason) reason = club.reason

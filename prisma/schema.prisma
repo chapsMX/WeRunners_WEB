@@ -137,6 +137,7 @@ enum ExclusionReason {
   BEFORE_JOIN // anterior a ClubMembership.joinedAt
   DUPLICATE // misma carrera grabada en otro dispositivo
   IMPLAUSIBLE_PACE // ritmo más rápido que el umbral (~2:30 min/km) → excluida automáticamente
+  EDITED // editada a mano en el proveedor (Suunto isEdited): la distancia pudo cambiar
 }
 
 enum PeriodType {

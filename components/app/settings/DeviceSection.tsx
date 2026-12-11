@@ -132,10 +132,10 @@ export function DeviceSection({ device }: { device: DeviceStatus }) {
             </div>
           )}
 
-          {/* Suunto: connected, but runs aren't ingested yet (sync in testing). */}
+          {/* Suunto: what syncs and what counts (no permissions page to link to). */}
           {device.provider === "suunto" && (
             <div className="border-t border-line pt-5">
-              <p className="text-sm text-muted">{t("suuntoTestingHint")}</p>
+              <p className="text-sm text-muted">{t("suuntoSharingHint")}</p>
             </div>
           )}
 
