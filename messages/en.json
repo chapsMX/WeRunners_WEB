@@ -98,6 +98,9 @@
   "asseenon": {
     "label": "As seen on"
   },
+  "poweredby": {
+    "label": "We Runners powered by"
+  },
   "app": {
     "nav": {
       "dashboard": "Dashboard",

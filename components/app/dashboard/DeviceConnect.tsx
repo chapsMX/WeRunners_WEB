@@ -8,6 +8,7 @@ import type { PolarResult } from "@/lib/polar/results"
 import type { SuuntoResult } from "@/lib/suunto/results"
 import { trackEvent, type DeviceProvider } from "@/lib/analytics"
 import { DeviceIcon } from "../icons"
+import { BRANDS, BrandLogo } from "@/components/brand-logos"
 
 /** Full navigation (plain <a>, not next/link): the route redirects to Garmin. */
 export const GARMIN_CONNECT_PATH = "/api/integrations/garmin/connect"
@@ -15,7 +16,6 @@ export const POLAR_CONNECT_PATH = "/api/integrations/polar/connect"
 export const SUUNTO_CONNECT_PATH = "/api/integrations/suunto/connect"
 
 // Providers shown in the banner (all live). A provider without href renders disabled.
-// Text buttons for now — brand logos come later (check each brand's guidelines).
 const DEVICES: readonly { id: DeviceProvider; label: string; href: string | null }[] = [
   { id: "garmin", label: "Garmin", href: GARMIN_CONNECT_PATH },
   { id: "polar", label: "Polar", href: POLAR_CONNECT_PATH },
@@ -35,6 +35,11 @@ export function ConnectDeviceBanner() {
         <div>
           <h2 className="font-semibold text-foreground">{t("title")}</h2>
           <p className="mt-1 text-sm text-muted">{t("text")}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-3 text-foreground/90">
+            {BRANDS.map((brand) => (
+              <BrandLogo key={brand} brand={brand} textHeight={13} />
+            ))}
+          </div>
         </div>
       </div>
 

@@ -98,6 +98,9 @@
   "asseenon": {
     "label": "Mencionados en"
   },
+  "poweredby": {
+    "label": "We Runners funciona con"
+  },
   "app": {
     "nav": {
       "dashboard": "Dashboard",
