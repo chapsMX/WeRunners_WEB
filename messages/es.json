@@ -32,7 +32,7 @@
     "step2_title": "Elige tu club",
     "step2_desc": "Explora clubes de running de todo el mundo y comprométete con el tuyo. Un runner, un club — elige sabiamente.",
     "step3_title": "Sincroniza tu wearable",
-    "step3_desc": "Conecta Strava, Garmin, Suunto o cualquier wearable. Sincronizaremos tus datos automáticamente.",
+    "step3_desc": "Conecta tu Garmin, Polar o Suunto. Tus carreras se sincronizan solas.",
     "step4_title": "Hazlo valer",
     "step4_desc": "Cada carrera que completas suma a la tabla de tu club. Tu esfuerzo, la gloria de tu club."
   },
@@ -83,7 +83,7 @@
     "q2": "¿Por qué solo puedo pertenecer a un club?",
     "a2": "Porque la lealtad real importa. A diferencia de otras plataformas donde tus kilómetros se reparten entre múltiples clubes, We Runners hace que cada carrera cuente exclusivamente para el tuyo. Un runner, un club — eso es lo que hace real la competencia.",
     "q3": "¿Qué wearables puedo conectar?",
-    "a3": "Puedes conectar Strava, Garmin, Suunto y otras plataformas principales. Una vez conectado, tu actividad se sincroniza automáticamente.",
+    "a3": "Puedes conectar Garmin, Polar o Suunto, y vienen más marcas. Una vez conectado, tus carreras se sincronizan solas.",
     "q4": "¿Es gratis unirse?",
     "a4": "Sí. Crear una cuenta de runner y unirse a un club es completamente gratis.",
     "q5": "¿Puedo cambiar de club?",
