@@ -2,7 +2,7 @@
 // the wordmark is currentColor (white on dark navy, dark on the light theme)
 // and each brand keeps its own accent color. Paths come unchanged from the
 // official SVGs (generated, don't hand-edit). Sizing is by wordmark height so
-// the three read the same size: Polar's letters fill its box, while Garmin's
+// the three read the same size: Polar's letters fill most of its box, while Garmin's
 // and Suunto's share it with their symbol.
 import type { CSSProperties, JSX } from "react"
 
@@ -13,7 +13,7 @@ export const BRANDS: readonly Brand[] = ["garmin", "polar", "suunto"]
 const LABEL: Record<Brand, string> = { garmin: "Garmin", polar: "Polar", suunto: "Suunto" }
 
 /** Wordmark height / viewBox height. */
-const TEXT_RATIO: Record<Brand, number> = { garmin: 0.53, polar: 1, suunto: 0.55 }
+const TEXT_RATIO: Record<Brand, number> = { garmin: 0.53, polar: 0.85, suunto: 0.55 }
 
 type LogoProps = { style: CSSProperties; className?: string; label: string }
 
