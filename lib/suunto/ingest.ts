@@ -12,7 +12,7 @@ type Tx = Prisma.TransactionClient
 
 /**
  * Suunto App activityId → our type (Activities.pdf). Only these are stored.
- * Out on purpose: orienteering (60, decided 2026-12-11), multisport/triathlon
+ * Out on purpose: orienteering (60, decided 2026-12-10), multisport/triathlon
  * (68/74/93), walking, hiking and everything else.
  */
 export const SUUNTO_RUN_TYPES: Record<number, ActivityType> = {
