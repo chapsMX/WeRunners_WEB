@@ -231,6 +231,7 @@
       "title": "No device connected",
       "text": "Tap the device you run with. Your runs will sync automatically and count for your club.",
       "soon": "Coming soon",
+      "connectWith": "Connect {provider}",
       "result": {
         "connected": "Garmin connected. Your next runs will sync automatically.",
         "connected_no_activity": "Garmin is connected, but activity sharing is off. Connect again and allow “Activity Export” so your runs can count.",

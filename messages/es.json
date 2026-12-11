@@ -231,6 +231,7 @@
       "title": "No tienes dispositivos conectados",
       "text": "Da click en el dispositivo con el que corres. Tus carreras se sincronizan solas y cuentan para tu club.",
       "soon": "Próximamente",
+      "connectWith": "Conectar {provider}",
       "result": {
         "connected": "Garmin conectado. Tus próximas carreras se sincronizan solas.",
         "connected_no_activity": "Garmin quedó conectado, pero sin permiso para compartir actividades. Vuelve a conectar y activa “Activity Export” para que tus carreras cuenten.",
