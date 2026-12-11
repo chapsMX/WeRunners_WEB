@@ -159,6 +159,28 @@ export async function getWorkout(accessToken: string, workoutKey: string): Promi
   return data?.payload ?? data
 }
 
+/** Larger than this is not a running FIT (a marathon at 1 s is ~1 MB). */
+export const MAX_FIT_BYTES = 20 * 1024 * 1024
+
+/** GET /v3/workouts/{key}/fit — the workout as a FIT file; null if Suunto has none (404). */
+export async function getWorkoutFit(accessToken: string, workoutKey: string): Promise<Uint8Array | null> {
+  if (!isWorkoutKey(workoutKey)) throw new SuuntoApiError("Unexpected workoutKey", 400)
+  const res = await fetch(`${SUUNTO_API}/v3/workouts/${workoutKey}/fit`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Ocp-Apim-Subscription-Key": env("SUUNTO_SUBSCRIPTION_KEY"),
+    },
+    cache: "no-store",
+  })
+  if (res.status === 404) return null
+  if (!res.ok) throw new SuuntoApiError("GET workout FIT failed", res.status)
+  const declared = Number(res.headers.get("content-length"))
+  if (declared > MAX_FIT_BYTES) throw new SuuntoApiError("Workout FIT too large", 413)
+  const buf = new Uint8Array(await res.arrayBuffer())
+  if (buf.byteLength > MAX_FIT_BYTES) throw new SuuntoApiError("Workout FIT too large", 413)
+  return buf
+}
+
 /** Log-safe error summary (never tokens or bodies). */
 export function describeSuuntoError(e: unknown) {
   if (e instanceof SuuntoApiError) return { message: e.message, status: e.status }

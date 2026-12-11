@@ -2,11 +2,14 @@
 // The webhook stores the notification and answers 200 (Suunto wants < 2 s);
 // processing runs after the response and, for failures, from the daily cron.
 // The notification lacks the manual flag, so every run is fetched from
-// GET /v3/workouts/{key}. Ingest is idempotent.
+// GET /v3/workouts/{key}. Ingest is idempotent. Runs with GPS also get their
+// route shape from the FIT (share cards); a route failure never fails the event.
 import { prisma } from "@/lib/prisma"
-import { describeSuuntoError, getWorkout, isWorkoutKey, SuuntoApiError } from "./client"
+import { describeSuuntoError, getWorkout, getWorkoutFit, isWorkoutKey, SuuntoApiError } from "./client"
 import { getValidAccessToken } from "./connection"
-import { ingestSuuntoWorkout, isSuuntoRun, type SuuntoGear, type SuuntoWorkout } from "./ingest"
+import { ingestSuuntoWorkout, isSuuntoRun, SUUNTO_RUN_TYPES, type SuuntoGear, type SuuntoWorkout } from "./ingest"
+import { parseFitPoints } from "@/lib/fit"
+import { buildRouteShape, saveActivityRoute } from "@/lib/routes"
 
 export const MAX_SUUNTO_EVENT_ATTEMPTS = 5
 
@@ -58,12 +61,42 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
       maxWait: 15_000,
       timeout: 30_000,
     })
-    return done(outcome.status === "stored" ? (outcome.counts ? "counted" : `excluded_${outcome.reason}`) : `skipped_${outcome.why}`)
+    const result = outcome.status === "stored" ? (outcome.counts ? "counted" : `excluded_${outcome.reason}`) : `skipped_${outcome.why}`
+    const w = workout as SuuntoWorkout
+    const route = outcome.status === "stored" && hasGps(w) ? await saveSuuntoRoute(accessToken, conn.userId, workoutKey) : null
+    return done(route ? `${result}+${route}` : result)
   } catch (e) {
     const message = JSON.stringify(describeSuuntoError(e))
     await prisma.suuntoWebhookEvent.update({ where: { id: eventId }, data: { error: message.slice(0, 2000) } })
     console.error("[suunto/events] failed", eventId, message)
     return { ok: false, error: message }
+  }
+}
+
+/** Manual entries and treadmill runs have no GPS track: don't fetch the FIT. */
+export function hasGps(w: SuuntoWorkout): boolean {
+  return w.isManuallyAdded === false && SUUNTO_RUN_TYPES[w.activityId] !== "TREADMILL"
+}
+
+/**
+ * Route shape for a stored Suunto run: FIT → GPS points → shape (lib/routes).
+ * Never fails the event: the run already counted; the route is a bonus.
+ */
+export async function saveSuuntoRoute(accessToken: string, userId: string, workoutKey: string): Promise<string> {
+  try {
+    const activity = await prisma.activity.findUnique({
+      where: { userId_source_externalId: { userId, source: "SUUNTO", externalId: workoutKey } },
+      select: { id: true },
+    })
+    if (!activity) return "route_no_activity"
+    const fit = await getWorkoutFit(accessToken, workoutKey)
+    const shape = fit ? buildRouteShape(parseFitPoints(fit)) : null
+    if (!shape) return "route_none"
+    await prisma.$transaction((tx) => saveActivityRoute(tx, activity.id, "SUUNTO", shape))
+    return "route_saved"
+  } catch (e) {
+    console.error("[suunto/events] route failed", workoutKey, describeSuuntoError(e))
+    return "route_failed"
   }
 }
 
