@@ -22,23 +22,37 @@ const DEVICES: readonly { id: DeviceProvider; label: string; href: string | null
   { id: "suunto", label: "Suunto", href: SUUNTO_CONNECT_PATH },
 ]
 
-/** "No device connected" banner: one logo button per provider, stacked on the right. */
+/** Brand logo sized for the banner buttons: smaller on phones (3 columns still fit). */
+function ButtonLogo({ brand }: { brand: DeviceProvider }) {
+  return (
+    <>
+      <span className="sm:hidden">
+        <BrandLogo brand={brand} textHeight={11} />
+      </span>
+      <span className="hidden sm:block">
+        <BrandLogo brand={brand} textHeight={18} />
+      </span>
+    </>
+  )
+}
+
+/** "No device connected" banner: centered text, then one large logo button per provider in a row. */
 export function ConnectDeviceBanner() {
   const t = useTranslations("dashboard.devices")
 
   return (
-    <section className="flex flex-col gap-5 border border-line bg-surface-alt/40 p-5 sm:flex-row sm:items-center">
-      <div className="flex flex-1 items-start gap-3">
+    <section className="flex flex-col items-center gap-6 border border-line bg-surface-alt/40 px-4 py-6 text-center sm:p-8">
+      <div className="flex flex-col items-center gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-brand-green/10 text-brand-green">
           <DeviceIcon size={18} />
         </div>
         <div>
           <h2 className="font-semibold text-foreground">{t("title")}</h2>
-          <p className="mt-1 text-sm text-muted">{t("text")}</p>
+          <p className="mt-1 max-w-xl text-sm text-muted">{t("text")}</p>
         </div>
       </div>
 
-      <div className="flex w-full flex-col gap-2 sm:w-52">
+      <div className="grid w-full max-w-3xl grid-cols-3 gap-2 sm:gap-4">
         {DEVICES.map((d) =>
           d.href ? (
             // Plain <a>: the route redirects to the provider, so we want a full navigation.
@@ -47,18 +61,18 @@ export function ConnectDeviceBanner() {
               href={d.href}
               aria-label={t("connectWith", { provider: d.label })}
               onClick={() => trackEvent.deviceConnectClick(d.id)}
-              className="flex h-14 items-center justify-center border-2 border-brand-green text-foreground transition-colors hover:bg-brand-green/10 focus-visible:bg-brand-green/10 focus-visible:outline-none"
+              className="flex h-16 items-center justify-center border-2 border-brand-green px-2 text-foreground transition-colors hover:bg-brand-green/10 focus-visible:bg-brand-green/10 focus-visible:outline-none sm:h-24"
             >
-              <BrandLogo brand={d.id} textHeight={14} />
+              <ButtonLogo brand={d.id} />
             </a>
           ) : (
             <span
               key={d.id}
               aria-disabled="true"
               title={t("soon")}
-              className="flex h-14 cursor-not-allowed flex-col items-center justify-center border border-line text-muted"
+              className="flex h-16 cursor-not-allowed flex-col items-center justify-center gap-1 border border-line px-2 text-muted sm:h-24"
             >
-              <BrandLogo brand={d.id} textHeight={11} />
+              <ButtonLogo brand={d.id} />
               <span className="text-[10px] font-medium uppercase tracking-wide">{t("soon")}</span>
             </span>
           )
