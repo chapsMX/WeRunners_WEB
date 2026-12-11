@@ -8,6 +8,7 @@ import type { PolarResult } from "@/lib/polar/results"
 import type { SuuntoResult } from "@/lib/suunto/results"
 import { trackEvent, type DeviceProvider } from "@/lib/analytics"
 import { DeviceIcon } from "../icons"
+import { BrandLogo } from "@/components/brand-logos"
 
 /** Full navigation (plain <a>, not next/link): the route redirects to Garmin. */
 export const GARMIN_CONNECT_PATH = "/api/integrations/garmin/connect"
@@ -15,19 +16,18 @@ export const POLAR_CONNECT_PATH = "/api/integrations/polar/connect"
 export const SUUNTO_CONNECT_PATH = "/api/integrations/suunto/connect"
 
 // Providers shown in the banner (all live). A provider without href renders disabled.
-// Text buttons for now — brand logos come later (check each brand's guidelines).
 const DEVICES: readonly { id: DeviceProvider; label: string; href: string | null }[] = [
   { id: "garmin", label: "Garmin", href: GARMIN_CONNECT_PATH },
   { id: "polar", label: "Polar", href: POLAR_CONNECT_PATH },
   { id: "suunto", label: "Suunto", href: SUUNTO_CONNECT_PATH },
 ]
 
-/** "No device connected" banner with one button per provider. */
+/** "No device connected" banner: one logo button per provider, stacked on the right. */
 export function ConnectDeviceBanner() {
   const t = useTranslations("dashboard.devices")
 
   return (
-    <section className="flex flex-col gap-4 border border-line bg-surface-alt/40 p-5 sm:flex-row sm:items-center">
+    <section className="flex flex-col gap-5 border border-line bg-surface-alt/40 p-5 sm:flex-row sm:items-center">
       <div className="flex flex-1 items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-brand-green/10 text-brand-green">
           <DeviceIcon size={18} />
@@ -38,26 +38,27 @@ export function ConnectDeviceBanner() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex w-full flex-col gap-2 sm:w-52">
         {DEVICES.map((d) =>
           d.href ? (
             // Plain <a>: the route redirects to the provider, so we want a full navigation.
             <a
               key={d.id}
               href={d.href}
+              aria-label={t("connectWith", { provider: d.label })}
               onClick={() => trackEvent.deviceConnectClick(d.id)}
-              className="border border-brand-green bg-brand-green px-4 py-2 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-green/90"
+              className="flex h-14 items-center justify-center border-2 border-brand-green text-foreground transition-colors hover:bg-brand-green/10 focus-visible:bg-brand-green/10 focus-visible:outline-none"
             >
-              {d.label}
+              <BrandLogo brand={d.id} textHeight={14} />
             </a>
           ) : (
             <span
               key={d.id}
               aria-disabled="true"
               title={t("soon")}
-              className="flex cursor-not-allowed flex-col items-center border border-line px-4 py-1.5 text-sm font-semibold text-muted"
+              className="flex h-14 cursor-not-allowed flex-col items-center justify-center border border-line text-muted"
             >
-              {d.label}
+              <BrandLogo brand={d.id} textHeight={11} />
               <span className="text-[10px] font-medium uppercase tracking-wide">{t("soon")}</span>
             </span>
           )

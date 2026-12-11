@@ -32,7 +32,7 @@
     "step2_title": "Pick Your Club",
     "step2_desc": "Browse running clubs from around the world and commit to yours. One runner, one club — choose wisely.",
     "step3_title": "Sync Your Wearable",
-    "step3_desc": "Connect Strava, Garmin, Suunto or any wearable. We'll sync your data automatically.",
+    "step3_desc": "Connect your Garmin, Polar or Suunto. Your runs sync automatically.",
     "step4_title": "Make It Count",
     "step4_desc": "Every run you complete adds to your club's leaderboard. Your effort, your club's glory."
   },
@@ -83,7 +83,7 @@
     "q2": "Why can I only belong to one club?",
     "a2": "Because real loyalty matters. Unlike other platforms where your kilometers are spread across multiple clubs, We Runners makes every run count exclusively for yours. One runner, one club — that's what makes the competition real.",
     "q3": "What wearables can I connect?",
-    "a3": "You can connect Strava, Garmin, Suunto and other major platforms. Once connected, your activity syncs automatically.",
+    "a3": "You can connect Garmin, Polar or Suunto, with more brands on the way. Once connected, your runs sync automatically.",
     "q4": "Is it free to join?",
     "a4": "Yes. Creating a runner account and joining a club is completely free.",
     "q5": "Can I switch clubs?",
@@ -97,6 +97,9 @@
   },
   "asseenon": {
     "label": "As seen on"
+  },
+  "poweredby": {
+    "label": "We Runners powered by"
   },
   "app": {
     "nav": {
@@ -228,6 +231,7 @@
       "title": "No device connected",
       "text": "Tap the device you run with. Your runs will sync automatically and count for your club.",
       "soon": "Coming soon",
+      "connectWith": "Connect {provider}",
       "result": {
         "connected": "Garmin connected. Your next runs will sync automatically.",
         "connected_no_activity": "Garmin is connected, but activity sharing is off. Connect again and allow “Activity Export” so your runs can count.",

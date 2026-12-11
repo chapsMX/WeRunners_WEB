@@ -12,6 +12,7 @@ import ParallaxBanner from "@/components/sections/ParallaxBanner";
 import Community from "@/components/sections/Community";
 import Faq from "@/components/sections/Faq";
 import AsSeenOn from "@/components/sections/AsSeenOn";
+import PoweredBy from "@/components/sections/PoweredBy";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -28,6 +29,7 @@ export default function HomePage() {
         <Hero />
         <WhatIs />
         <HowItWorks />
+        <PoweredBy />
         <ParallaxBanner />
         <ForClubs />
         {/* <TheMovement /> */}

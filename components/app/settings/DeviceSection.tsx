@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { ConnectDeviceBanner, GARMIN_CONNECT_PATH } from "@/components/app/dashboard/DeviceConnect"
 import { DeviceIcon } from "@/components/app/icons"
+import { BrandLogo } from "@/components/brand-logos"
 import { trackEvent } from "@/lib/analytics"
 
 // Garmin data-sharing settings live in Garmin Connect (we can't change them).
@@ -80,6 +81,7 @@ export function DeviceSection({ device }: { device: DeviceStatus }) {
                   : t("noSyncYet")}
               </p>
             </div>
+            <BrandLogo brand={device.provider} textHeight={13} className="ml-auto shrink-0 self-center text-foreground/90" />
           </div>
 
           {/* Permissions (Garmin) */}
