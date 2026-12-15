@@ -1139,5 +1139,51 @@
     "limitReached": "You have {max} events waiting for review. You can propose more once we review them.",
     "viewEvent": "View event",
     "reason": "Reason: {reason}"
+  },
+  "signIn": {
+    "metaTitle": "Sign In — We Runners",
+    "metaDescription": "Sign in to your We Runners account and track your club's progress.",
+    "imageAlt": "We Runners runners",
+    "taglineLine1": "Pick your running club,",
+    "taglineLine2": "make it count.",
+    "tagline": "Pick your running club, make it count.",
+    "intro": "The global hub for running clubs. One runner, one club — every kilometer counts exclusively for your team.",
+    "points": {
+      "distance": "Track your club's weekly distance",
+      "leaderboards": "Compete on global leaderboards",
+      "loyalty": "One runner, one club — loyalty counts"
+    },
+    "invite": "You're joining <b>{club}</b>. Sign in or create your account to make your kilometers count for it.",
+    "welcomeBack": "Welcome back",
+    "join": "Join We Runners",
+    "google": "Continue with Google",
+    "or": "or",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "Minimum 8 characters",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "firstTime": "First time here?",
+    "haveAccount": "Already have an account?",
+    "legal": "By continuing you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>",
+    "verify": {
+      "title": "Check your email",
+      "body": "We sent a verification link to <b>{email}</b>. Open it to finish creating your account. The link expires in 24 hours.",
+      "hint": "Can't find it? Check your spam folder, or sign in again to get a new link.",
+      "back": "Back to sign in"
+    },
+    "errors": {
+      "emailNotVerified": "Please verify your email first. We just sent you a new link.",
+      "userExists": "There's already an account with this email. Sign in instead.",
+      "invalidCredentials": "Invalid email or password",
+      "invalidEmail": "Please enter a valid email.",
+      "passwordTooShort": "Your password needs at least 8 characters.",
+      "passwordTooLong": "Your password is too long.",
+      "signUpFailed": "We couldn't create your account. Please try again.",
+      "signInFailed": "We couldn't sign you in. Please try again."
+    }
   }
 }

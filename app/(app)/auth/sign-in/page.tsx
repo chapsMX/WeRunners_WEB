@@ -1,28 +1,55 @@
 import { Suspense } from "react"
 import Image from "next/image"
 import type { Metadata } from "next"
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+import { auth } from "@/lib/auth"
+import { getAppTranslator } from "@/lib/app-i18n"
 import AppHeader from "@/components/layout/AppHeader"
 import AppFooter from "@/components/layout/AppFooter"
 import SignInForm from "./SignInForm"
 import { appOpenGraph, appTwitter } from "@/lib/app-share-metadata"
 import { getInviteClubFromCookie } from "@/lib/club-invite"
 
-// The tab keeps "Sign In"; link previews (app.w3runn3rs.com is the link people
-// share from the waitlist) get the marketing title instead.
+// The tab gets "Sign In" in the app's language; link previews (app.w3runn3rs.com
+// is a link people share) get the marketing title instead, in English (bots
+// carry no language cookie).
 const SHARE_TITLE = "We Runners — Pick your running club, make it count"
 const SHARE_DESCRIPTION =
   "The global hub for running clubs. One runner, one club — every kilometer you run counts for yours."
 
-export const metadata: Metadata = {
-  title: "Sign In — We Runners",
-  description: "Sign in to your We Runners account and track your club's progress.",
-  openGraph: { ...appOpenGraph, title: SHARE_TITLE, description: SHARE_DESCRIPTION },
-  twitter: { ...appTwitter, title: SHARE_TITLE, description: SHARE_DESCRIPTION },
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getAppTranslator("signIn")
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    openGraph: { ...appOpenGraph, title: SHARE_TITLE, description: SHARE_DESCRIPTION },
+    twitter: { ...appTwitter, title: SHARE_TITLE, description: SHARE_DESCRIPTION },
+  }
 }
 
-export default async function SignInPage() {
-  // Came through a club invite link → show which club they're joining.
-  const invite = await getInviteClubFromCookie()
+type Props = { searchParams: Promise<{ callbackUrl?: string | string[] }> }
+
+/**
+ * Where to go once signed in: a same-site path only (no "//host" or absolute
+ * URLs), and never back into /auth/ (that would loop here).
+ */
+function safeCallback(value: string | string[] | undefined): string {
+  const v = Array.isArray(value) ? value[0] : value
+  if (v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") && !v.startsWith("/auth/")) return v
+  return "/dashboard"
+}
+
+export default async function SignInPage({ searchParams }: Props) {
+  // Already signed in (e.g. a landing "Join" CTA) → straight on, not the form.
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (session) redirect(safeCallback((await searchParams).callbackUrl))
+
+  const [invite, { t }] = await Promise.all([
+    // Came through a club invite link → show which club they're joining.
+    getInviteClubFromCookie(),
+    getAppTranslator("signIn"),
+  ])
 
   return (
     <>
@@ -32,7 +59,7 @@ export default async function SignInPage() {
         {/* Background image */}
         <Image
           src="/images/fondoHero.webp"
-          alt="We Runners runners"
+          alt={t("imageAlt")}
           fill
           priority
           className="object-cover object-center"
@@ -49,18 +76,14 @@ export default async function SignInPage() {
               We Runners
             </h1>
             <p className="text-2xl font-semibold text-brand-green mt-4 leading-snug">
-              Pick your running club,<br />make it count.
+              {t("taglineLine1")}<br />{t("taglineLine2")}
             </p>
             <p className="text-white/65 mt-6 max-w-sm text-lg leading-relaxed">
-              The global hub for running clubs. One runner, one club — every kilometer counts exclusively for your team.
+              {t("intro")}
             </p>
 
             <ul className="mt-8 space-y-3">
-              {[
-                "Track your club's weekly distance",
-                "Compete on global leaderboards",
-                "One runner, one club — loyalty counts",
-              ].map((point) => (
+              {[t("points.distance"), t("points.leaderboards"), t("points.loyalty")].map((point) => (
                 <li key={point} className="flex items-center gap-3 text-white/80">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-green flex-shrink-0" />
                   {point}

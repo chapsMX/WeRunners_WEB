@@ -1,17 +1,10 @@
 import { cookies } from "next/headers"
+import { APP_DEFAULT_LOCALE, APP_LOCALE_COOKIE, isAppLocale, type AppLocale } from "./app-locale"
 
 // El área (app) vive fuera del routing [locale] de next-intl, así que el idioma
-// se resuelve por cookie. Inglés es el idioma por defecto.
+// se resuelve por cookie (también ?lang= vía middleware). Inglés es el default.
 
-export type AppLocale = "en" | "es"
-
-export const APP_LOCALES: AppLocale[] = ["en", "es"]
-export const APP_DEFAULT_LOCALE: AppLocale = "en"
-export const APP_LOCALE_COOKIE = "app-locale"
-
-function isAppLocale(value: string | undefined | null): value is AppLocale {
-  return value === "en" || value === "es"
-}
+export { APP_LOCALES, APP_DEFAULT_LOCALE, APP_LOCALE_COOKIE, type AppLocale } from "./app-locale"
 
 /** Resuelve el idioma del app: preferencia del usuario → cookie → default (en). */
 export async function getAppLocale(userLocale?: string | null): Promise<AppLocale> {

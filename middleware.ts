@@ -4,6 +4,7 @@ import { getSessionCookie } from "better-auth/cookies"
 import { ON_LIST_COOKIE, ON_LIST_DOMAIN, ON_LIST_MAX_AGE, isW3Host } from "./lib/on-list-cookie"
 import { routing } from "./i18n/routing"
 import { AMBASSADOR_APPLY_PATH, AMBASSADOR_INTENT_COOKIE, AMBASSADOR_INTENT_MAX_AGE } from "./lib/ambassador-intent"
+import { APP_LOCALE_COOKIE, APP_LOCALE_MAX_AGE, isAppLocale } from "./lib/app-locale"
 
 const intlMiddleware = createMiddleware(routing)
 
@@ -71,13 +72,25 @@ function handleAppRequest(request: NextRequest): NextResponse {
     signInUrl.searchParams.set("callbackUrl", pathname)
     const redirect = NextResponse.redirect(signInUrl)
     if (isAmbassadorIntent(request)) setAmbassadorIntentCookie(redirect)
+    setLocaleFromQuery(request, redirect)
     return redirect
   }
 
   const response = NextResponse.next()
   if (hasSession) setOnListCookie(request, response)
   if (isAmbassadorIntent(request)) setAmbassadorIntentCookie(response)
+  setLocaleFromQuery(request, response)
   return response
+}
+
+// ?lang=en|es (landing CTAs, e.g. /auth/sign-in?mode=signup&lang=es): the app
+// has no locale in its URLs, so remember the landing's language in the same
+// cookie the app's language toggle uses. Next makes cookies set here visible
+// to cookies() in this same request, so the page already renders in it.
+function setLocaleFromQuery(request: NextRequest, response: NextResponse) {
+  const lang = request.nextUrl.searchParams.get("lang")
+  if (!isAppLocale(lang) || request.cookies.get(APP_LOCALE_COOKIE)?.value === lang) return
+  response.cookies.set(APP_LOCALE_COOKIE, lang, { path: "/", maxAge: APP_LOCALE_MAX_AGE, sameSite: "lax" })
 }
 
 // Heading to the ambassador application (landing "Apply now" → sign-in with

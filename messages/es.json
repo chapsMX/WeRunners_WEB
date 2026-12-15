@@ -1139,5 +1139,51 @@
     "limitReached": "Tienes {max} eventos esperando revisión. Podrás proponer más cuando los revisemos.",
     "viewEvent": "Ver evento",
     "reason": "Motivo: {reason}"
+  },
+  "signIn": {
+    "metaTitle": "Inicia sesión — We Runners",
+    "metaDescription": "Inicia sesión en tu cuenta de We Runners y sigue el avance de tu club.",
+    "imageAlt": "Runners de We Runners",
+    "taglineLine1": "Elige tu club de running,",
+    "taglineLine2": "¡hazlo valer!",
+    "tagline": "Elige tu club de running, ¡hazlo valer!",
+    "intro": "El hub global para clubes de running. Un runner, un club — cada kilómetro cuenta exclusivamente para tu equipo.",
+    "points": {
+      "distance": "Sigue la distancia semanal de tu club",
+      "leaderboards": "Compite en leaderboards globales",
+      "loyalty": "Un runner, un club — la lealtad cuenta"
+    },
+    "invite": "Te vas a unir a <b>{club}</b>. Inicia sesión o crea tu cuenta para que tus kilómetros cuenten para el club.",
+    "welcomeBack": "Qué bueno verte de nuevo",
+    "join": "Únete a We Runners",
+    "google": "Continuar con Google",
+    "or": "o",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre",
+    "email": "Correo",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "password": "Contraseña",
+    "passwordPlaceholder": "Mínimo 8 caracteres",
+    "signIn": "Iniciar sesión",
+    "createAccount": "Crear cuenta",
+    "firstTime": "¿Primera vez aquí?",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "legal": "Al continuar aceptas nuestros <terms>Términos</terms> y nuestro <privacy>Aviso de privacidad</privacy>",
+    "verify": {
+      "title": "Revisa tu correo",
+      "body": "Te mandamos un link de verificación a <b>{email}</b>. Ábrelo para terminar de crear tu cuenta. El link vence en 24 horas.",
+      "hint": "¿No lo encuentras? Revisa tu carpeta de spam, o inicia sesión de nuevo para recibir otro link.",
+      "back": "Volver a iniciar sesión"
+    },
+    "errors": {
+      "emailNotVerified": "Primero verifica tu correo. Te acabamos de mandar un link nuevo.",
+      "userExists": "Ya hay una cuenta con este correo. Mejor inicia sesión.",
+      "invalidCredentials": "Correo o contraseña incorrectos",
+      "invalidEmail": "Escribe un correo válido.",
+      "passwordTooShort": "Tu contraseña necesita al menos 8 caracteres.",
+      "passwordTooLong": "Tu contraseña es demasiado larga.",
+      "signUpFailed": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
+      "signInFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo."
+    }
   }
 }
