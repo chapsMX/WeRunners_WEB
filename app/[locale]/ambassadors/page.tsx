@@ -52,7 +52,7 @@ export default async function AmbassadorsPage({ params }: Props) {
     <>
       <Header />
       <main className="bg-background">
-        {/* Hero — same pattern as /waitlist */}
+        {/* Hero — full-bleed photo with a navy overlay */}
         <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 pt-24 pb-16">
           <Image src="/images/fondoClubes.webp" alt="" fill priority className="object-cover object-center" />
           <div className="absolute inset-0 bg-brand-navy/70" />

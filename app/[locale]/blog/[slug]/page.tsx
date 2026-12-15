@@ -16,6 +16,7 @@ import { SetAlternateUrl } from "@/components/blog/SetAlternateUrl";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { YouTubeEmbed } from "@/components/blog/YouTubeEmbed";
+import { signUpUrl } from "@/lib/app-links";
 
 const SITE_URL = "https://www.w3runn3rs.com";
 
@@ -75,6 +76,9 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const otherLocale = locale === "en" ? "es" : "en";
+  // Sign-up CTAs go to the app (another host): plain <a>, not next/link.
+  const lang = locale === "es" ? "es" : "en";
+  const joinLabel = lang === "es" ? "Únete a We Runners →" : "Join We Runners →";
   const alternateSlug = getAlternateSlug(slug, locale, otherLocale);
   const alternateHref = alternateSlug
     ? `/${otherLocale}/blog/${alternateSlug}`
@@ -220,12 +224,12 @@ export default async function BlogPostPage({ params }: Props) {
                 ? "Encuentra tu club en We Runners."
                 : "Find your running club on We Runners."}
             </h2>
-            <Link
-              href={`/${locale}/waitlist`}
+            <a
+              href={signUpUrl(lang)}
               className="inline-flex items-center justify-center gap-2 bg-brand-green text-black font-semibold text-base px-8 py-3.5 rounded-lg hover:bg-brand-green/80 transition-all"
             >
-              {locale === "es" ? "Únete a la lista de espera →" : "Join the Waitlist →"}
-            </Link>
+              {joinLabel}
+            </a>
           </div>
 
           {/* Bottom nav */}
@@ -236,14 +240,12 @@ export default async function BlogPostPage({ params }: Props) {
             >
               ← {locale === "es" ? "Volver al blog" : "Back to blog"}
             </Link>
-            <Link
-              href={`/${locale}/waitlist`}
+            <a
+              href={signUpUrl(lang)}
               className="text-sm font-semibold text-brand-lime hover:underline"
             >
-              {locale === "es"
-                ? "Únete a la lista de espera →"
-                : "Join the Waitlist →"}
-            </Link>
+              {joinLabel}
+            </a>
           </div>
 
           <RelatedPosts posts={related} locale={locale} />

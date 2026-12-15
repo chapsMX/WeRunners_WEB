@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
+import { signUpUrl } from "@/lib/app-links";
 
 export default function Hero() {
   const t = useTranslations("hero");
@@ -50,8 +51,8 @@ export default function Hero() {
             size="lg"
             className="text-white"
             onClick={() => {
-              trackEvent.joinWaitlist("hero");
-              window.location.href = `/${locale}/waitlist`;
+              trackEvent.signUpClick("hero");
+              window.location.href = signUpUrl(locale);
             }}
           >
             {t("cta_primary")}

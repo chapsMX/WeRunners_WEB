@@ -5,7 +5,7 @@ export function PrivacyPolicyEn() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-slate-400 text-sm">Last updated: December 3, 2026 | Mexico City, Mexico</p>
+      <p className="text-slate-400 text-sm">Last updated: December 15, 2026 | Mexico City, Mexico</p>
 
       <p>
         This policy explains what personal data We Runners collects, what we use it for, what other people can see, and
@@ -68,7 +68,7 @@ export function PrivacyPolicyEn() {
 
       <h3>Website forms</h3>
       <ul>
-        <li>Waitlist: email address, name and, optionally, your club.</li>
+        <li>Waitlist (closed): email address, name and, optionally, your club.</li>
         <li>Ambassador applications: name, email address, social media handles and country.</li>
       </ul>
 
@@ -160,8 +160,9 @@ export function PrivacyPolicyEn() {
       <h2>7. Cookies</h2>
       <ul>
         <li>
-          <strong>Essential</strong>: your session (to keep you signed in), your language, whether you&apos;re already on
-          the waitlist, and a club invite link you opened (30 days, so the right club is ready when you sign up).
+          <strong>Essential</strong>: your session (to keep you signed in), your language, a club invite link you opened
+          (30 days, so the right club is ready when you sign up), and that you&apos;re applying as an ambassador (30 days,
+          so you get back to your application after signing up).
         </li>
         <li>
           <strong>Analytics</strong>: Google Analytics cookies. You can opt out with{" "}

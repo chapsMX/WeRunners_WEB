@@ -5,21 +5,6 @@ import { resend } from "@/lib/resend";
 import { countryName, isCountryCode } from "@/lib/countries";
 import { cleanUrl } from "@/lib/profile-validation";
 
-export async function GET() {
-  try {
-    const rows = await sql`
-      SELECT id, "clubName", city
-      FROM "ClubRegistration"
-      WHERE enabled = true
-      ORDER BY "clubName"
-    `;
-    return NextResponse.json(rows);
-  } catch (error) {
-    console.error("[clubs] GET error:", error);
-    return NextResponse.json([], { status: 500 });
-  }
-}
-
 export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();

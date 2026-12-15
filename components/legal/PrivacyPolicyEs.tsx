@@ -5,7 +5,7 @@ export function PrivacyPolicyEs() {
   return (
     <>
       <h1>Política de privacidad</h1>
-      <p className="text-slate-400 text-sm">Última actualización: 3 de diciembre de 2026 | Ciudad de México, México</p>
+      <p className="text-slate-400 text-sm">Última actualización: 15 de diciembre de 2026 | Ciudad de México, México</p>
 
       <p>
         Este aviso de privacidad explica qué datos personales recaba We Runners, para qué los usamos, qué pueden ver otras
@@ -68,7 +68,7 @@ export function PrivacyPolicyEs() {
 
       <h3>Formularios del sitio</h3>
       <ul>
-        <li>Lista de espera: correo, nombre y, si quieres, tu club.</li>
+        <li>Lista de espera (cerrada): correo, nombre y, si quieres, tu club.</li>
         <li>Solicitudes de embajadores: nombre, correo, usuarios de redes sociales y país.</li>
       </ul>
 
@@ -162,8 +162,9 @@ export function PrivacyPolicyEs() {
       <h2>7. Cookies</h2>
       <ul>
         <li>
-          <strong>Esenciales</strong>: tu sesión (para mantenerte dentro), tu idioma, si ya estás en la lista de espera y
-          el link de invitación de un club que abriste (30 días, para que el club correcto ya esté listo al registrarte).
+          <strong>Esenciales</strong>: tu sesión (para mantenerte dentro), tu idioma, el link de invitación de un club que
+          abriste (30 días, para que el club correcto ya esté listo al registrarte) y que estás aplicando como embajador
+          (30 días, para que vuelvas a tu solicitud después de registrarte).
         </li>
         <li>
           <strong>Analítica</strong>: cookies de Google Analytics. Puedes desactivarlas con el{" "}

@@ -1,4 +1,4 @@
-// Shared dark layout for runner-facing emails (same look as waitlistWelcome).
+// Shared dark layout for runner-facing emails.
 // Callers must pass already-escaped HTML for any user-provided text.
 
 export function darkEmailLayout({

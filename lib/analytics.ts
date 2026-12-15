@@ -34,8 +34,9 @@ export function setUserId(id: string | null) {
 }
 
 export const trackEvent = {
-  joinWaitlist: (location: "hero" | "community" | "waitlist_page") =>
-    track("join_waitlist", { location }),
+  /** Sign-up CTA clicked (landing). Not a sign-up: that's sign_up, after onboarding. */
+  signUpClick: (location: "hero" | "community") =>
+    track("sign_up_click", { location }),
 
   /** Club registration CTA clicked (landing). Not a registration. */
   registerClubClick: (location: "hero" | "for_clubs") =>

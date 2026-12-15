@@ -15,6 +15,15 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/sitemap.xml": ["./content/blog/**/*"],
   },
+  // The waitlist is gone: its old URLs go to the app's sign-up, in their language.
+  async redirects() {
+    const signUp = (lang) => `https://app.w3runn3rs.com/auth/sign-in?mode=signup&lang=${lang}`;
+    return [
+      { source: "/waitlist", destination: signUp("en"), permanent: true },
+      { source: "/en/waitlist", destination: signUp("en"), permanent: true },
+      { source: "/es/waitlist", destination: signUp("es"), permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       // Fotos de perfil de Google OAuth

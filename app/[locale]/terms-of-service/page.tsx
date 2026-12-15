@@ -18,7 +18,7 @@ export default function TermsOfServicePage() {
         <div className="max-w-3xl mx-auto prose prose-invert prose-lime">
           <h1>Terms of Service</h1>
           <p className="text-slate-400 text-sm">
-            Last updated: January 2026 | Jurisdiction: Mexico City, Mexico
+            Last updated: December 2026 | Jurisdiction: Mexico City, Mexico
           </p>
 
           <h2>1. Acceptance of Terms</h2>
@@ -40,8 +40,9 @@ export default function TermsOfServicePage() {
             A core rule of the We Runners platform is that each runner may belong
             to only one club at a time. This policy is fundamental to the
             platform&apos;s competitive integrity and cannot be circumvented.
-            Club switching is permitted with restrictions; details will be
-            available at launch.
+            Club switching is permitted with restrictions: when you join a club
+            you commit to it for 6 months, except Solo Running Club, which you
+            can leave for another club at any time.
           </p>
 
           <h2>4. Acceptable Use</h2>
