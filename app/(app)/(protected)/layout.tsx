@@ -18,8 +18,8 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
   }
 
   // Beta gate: si betaOpen = true, cualquier usuario registrado pasa; quien
-  // llega por el link de invitación de un club (cookie) también.
-  // De paso registra en el waitlist a quien entró directo al app.
+  // llega por el link de invitación de un club (cookie) o va a aplicar como
+  // embajador también. Deja constancia en WaitlistEntry (betaAccess) de quien pasa.
   const ambassadorIntent = (await cookies()).has(AMBASSADOR_INTENT_COOKIE)
   if (!(await resolveBetaAccess(session.user, await inviteClubIdFromCookie(), ambassadorIntent))) {
     redirect("/auth/waiting")

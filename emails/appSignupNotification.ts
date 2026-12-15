@@ -43,10 +43,6 @@ export function appSignupNotificationHtml(data: {
                 ${row("Method", method)}
                 ${row("Time (CDMX)", now, true)}
               </table>
-              <p style="margin:20px 0 0;font-size:13px;color:#6b7280;">
-                Added to the waitlist without beta access. Grant it with
-                <code>UPDATE "WaitlistEntry" SET "betaAccess" = true WHERE email = '…';</code>
-              </p>
             </td>
           </tr>
         </table>

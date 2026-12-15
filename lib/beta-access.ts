@@ -1,9 +1,10 @@
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 
-// Beta gate. The waitlist (WaitlistEntry) is the single source of access:
-// with AppConfig.betaOpen = true any registered user gets in; otherwise the
-// user's waitlist entry needs betaAccess. Emails are stored lowercased.
+// Beta gate. WaitlistEntry is the single source of access: with
+// AppConfig.betaOpen = true any registered user gets in (and their entry is
+// marked betaAccess, so closing the gate again only stops new sign-ups);
+// otherwise the user's entry needs betaAccess. Emails are stored lowercased.
 
 async function isBetaOpen(): Promise<boolean> {
   const config = await prisma.appConfig.findUnique({
@@ -24,10 +25,13 @@ export async function hasBetaAccess(email: string): Promise<boolean> {
 }
 
 /**
- * Beta check for the protected area that also keeps the waitlist complete:
- * - no entry yet (signed up straight in the app) → create one (betaAccess false),
- *   so the "You're on the list" screen is true and access can be granted there;
- * - entry from the landing form → stamp convertedAt the first time;
+ * Beta check for the protected area that also keeps WaitlistEntry complete:
+ * - no entry yet (signed up straight in the app) → create one;
+ * - betaOpen → access, recorded on the entry (betaAccess true), so admin shows
+ *   them as having access and outreach can reach them;
+ * - otherwise no access → "You're on the list" (/auth/waiting), where it can be
+ *   granted by hand;
+ * - entry from the old landing form → stamp convertedAt the first time;
  * - came through a club invite link (inviteClubId = the cookie's club, still
  *   active) → the invite grants access and the club is remembered on the entry
  *   (admin waitlist + onboarding fallback on another device);
@@ -50,7 +54,7 @@ export async function resolveBetaAccess(
       : Promise.resolve(null),
   ])
   const invitedTo = inviteClub?.id ?? null
-  const pass = Boolean(invitedTo) || ambassadorIntent
+  const pass = betaOpen || Boolean(invitedTo) || ambassadorIntent
 
   if (!entry) {
     try {
@@ -68,7 +72,7 @@ export async function resolveBetaAccess(
       // carrying the cookie, records the invite on the existing entry).
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e
     }
-    return betaOpen || pass
+    return pass
   }
 
   const data: Prisma.WaitlistEntryUpdateInput = {}
@@ -79,5 +83,5 @@ export async function resolveBetaAccess(
     await prisma.waitlistEntry.update({ where: { email }, data })
   }
 
-  return betaOpen || entry.betaAccess || pass
+  return entry.betaAccess || pass
 }
