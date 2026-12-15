@@ -183,7 +183,7 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="relative w-full aspect-[16/7] rounded-2xl overflow-hidden mb-10">
               <Image
                 src={post.coverImage}
-                alt={post.title}
+                alt={post.coverAlt ?? post.title}
                 fill
                 priority
                 className="object-cover"

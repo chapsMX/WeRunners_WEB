@@ -11,6 +11,8 @@ export type PostFrontmatter = {
   author?: string;
   tags?: string[];
   coverImage?: string;
+  /** Optional alt text for the cover image; falls back to the title. */
+  coverAlt?: string;
   alternates?: Record<string, string>;
   draft?: boolean;
 };
@@ -59,6 +61,7 @@ export function getPostBySlug(slug: string, locale: string): Post | null {
     author: data.author,
     tags: data.tags,
     coverImage: data.coverImage,
+    coverAlt: data.coverAlt,
     alternates: data.alternates,
     draft: data.draft ?? false,
   };
