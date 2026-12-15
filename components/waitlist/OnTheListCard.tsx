@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { XIcon, InstagramIcon, FarcasterIcon } from "@/components/ui/SocialIcons";
 
-// "You're on the list!" card — shared by the landing waitlist success state
-// and the app waiting room (/auth/waiting) so both stay identical.
+// "You're on the list!" card for the app waiting room (/auth/waiting), shown
+// only while the beta gate (AppConfig.betaOpen) is closed.
 
 // The app link previews with the share image (app layout metadata).
 const SHARE_TEXT =

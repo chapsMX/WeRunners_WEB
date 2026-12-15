@@ -1,6 +1,6 @@
 {
   "nav": {
-    "waitlist": "Lista de espera",
+    "signin": "Inicia sesión",
     "leaderboard": "Leaderboard",
     "events": "Eventos",
     "blog": "Blog",
@@ -10,7 +10,7 @@
     "h1": "Elige tu club de running, ¡hazlo valer!",
     "subtitle": "El hub global para clubes de running.",
     "body": "Únete a la plataforma donde los clubes de running compiten, conectan y crecen. Un runner, un club — cada kilómetro que corres cuenta exclusivamente para el tuyo.",
-    "cta_primary": "Unirse a la lista de espera →",
+    "cta_primary": "Únete a We Runners →",
     "cta_secondary": "¿Administras un club? Regístralo aquí →"
   },
   "whatis": {
@@ -74,7 +74,7 @@
   "community": {
     "headline": "Ya estamos corriendo.",
     "subtitle": "Únete a miles de runners y clubes que ya se mueven con We Runners. Síguenos, conéctate con la comunidad y nunca corras solo.",
-    "cta": "Únete a la lista de espera →"
+    "cta": "Únete a We Runners →"
   },
   "faq": {
     "headline": "Preguntas frecuentes",
@@ -87,7 +87,7 @@
     "q4": "¿Es gratis unirse?",
     "a4": "Sí. Crear una cuenta de runner y unirse a un club es completamente gratis.",
     "q5": "¿Puedo cambiar de club?",
-    "a5": "Sí, pero con restricciones. Queremos que la lealtad al club signifique algo — los detalles sobre el cambio de club estarán disponibles en el lanzamiento.",
+    "a5": "Sí, pero con restricciones. Al unirte a un club, te comprometes con él por 6 meses. La excepción es Solo Running Club: puedes dejarlo por otro club cuando quieras.",
     "q6": "¿Cómo registro mi club?",
     "a6": "A través de un formulario simple — nombre del club, ciudad, logo, descripción y número de runners. Toma menos de 5 minutos y es gratis.",
     "q7": "¿Cómo funcionan los leaderboards?",

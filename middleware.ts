@@ -1,7 +1,6 @@
 import createMiddleware from "next-intl/middleware"
 import { NextRequest, NextResponse } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
-import { ON_LIST_COOKIE, ON_LIST_DOMAIN, ON_LIST_MAX_AGE, isW3Host } from "./lib/on-list-cookie"
 import { routing } from "./i18n/routing"
 import { AMBASSADOR_APPLY_PATH, AMBASSADOR_INTENT_COOKIE, AMBASSADOR_INTENT_MAX_AGE } from "./lib/ambassador-intent"
 import { APP_LOCALE_COOKIE, APP_LOCALE_MAX_AGE, isAppLocale } from "./lib/app-locale"
@@ -77,7 +76,6 @@ function handleAppRequest(request: NextRequest): NextResponse {
   }
 
   const response = NextResponse.next()
-  if (hasSession) setOnListCookie(request, response)
   if (isAmbassadorIntent(request)) setAmbassadorIntentCookie(response)
   setLocaleFromQuery(request, response)
   return response
@@ -109,21 +107,6 @@ function setAmbassadorIntentCookie(response: NextResponse) {
     sameSite: "lax",
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-  })
-}
-
-// Signed-in → on the waitlist (every account is). Share that with the landing
-// (www) so its waitlist page shows "You're on the list!" instead of the form.
-// Also runs on public paths like /auth/waiting.
-function setOnListCookie(request: NextRequest, response: NextResponse) {
-  if (!isW3Host(request.headers.get("host")) || request.cookies.has(ON_LIST_COOKIE)) return
-  response.cookies.set(ON_LIST_COOKIE, "1", {
-    domain: ON_LIST_DOMAIN,
-    path: "/",
-    maxAge: ON_LIST_MAX_AGE,
-    sameSite: "lax",
-    secure: true,
-    httpOnly: false, // read by the landing's client code
   })
 }
 

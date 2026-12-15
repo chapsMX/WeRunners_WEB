@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
+import { signUpUrl } from "@/lib/app-links";
 
 /* ─── Icons ──────────────────────────────────────────────── */
 function UsersIcon({ className }: { className?: string }) {
@@ -114,8 +115,8 @@ export default function Community() {
           size="lg"
           className="text-white"
           onClick={() => {
-              trackEvent.joinWaitlist("community");
-              window.location.href = `/${locale}/waitlist`;
+              trackEvent.signUpClick("community");
+              window.location.href = signUpUrl(locale);
             }}
         >
           {t("community.cta")}

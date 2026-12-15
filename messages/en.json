@@ -1,6 +1,6 @@
 {
   "nav": {
-    "waitlist": "Waitlist",
+    "signin": "Sign in",
     "leaderboard": "Leaderboard",
     "events": "Events",
     "blog": "Blog",
@@ -10,7 +10,7 @@
     "h1": "Pick your running club, make it count!",
     "subtitle": "The global hub for running clubs.",
     "body": "Join the platform where running clubs compete, connect and grow. One runner, one club — every kilometer you run counts exclusively for yours.",
-    "cta_primary": "Join the Waitlist →",
+    "cta_primary": "Join We Runners →",
     "cta_secondary": "Managing a club? Register your club here →"
   },
   "whatis": {
@@ -74,7 +74,7 @@
   "community": {
     "headline": "We're already running.",
     "subtitle": "Join thousands of runners and clubs already moving with We Runners. Follow us, connect with the community and never run alone.",
-    "cta": "Join the Waitlist →"
+    "cta": "Join We Runners →"
   },
   "faq": {
     "headline": "Frequently Asked Questions",
@@ -87,7 +87,7 @@
     "q4": "Is it free to join?",
     "a4": "Yes. Creating a runner account and joining a club is completely free.",
     "q5": "Can I switch clubs?",
-    "a5": "Yes, but with restrictions. We want club loyalty to mean something — details on club switching will be available at launch.",
+    "a5": "Yes, but with restrictions. When you join a club, you commit to it for 6 months. The exception is Solo Running Club: you can leave it for another club anytime.",
     "q6": "How do I register my club?",
     "a6": "Through a simple form — club name, city, logo, description and number of runners. It takes less than 5 minutes and it's free.",
     "q7": "How do leaderboards work?",

@@ -1,6 +1,6 @@
 import { escapeHtml } from "./escape";
 
-/** Confirmation to the applicant. Same look as the waitlist welcome email. */
+/** Confirmation to the applicant. */
 export function ambassadorConfirmationHtml(fullName: string): string {
   const firstName = escapeHtml(fullName.trim().split(/\s+/)[0] || "runner");
 
