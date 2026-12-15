@@ -3,9 +3,22 @@
 import { useState } from "react"
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
 import { authClient } from "@/lib/auth-client"
 
 type Mode = "signin" | "signup"
+
+// Better Auth error codes we explain in the app's language; anything else
+// falls back to a generic message for the action.
+const ERROR_KEYS: Record<string, string> = {
+  EMAIL_NOT_VERIFIED: "emailNotVerified",
+  USER_ALREADY_EXISTS: "userExists",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "userExists",
+  INVALID_EMAIL_OR_PASSWORD: "invalidCredentials",
+  INVALID_EMAIL: "invalidEmail",
+  PASSWORD_TOO_SHORT: "passwordTooShort",
+  PASSWORD_TOO_LONG: "passwordTooLong",
+}
 
 export default function SignInForm({
   inviteClub,
@@ -13,6 +26,8 @@ export default function SignInForm({
   /** Club whose invite link brought them here (most are new: start on "Create account"). */
   inviteClub: { name: string; logoUrl: string | null } | null
 }) {
+  const t = useTranslations("signIn")
+  const locale = useLocale()
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard"
 
@@ -25,6 +40,11 @@ export default function SignInForm({
   const [loading, setLoading] = useState(false)
   // "sent": account created, verification link emailed (no session until verified).
   const [verifySent, setVerifySent] = useState(false)
+
+  function errorMessage(code: string | undefined, fallback: "signUpFailed" | "signInFailed") {
+    const key = code ? ERROR_KEYS[code] : undefined
+    return t(`errors.${key ?? fallback}`)
+  }
 
   async function handleGoogle() {
     setLoading(true)
@@ -47,7 +67,7 @@ export default function SignInForm({
         callbackURL: callbackUrl,
       })
       if (err) {
-        setError(err.message ?? "Failed to create account")
+        setError(errorMessage(err.code, "signUpFailed"))
         setLoading(false)
       } else {
         // Email verification is required: no session yet, the link was emailed.
@@ -61,11 +81,7 @@ export default function SignInForm({
         callbackURL: callbackUrl,
       })
       if (err) {
-        setError(
-          err.code === "EMAIL_NOT_VERIFIED"
-            ? "Please verify your email first. We just sent you a new link."
-            : err.message ?? "Invalid email or password"
-        )
+        setError(errorMessage(err.code, "signInFailed"))
         setLoading(false)
       } else {
         // Full navigation: the callback may be a route handler (club invite link).
@@ -80,26 +96,26 @@ export default function SignInForm({
       <div className="text-center mb-8 lg:hidden">
         <span className="text-brand-green font-bold text-3xl tracking-tight">WE</span>{" "}
         <span className="text-white font-bold text-3xl tracking-tight">RUNNERS</span>
-        <p className="text-white/60 text-sm mt-1">Pick your running club, make it count.</p>
+        <p className="text-white/60 text-sm mt-1">{t("tagline")}</p>
       </div>
 
       {/* Card */}
       {verifySent ? (
         <div role="status" className="bg-slate-900/90 backdrop-blur-sm border border-slate-700 p-8 space-y-4 text-center">
           <p className="text-4xl">✉️</p>
-          <h1 className="text-white text-2xl font-bold">Check your email</h1>
+          <h1 className="text-white text-2xl font-bold">{t("verify.title")}</h1>
           <p className="text-slate-400 text-sm leading-relaxed">
-            We sent a verification link to <span className="text-white font-medium">{email}</span>.
-            Open it to finish creating your account. The link expires in 24 hours.
+            {t.rich("verify.body", {
+              email,
+              b: (chunks) => <span className="text-white font-medium">{chunks}</span>,
+            })}
           </p>
-          <p className="text-slate-500 text-xs">
-            Can&apos;t find it? Check your spam folder, or sign in again to get a new link.
-          </p>
+          <p className="text-slate-500 text-xs">{t("verify.hint")}</p>
           <button
             onClick={() => { setVerifySent(false); setMode("signin"); setPassword("") }}
             className="text-brand-green hover:text-brand-emerald text-sm font-medium transition-colors"
           >
-            Back to sign in
+            {t("verify.back")}
           </button>
         </div>
       ) : (
@@ -115,14 +131,16 @@ export default function SignInForm({
               )}
             </span>
             <p className="text-sm text-slate-300">
-              You&apos;re joining <span className="font-semibold text-white">{inviteClub.name}</span>. Sign in or create
-              your account to make your kilometers count for it.
+              {t.rich("invite", {
+                club: inviteClub.name,
+                b: (chunks) => <span className="font-semibold text-white">{chunks}</span>,
+              })}
             </p>
           </div>
         )}
 
         <h1 className="text-white text-2xl font-bold text-center">
-          {mode === "signin" ? "Welcome back" : "Join We Runners"}
+          {mode === "signin" ? t("welcomeBack") : t("join")}
         </h1>
 
         {/* Google */}
@@ -132,13 +150,13 @@ export default function SignInForm({
           className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-medium py-3  transition-colors disabled:opacity-50"
         >
           <GoogleIcon />
-          Continue with Google
+          {t("google")}
         </button>
 
         {/* Divider */}
         <div className="flex items-center gap-3">
           <div className="flex-1 h-px bg-slate-700" />
-          <span className="text-slate-500 text-sm">or</span>
+          <span className="text-slate-500 text-sm">{t("or")}</span>
           <div className="flex-1 h-px bg-slate-700" />
         </div>
 
@@ -146,39 +164,39 @@ export default function SignInForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
-              <label className="block text-slate-400 text-sm mb-1.5">Name</label>
+              <label className="block text-slate-400 text-sm mb-1.5">{t("name")}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                placeholder="Your name"
+                placeholder={t("namePlaceholder")}
                 className="w-full bg-slate-800 border border-slate-700  px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-brand-green transition-colors"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-slate-400 text-sm mb-1.5">Email</label>
+            <label className="block text-slate-400 text-sm mb-1.5">{t("email")}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="you@example.com"
+              placeholder={t("emailPlaceholder")}
               className="w-full bg-slate-800 border border-slate-700  px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-brand-green transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-slate-400 text-sm mb-1.5">Password</label>
+            <label className="block text-slate-400 text-sm mb-1.5">{t("password")}</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              placeholder="Minimum 8 characters"
+              placeholder={t("passwordPlaceholder")}
               className="w-full bg-slate-800 border border-slate-700  px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-brand-green transition-colors"
             />
           </div>
@@ -195,33 +213,37 @@ export default function SignInForm({
             {loading
               ? "..."
               : mode === "signin"
-              ? "Sign in"
-              : "Create account"}
+              ? t("signIn")
+              : t("createAccount")}
           </button>
         </form>
 
         {/* Mode toggle */}
         <p className="text-center text-slate-400 text-sm">
-          {mode === "signin" ? "First time here?" : "Already have an account?"}
+          {mode === "signin" ? t("firstTime") : t("haveAccount")}
           {" "}
           <button
             onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError("") }}
             className="text-brand-green hover:text-brand-emerald font-medium transition-colors"
           >
-            {mode === "signin" ? "Create account" : "Sign in"}
+            {mode === "signin" ? t("createAccount") : t("signIn")}
           </button>
         </p>
 
         {/* Legal */}
         <p className="text-center text-slate-600 text-xs">
-          By continuing you agree to our{" "}
-          <a href="https://www.w3runn3rs.com/en/terms-of-service" className="underline hover:text-slate-400">
-            Terms
-          </a>{" "}
-          and{" "}
-          <a href="https://www.w3runn3rs.com/en/privacy-policy" className="underline hover:text-slate-400">
-            Privacy Policy
-          </a>
+          {t.rich("legal", {
+            terms: (chunks) => (
+              <a href={`https://www.w3runn3rs.com/${locale}/terms-of-service`} className="underline hover:text-slate-400">
+                {chunks}
+              </a>
+            ),
+            privacy: (chunks) => (
+              <a href={`https://www.w3runn3rs.com/${locale}/privacy-policy`} className="underline hover:text-slate-400">
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
       </div>
       )}
