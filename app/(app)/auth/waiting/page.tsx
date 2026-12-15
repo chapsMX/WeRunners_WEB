@@ -1,7 +1,9 @@
 import Image from "next/image"
 import type { Metadata } from "next"
 import { headers } from "next/headers"
+import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { hasBetaAccess } from "@/lib/beta-access"
 import AppHeader from "@/components/layout/AppHeader"
 import AppFooter from "@/components/layout/AppFooter"
 import { OnTheListCard, BackArrow } from "@/components/waitlist/OnTheListCard"
@@ -12,11 +14,13 @@ export const metadata: Metadata = {
   description: "Your account is created. We'll notify you when it's your turn.",
 }
 
-// Waiting room for signed-in users without beta access. Same card as the
-// landing waitlist success state, plus the signed-in account and Sign out.
+// Waiting room for signed-in users without beta access (only reachable while
+// AppConfig.betaOpen is off). Anyone who has access by now — granted by hand,
+// or the gate opened — goes on to the app instead of getting stuck here.
 export default async function WaitingPage() {
   const session = await auth.api.getSession({ headers: await headers() })
   const user = session?.user
+  if (user && (await hasBetaAccess(user.email))) redirect("/dashboard")
 
   return (
     <>

@@ -13,7 +13,7 @@ export function appWelcomeHtml(name?: string | null): string {
     bodyHtml:
       paragraph(greeting) +
       paragraph(
-        "You're on the list. We're rolling out access gradually and we'll email you as soon as it's your turn to pick your running club and make every kilometer count.",
+        "Pick your running club, connect your Garmin, Polar or Suunto, and every kilometer you run starts counting for your club.",
         true
       ),
     cta: { href: "https://app.w3runn3rs.com", label: "Go to We Runners →" },
