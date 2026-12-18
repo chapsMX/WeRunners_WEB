@@ -2,7 +2,6 @@ import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { getWaitlistOverview, type AccessRow } from "@/lib/admin-data"
 import { hasSoloClub } from "@/lib/admin/outreach-send"
-import { GrantBetaButton } from "@/components/app/clubs/ApproveRegistrationButton"
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 import { OutreachTable } from "@/components/app/admin/waitlist/OutreachTable"
 import { cn } from "@/lib/utils"
@@ -10,32 +9,26 @@ import type { WatchProvider } from "@/lib/admin/access-status"
 
 const WATCH_LABEL: Record<WatchProvider, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto" }
 
-const TABS = ["waitlist", "active", "onboarding", "noAccount"] as const
+const TABS = ["active", "onboarding", "noAccount"] as const
 type Tab = (typeof TABS)[number]
 
 const empty = "border border-dashed border-line bg-surface-alt/30 p-6 text-center text-sm text-muted"
 const hintCls = "text-xs text-muted"
 
-// Superadmin › Users: who's waiting for access, and where everyone with
-// access stands (active / needs onboarding / no account), with invites and
-// reminders sent from here (logged in outreach_emails).
+// Superadmin › Users: where everyone with access stands (active / needs
+// onboarding / no account), with invites and reminders sent from here (logged
+// in outreach_emails). Default tab: Active.
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab: tabParam } = await searchParams
-  const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "waitlist"
+  const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "active"
   const { t, locale } = await getAppTranslator("clubAdmin.waitlist")
-  const [{ pending, access, totals }, soloClub] = await Promise.all([getWaitlistOverview(), hasSoloClub()])
+  const [{ access, totals }, soloClub] = await Promise.all([getWaitlistOverview(), hasSoloClub()])
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium" })
 
-  const groups: Record<Exclude<Tab, "waitlist">, AccessRow[]> = {
+  const groups: Record<Tab, AccessRow[]> = {
     active: access.filter((r) => r.status === "ACTIVE"),
     onboarding: access.filter((r) => r.status === "NEEDS_ONBOARDING"),
     noAccount: access.filter((r) => r.status === "NO_ACCOUNT"),
-  }
-  const count: Record<Tab, number> = {
-    waitlist: pending.length,
-    active: groups.active.length,
-    onboarding: groups.onboarding.length,
-    noAccount: groups.noAccount.length,
   }
 
   return (
@@ -53,42 +46,17 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
         {TABS.map((key) => (
           <Link
             key={key}
-            href={key === "waitlist" ? "/admin/users" : `/admin/users?tab=${key}`}
+            href={key === "active" ? "/admin/users" : `/admin/users?tab=${key}`}
             aria-current={tab === key ? "page" : undefined}
             className={cn(
               "border px-3 py-1.5 text-sm font-semibold transition-colors",
               tab === key ? "border-brand-green bg-brand-green text-brand-navy" : "border-line text-muted hover:border-brand-green hover:text-foreground"
             )}
           >
-            {t(`tabs.${key}`, { count: count[key] })}
+            {t(`tabs.${key}`, { count: groups[key].length })}
           </Link>
         ))}
       </nav>
-
-      {tab === "waitlist" && (
-        <section className="space-y-2">
-          {pending.length === 0 ? (
-            <p className={empty}>{t("pendingEmpty")}</p>
-          ) : (
-            <ul className="divide-y divide-line border border-line bg-surface-alt/40">
-              {pending.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-4 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-foreground">{r.name || r.email}</p>
-                    <p className="truncate text-xs text-muted">
-                      {r.name ? `${r.email} · ` : ""}
-                      {t("joined", { date: date(r.createdAt) })} · {r.hasAccount ? t("status.onboarding") : t("status.noAccount")}
-                      {r.inviteClubName && <span className="text-brand-green"> · {t("viaInvite", { club: r.inviteClubName })}</span>}
-                    </p>
-                  </div>
-                  <GrantBetaButton email={r.email} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className={hintCls}>{t("hint")}</p>
-        </section>
-      )}
 
       {tab === "active" && (
         <section className="space-y-2">

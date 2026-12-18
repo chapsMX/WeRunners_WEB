@@ -506,8 +506,6 @@
       "website": "Sitio web (opcional)"
     },
     "emailFailed": "Listo, pero no se pudo enviar el correo.",
-    "grantBeta": "Dar acceso",
-    "granting": "Dando acceso…",
     "owner": {
       "title": "Elegir dueño",
       "hint": "Busca cualquier cuenta o correo de la waitlist. El dueño recibe acceso beta, se une a este club y le llega un correo. Si no tiene cuenta, queda como dueño al registrarse con ese correo.",
@@ -567,21 +565,7 @@
       "withAccess": "Con acceso",
       "withAccount": "Registrados",
       "onboarded": "Onboarding completo",
-      "pendingTitle": "Esperando acceso ({count})",
-      "pendingEmpty": "Todos en la waitlist ya tienen acceso.",
-      "grantedTitle": "Con acceso ({count})",
-      "grantedEmpty": "Nadie tiene acceso todavía.",
-      "hint": "Al dar acceso le llega un correo: debe entrar con ese mismo correo (Google o contraseña).",
-      "joined": "se apuntó el {date}",
-      "viaInvite": "por el link de invitación de {club}",
-      "status": {
-        "noAccount": "todavía sin cuenta",
-        "onboarding": "registrado · onboarding pendiente",
-        "noClub": "sin club",
-        "inClub": "en {club}"
-      },
       "tabs": {
-        "waitlist": "Waitlist ({count})",
         "active": "Activos ({count})",
         "onboarding": "Sin onboarding ({count})",
         "noAccount": "Sin cuenta ({count})"
