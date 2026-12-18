@@ -94,7 +94,7 @@ We Runners`,
       subject: "{{stepSubject}}",
       body: `Hi {{firstName}},
 
-Thanks for creating your We Runners account early. You're {{stepCount}} away from your runs counting:
+Thanks for creating your We Runners account. You're {{stepCount}} away from your runs counting:
 
 {{stepsBlock}}
 
@@ -109,7 +109,7 @@ We Runners`,
       subject: "{{stepSubject}}",
       body: `Hola {{firstName}},
 
-Gracias por crear tu cuenta en We Runners desde el inicio. Te {{stepCount}} para que tus carreras empiecen a sumar:
+Gracias por crear tu cuenta en We Runners. Te {{stepCount}} para que tus carreras empiecen a sumar:
 
 {{stepsBlock}}
 
@@ -147,8 +147,8 @@ const STEP_CLUB = {
     `**Elige tu club.** Un corredor, un club: cada kilómetro que corres suma para él. Elige bien, porque tu membresía queda fija 6 meses. Si tu club todavía no está en We Runners, puedes registrarlo${solo ? ", o unirte mientras a Solo Running Club (no tiene candado: te cambias en cuanto llegue tu club)" : ""}.`,
 }
 const STEP_DEVICE = {
-  en: "**Connect your watch.** We sync with Garmin, Polar and Suunto right now (more coming). Once it's connected, your runs come in automatically every time your watch syncs.",
-  es: "**Conecta tu reloj.** Por ahora sincronizamos con Garmin, Polar y Suunto (vienen más). Ya conectado, tus carreras llegan solas cada vez que tu reloj sincroniza.",
+  en: "**Connect your watch.** We sync with Garmin, Polar and Suunto right now (more coming). Once it's connected, your runs come in automatically every time your watch syncs. No smartwatch? Record your runs with the Polar Beat or Suunto app on your phone (iOS and Android) and connect that account the same way.",
+  es: "**Conecta tu reloj.** Por ahora sincronizamos con Garmin, Polar y Suunto (vienen más). Ya conectado, tus carreras llegan solas cada vez que tu reloj sincroniza. ¿No tienes reloj inteligente? Registra tus carreras con la app Polar Beat o la app de Suunto en tu celular (iOS y Android) y conecta esa cuenta de la misma forma.",
 }
 
 /** Variables shown in the composer (in this order). */
