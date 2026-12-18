@@ -56,7 +56,7 @@ Setup takes about 3 minutes:
 
 1. Create your account using **{{email}}**. Use this same email so we can recognize your access.
 2. Pick your club.
-3. Connect your Garmin or Polar.
+3. Connect your Garmin, Polar or Suunto.
 
 [Create my account →]({{signupUrl}})
 
@@ -78,7 +78,7 @@ Te toma unos 3 minutos:
 
 1. Crea tu cuenta con **{{email}}**. Usa este mismo correo para que reconozcamos tu acceso.
 2. Elige tu club.
-3. Conecta tu Garmin o Polar.
+3. Conecta tu Garmin, Polar o Suunto.
 
 [Crear mi cuenta →]({{signupUrl}})
 
@@ -147,8 +147,8 @@ const STEP_CLUB = {
     `**Elige tu club.** Un corredor, un club: cada kilómetro que corres suma para él. Elige bien, porque tu membresía queda fija 6 meses. Si tu club todavía no está en We Runners, puedes registrarlo${solo ? ", o unirte mientras a Solo Running Club (no tiene candado: te cambias en cuanto llegue tu club)" : ""}.`,
 }
 const STEP_DEVICE = {
-  en: "**Connect your watch.** We sync with Garmin and Polar right now (more coming). Once it's connected, your runs come in automatically every time your watch syncs.",
-  es: "**Conecta tu reloj.** Por ahora sincronizamos con Garmin y Polar (vienen más). Ya conectado, tus carreras llegan solas cada vez que tu reloj sincroniza.",
+  en: "**Connect your watch.** We sync with Garmin, Polar and Suunto right now (more coming). Once it's connected, your runs come in automatically every time your watch syncs.",
+  es: "**Conecta tu reloj.** Por ahora sincronizamos con Garmin, Polar y Suunto (vienen más). Ya conectado, tus carreras llegan solas cada vez que tu reloj sincroniza.",
 }
 
 /** Variables shown in the composer (in this order). */

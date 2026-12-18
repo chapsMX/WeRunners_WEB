@@ -15,7 +15,7 @@ export async function sendOutreachAction(input: SendOutreachInput): Promise<Send
   const id = await adminId()
   if (!id) return { ok: false, error: "forbidden" }
   const result = await sendOutreach(input, id)
-  if (result.ok) revalidatePath("/admin/waitlist")
+  if (result.ok) revalidatePath("/admin/users")
   return result
 }
 

@@ -4,10 +4,9 @@ import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { clubProfileFromForm, createClub, isSuperadmin } from "@/lib/club-admin"
+import { clubProfileFromForm, createClub } from "@/lib/club-admin"
 import { approveRegistration } from "@/lib/clubs"
-import { grantBetaAccess } from "@/lib/club-owners"
-import { sendBetaAccessEmail, sendClubApprovedEmail, sendClubOwnerEmail } from "@/lib/admin-emails"
+import { sendClubApprovedEmail, sendClubOwnerEmail } from "@/lib/admin-emails"
 import type { ClubFormState } from "@/components/app/clubs/ClubProfileForm"
 
 async function actorId() {
@@ -58,18 +57,5 @@ export async function approveRegistrationAction(registrationId: string): Promise
   revalidatePath("/admin/clubs")
   revalidatePath("/onboarding")
   revalidatePath("/dashboard")
-  return { ok: true, emailed }
-}
-
-/** Give a waitlist email beta access and send the "you're in" email. */
-export async function grantBetaAction(email: string): Promise<AdminActionResult> {
-  const actor = await actorId()
-  if (!(await isSuperadmin(actor))) return { ok: false }
-  const entry = await prisma.waitlistEntry.findUnique({ where: { email }, select: { name: true } })
-  if (!entry) return { ok: false }
-  const newly = await grantBetaAccess(prisma, email)
-  const emailed = newly ? await sendBetaAccessEmail(email, entry.name) : false
-  revalidatePath("/admin/waitlist")
-  revalidatePath("/admin/activity")
   return { ok: true, emailed }
 }

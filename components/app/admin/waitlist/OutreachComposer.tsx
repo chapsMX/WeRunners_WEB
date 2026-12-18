@@ -15,7 +15,7 @@ import {
   type OutreachLocale,
   type OutreachType,
 } from "@/lib/admin/outreach"
-import { sendOutreachAction } from "@/app/(app)/(protected)/(onboarded)/admin/waitlist/actions"
+import { sendOutreachAction } from "@/app/(app)/(protected)/(onboarded)/admin/users/actions"
 
 const input =
   "mt-1 w-full border border-line bg-surface-alt/40 px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:border-brand-green focus:outline-none"

@@ -6,13 +6,13 @@ import { useTranslations } from "next-intl"
 
 const TABS = [
   { key: "clubs", href: "/admin/clubs" },
-  { key: "waitlist", href: "/admin/waitlist" },
+  { key: "users", href: "/admin/users" },
   { key: "activity", href: "/admin/activity" },
   { key: "ambassadors", href: "/admin/ambassadors" },
   { key: "events", href: "/admin/events" },
 ] as const
 
-/** Superadmin panel tabs: Clubs | Waitlist | Activity | Ambassadors | Events. */
+/** Superadmin panel tabs: Clubs | Users | Activity | Ambassadors | Events. */
 export function AdminTabs() {
   const t = useTranslations("clubAdmin.tabs")
   const pathname = usePathname()

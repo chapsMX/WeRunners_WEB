@@ -2,11 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useTranslations } from "next-intl"
-import {
-  approveRegistrationAction,
-  grantBetaAction,
-  type AdminActionResult,
-} from "@/app/(app)/(protected)/(onboarded)/admin/clubs/actions"
+import { approveRegistrationAction, type AdminActionResult } from "@/app/(app)/(protected)/(onboarded)/admin/clubs/actions"
 
 /** Admin button that runs an action and reports whether the email went out. */
 function AdminActionButton({ run, label, pendingLabel }: { run: () => Promise<AdminActionResult>; label: string; pendingLabel: string }) {
@@ -32,9 +28,4 @@ function AdminActionButton({ run, label, pendingLabel }: { run: () => Promise<Ad
 export function ApproveRegistrationButton({ registrationId }: { registrationId: string }) {
   const t = useTranslations("clubAdmin")
   return <AdminActionButton run={() => approveRegistrationAction(registrationId)} label={t("approve")} pendingLabel={t("approving")} />
-}
-
-export function GrantBetaButton({ email }: { email: string }) {
-  const t = useTranslations("clubAdmin")
-  return <AdminActionButton run={() => grantBetaAction(email)} label={t("grantBeta")} pendingLabel={t("granting")} />
 }

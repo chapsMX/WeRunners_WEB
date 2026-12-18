@@ -1,7 +1,6 @@
 // Emails sent from the superadmin panel. Server-only. They never throw: a
 // failed email is logged and reported, but doesn't undo the admin action.
 import { resend } from "@/lib/resend"
-import { betaAccessHtml, betaAccessSubject } from "@/emails/betaAccess"
 import { clubApprovedHtml, clubApprovedSubject } from "@/emails/clubApproved"
 import { clubOwnerHtml, clubOwnerSubject } from "@/emails/clubOwner"
 import { joinDecisionHtml, joinDecisionSubject, joinRequestHtml, joinRequestSubject } from "@/emails/joinRequest"
@@ -21,10 +20,6 @@ async function send(to: string, subject: string, html: string, tag: string): Pro
     console.error(`[admin-emails] ${tag} failed:`, e)
     return false
   }
-}
-
-export function sendBetaAccessEmail(email: string, name?: string | null) {
-  return send(email, betaAccessSubject, betaAccessHtml(email, name), "beta access")
 }
 
 export function sendClubApprovedEmail(clubEmail: string, clubName: string) {

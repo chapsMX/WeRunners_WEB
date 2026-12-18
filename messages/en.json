@@ -506,8 +506,6 @@
       "website": "Website (optional)"
     },
     "emailFailed": "Done, but the email couldn't be sent.",
-    "grantBeta": "Give access",
-    "granting": "Giving access…",
     "owner": {
       "title": "Choose owner",
       "hint": "Search any account or waitlist email. The owner gets beta access, joins this club and is emailed. Without an account, they become owner when they sign up with that email.",
@@ -557,31 +555,17 @@
     "panelTitle": "Admin panel",
     "tabs": {
       "clubs": "Clubs",
-      "waitlist": "Waitlist",
+      "users": "Users",
       "activity": "Activity",
       "ambassadors": "Ambassadors",
       "events": "Events"
     },
     "waitlist": {
-      "total": "On the waitlist",
+      "total": "Total",
       "withAccess": "With access",
       "withAccount": "Signed up",
       "onboarded": "Onboarded",
-      "pendingTitle": "Waiting for access ({count})",
-      "pendingEmpty": "Everyone on the waitlist has access.",
-      "grantedTitle": "With access ({count})",
-      "grantedEmpty": "Nobody has access yet.",
-      "hint": "Giving access emails them: they must sign in with that same email (Google or password).",
-      "joined": "joined {date}",
-      "viaInvite": "via {club}'s invite link",
-      "status": {
-        "noAccount": "no account yet",
-        "onboarding": "signed up · onboarding pending",
-        "noClub": "no club",
-        "inClub": "in {club}"
-      },
       "tabs": {
-        "waitlist": "Waitlist ({count})",
         "active": "Active ({count})",
         "onboarding": "Needs onboarding ({count})",
         "noAccount": "No account ({count})"
@@ -607,7 +591,7 @@
       "emptyActive": "Nobody is fully set up yet.",
       "emptyOnboarding": "Everyone with an account is set up.",
       "emptyNoAccount": "Everyone with access has an account.",
-      "activeHint": "Active = in a club and a Garmin or Polar connected: their kilometers count.",
+      "activeHint": "Active = in a club and a Garmin, Polar or Suunto connected: their kilometers count.",
       "onboardingHint": "Has an account but is missing a club, a watch or both. Strava doesn't count as a watch.",
       "noAccountHint": "Has beta access but never created the account with that email.",
       "outreachType": {
@@ -699,16 +683,6 @@
         "retry": "Retry",
         "retrying": "Retrying…",
         "retryFailed": "Retry failed"
-      },
-      "suunto": {
-        "title": "Suunto notifications · latest {count}",
-        "empty": "No Suunto notifications yet.",
-        "unknownUser": "not linked",
-        "gear": "Gear",
-        "noGear": "no gear",
-        "processed": "processed",
-        "pending": "pending",
-        "hint": "Raw notifications as received. Processed ones are in the runs list above; the gear helps tell watch, phone, manual and imported workouts apart."
       },
       "viewRun": "Open the run page",
       "shareText": "{runner} ran {dist} for {club} on @w3runn3rs, the global hub for running clubs.",

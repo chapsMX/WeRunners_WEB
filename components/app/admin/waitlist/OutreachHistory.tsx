@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import type { AccessRow } from "@/lib/admin-data"
-import { outreachHistoryAction } from "@/app/(app)/(protected)/(onboarded)/admin/waitlist/actions"
+import { outreachHistoryAction } from "@/app/(app)/(protected)/(onboarded)/admin/users/actions"
 
 type Entry = Awaited<ReturnType<typeof outreachHistoryAction>>[number]
 

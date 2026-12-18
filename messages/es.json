@@ -506,8 +506,6 @@
       "website": "Sitio web (opcional)"
     },
     "emailFailed": "Listo, pero no se pudo enviar el correo.",
-    "grantBeta": "Dar acceso",
-    "granting": "Dando acceso…",
     "owner": {
       "title": "Elegir dueño",
       "hint": "Busca cualquier cuenta o correo de la waitlist. El dueño recibe acceso beta, se une a este club y le llega un correo. Si no tiene cuenta, queda como dueño al registrarse con ese correo.",
@@ -557,31 +555,17 @@
     "panelTitle": "Panel de admin",
     "tabs": {
       "clubs": "Clubes",
-      "waitlist": "Waitlist",
+      "users": "Usuarios",
       "activity": "Actividad",
       "ambassadors": "Embajadores",
       "events": "Eventos"
     },
     "waitlist": {
-      "total": "En la waitlist",
+      "total": "Total",
       "withAccess": "Con acceso",
       "withAccount": "Registrados",
       "onboarded": "Onboarding completo",
-      "pendingTitle": "Esperando acceso ({count})",
-      "pendingEmpty": "Todos en la waitlist ya tienen acceso.",
-      "grantedTitle": "Con acceso ({count})",
-      "grantedEmpty": "Nadie tiene acceso todavía.",
-      "hint": "Al dar acceso le llega un correo: debe entrar con ese mismo correo (Google o contraseña).",
-      "joined": "se apuntó el {date}",
-      "viaInvite": "por el link de invitación de {club}",
-      "status": {
-        "noAccount": "todavía sin cuenta",
-        "onboarding": "registrado · onboarding pendiente",
-        "noClub": "sin club",
-        "inClub": "en {club}"
-      },
       "tabs": {
-        "waitlist": "Waitlist ({count})",
         "active": "Activos ({count})",
         "onboarding": "Sin onboarding ({count})",
         "noAccount": "Sin cuenta ({count})"
@@ -607,7 +591,7 @@
       "emptyActive": "Todavía nadie tiene todo listo.",
       "emptyOnboarding": "Todos los que tienen cuenta ya están listos.",
       "emptyNoAccount": "Todos los que tienen acceso ya crearon su cuenta.",
-      "activeHint": "Activo = está en un club y tiene Garmin o Polar conectado: sus kilómetros cuentan.",
+      "activeHint": "Activo = está en un club y tiene Garmin, Polar o Suunto conectado: sus kilómetros cuentan.",
       "onboardingHint": "Tiene cuenta pero le falta club, reloj o ambos. Strava no cuenta como reloj.",
       "noAccountHint": "Tiene acceso a la beta pero nunca creó la cuenta con ese correo.",
       "outreachType": {
@@ -699,16 +683,6 @@
         "retry": "Reintentar",
         "retrying": "Reintentando…",
         "retryFailed": "No se pudo reintentar"
-      },
-      "suunto": {
-        "title": "Notificaciones de Suunto · últimas {count}",
-        "empty": "Todavía no llegan notificaciones de Suunto.",
-        "unknownUser": "sin ligar",
-        "gear": "Dispositivo",
-        "noGear": "sin dispositivo",
-        "processed": "procesada",
-        "pending": "pendiente",
-        "hint": "Notificaciones crudas, tal como llegan. Las procesadas aparecen arriba en la lista de carreras; el dispositivo ayuda a distinguir reloj, teléfono, entradas manuales e importadas."
       },
       "viewRun": "Abrir la página de la carrera",
       "shareText": "{runner} corrió {dist} para {club} en @w3runn3rs, el hub global de clubes de corredores.",
