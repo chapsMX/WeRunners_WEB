@@ -59,61 +59,74 @@ export function RecentActivities({
           <p className="mt-1 text-sm text-muted">{t("emptyBody")}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden border border-line bg-surface-alt/40">
-          {activities.map((a) => (
-            <li
-              key={a.id}
-              className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-alt"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-brand-green/10 text-brand-green">
-                <ActivityIcon size={18} />
-              </div>
+        // Layout follows the card's width (container query), not the viewport: the
+        // card is narrow on phones and also in the two-column dashboard (lg).
+        // Narrow (< @2xl): two lines — [icon · title + meta] [distance], then
+        // pace · time with the share buttons on the right (lined up with the
+        // title once the card has room, @sm). Wide (≥ @2xl): the two lines
+        // dissolve (`contents`) into one row with pace and time in columns.
+        <ul className="@container divide-y divide-line overflow-hidden border border-line bg-surface-alt/40">
+          {activities.map((a) => {
+            const pace = formatPace(a.avgPaceSecPerKm)
+            const time = formatDuration(a.durationSeconds)
+            const dist = formatDistance(a.distanceMeters)
+            const club = a.clubName ?? clubName
+            return (
+              <li
+                key={a.id}
+                className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-surface-alt @2xl:flex-row @2xl:items-center @2xl:gap-4"
+              >
+                <div className="flex min-w-0 items-center gap-3 @2xl:contents">
+                  {/* Tap target: icon + title + meta. Share buttons stay outside (no <a> in <a>). */}
+                  <Link href={runPath(a)} className="group flex min-w-0 flex-1 items-center gap-3 @2xl:gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-brand-green/10 text-brand-green">
+                      <ActivityIcon size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-foreground transition-colors group-hover:text-brand-green">
+                        {a.title || t("defaultTitle")}
+                      </span>
+                      <span className="block truncate text-xs text-muted">
+                        {dateLabel(a.date)} · {SOURCE_LABEL[a.source] ?? t("manual")}
+                      </span>
+                    </span>
+                  </Link>
 
-              <div className="min-w-0 flex-1">
-                <Link href={runPath(a)} className="block truncate text-sm font-semibold text-foreground hover:text-brand-green">
-                  {a.title || t("defaultTitle")}
-                </Link>
-                <p className="text-xs text-muted">
-                  {dateLabel(a.date)} · {SOURCE_LABEL[a.source] ?? t("manual")}
-                </p>
-              </div>
+                  <div className="hidden text-right @2xl:block">
+                    <p className="text-xs text-muted">{t("pace")}</p>
+                    <p className="whitespace-nowrap text-sm font-medium text-foreground">{pace}</p>
+                  </div>
 
-              <div className="hidden text-right sm:block">
-                <p className="text-xs text-muted">{t("pace")}</p>
-                <p className="text-sm font-medium text-foreground">
-                  {formatPace(a.avgPaceSecPerKm)}
-                </p>
-              </div>
+                  <div className="hidden text-right @2xl:block">
+                    <p className="text-xs text-muted">{t("time")}</p>
+                    <p className="whitespace-nowrap text-sm font-medium text-foreground">{time}</p>
+                  </div>
 
-              <div className="hidden text-right sm:block">
-                <p className="text-xs text-muted">{t("time")}</p>
-                <p className="text-sm font-medium text-foreground">
-                  {formatDuration(a.durationSeconds)}
-                </p>
-              </div>
+                  <p className="shrink-0 whitespace-nowrap text-right text-base font-bold text-foreground @2xl:min-w-20">{dist}</p>
+                </div>
 
-              <div className="w-20 text-right">
-                <p className="text-base font-bold text-foreground">
-                  {formatDistance(a.distanceMeters)}
-                </p>
-              </div>
+                <div className="flex min-w-0 items-center gap-3 @2xl:contents">
+                  {/* Narrow only: pace · time (icon 40px + gap 12px = 52px indent). */}
+                  <p className="min-w-0 flex-1 truncate text-xs text-muted @sm:pl-[52px] @2xl:hidden">
+                    <span className="sr-only">{t("pace")}: </span>
+                    {pace} · <span className="sr-only">{t("time")}: </span>
+                    {time}
+                  </p>
 
-              <ShareButtons
-                links={(() => {
-                  // The link is the run's card page: its preview shows the route + stats.
-                  const club = a.clubName ?? clubName
-                  const dist = formatDistance(a.distanceMeters)
-                  return runShareLinks(
-                    club ? t("shareText", { dist, club }) : t("shareTextNoClub", { dist }),
-                    `${APP_URL}${runPath(a)}`,
-                    "share_user"
-                  )
-                })()}
-                labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
-                track={{ contentType: "run", itemId: a.id }}
-              />
-            </li>
-          ))}
+                  <ShareButtons
+                    // The link is the run's card page: its preview shows the route + stats.
+                    links={runShareLinks(
+                      club ? t("shareText", { dist, club }) : t("shareTextNoClub", { dist }),
+                      `${APP_URL}${runPath(a)}`,
+                      "share_user"
+                    )}
+                    labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
+                    track={{ contentType: "run", itemId: a.id }}
+                  />
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
