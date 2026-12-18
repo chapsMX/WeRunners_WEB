@@ -684,16 +684,6 @@
         "retrying": "Reintentando…",
         "retryFailed": "No se pudo reintentar"
       },
-      "suunto": {
-        "title": "Notificaciones de Suunto · últimas {count}",
-        "empty": "Todavía no llegan notificaciones de Suunto.",
-        "unknownUser": "sin ligar",
-        "gear": "Dispositivo",
-        "noGear": "sin dispositivo",
-        "processed": "procesada",
-        "pending": "pendiente",
-        "hint": "Notificaciones crudas, tal como llegan. Las procesadas aparecen arriba en la lista de carreras; el dispositivo ayuda a distinguir reloj, teléfono, entradas manuales e importadas."
-      },
       "viewRun": "Abrir la página de la carrera",
       "shareText": "{runner} corrió {dist} para {club} en @w3runn3rs, el hub global de clubes de corredores.",
       "shareTextNoClub": "{runner} corrió {dist} en @w3runn3rs, el hub global de clubes de corredores.",

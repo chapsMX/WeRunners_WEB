@@ -684,16 +684,6 @@
         "retrying": "Retrying…",
         "retryFailed": "Retry failed"
       },
-      "suunto": {
-        "title": "Suunto notifications · latest {count}",
-        "empty": "No Suunto notifications yet.",
-        "unknownUser": "not linked",
-        "gear": "Gear",
-        "noGear": "no gear",
-        "processed": "processed",
-        "pending": "pending",
-        "hint": "Raw notifications as received. Processed ones are in the runs list above; the gear helps tell watch, phone, manual and imported workouts apart."
-      },
       "viewRun": "Open the run page",
       "shareText": "{runner} ran {dist} for {club} on @w3runn3rs, the global hub for running clubs.",
       "shareTextNoClub": "{runner} ran {dist} on @w3runn3rs, the global hub for running clubs.",
