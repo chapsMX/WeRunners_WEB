@@ -607,7 +607,7 @@
       "emptyActive": "Todavía nadie tiene todo listo.",
       "emptyOnboarding": "Todos los que tienen cuenta ya están listos.",
       "emptyNoAccount": "Todos los que tienen acceso ya crearon su cuenta.",
-      "activeHint": "Activo = está en un club y tiene Garmin o Polar conectado: sus kilómetros cuentan.",
+      "activeHint": "Activo = está en un club y tiene Garmin, Polar o Suunto conectado: sus kilómetros cuentan.",
       "onboardingHint": "Tiene cuenta pero le falta club, reloj o ambos. Strava no cuenta como reloj.",
       "noAccountHint": "Tiene acceso a la beta pero nunca creó la cuenta con ese correo.",
       "outreachType": {

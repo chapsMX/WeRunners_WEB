@@ -5,7 +5,7 @@ export function PrivacyPolicyEn() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-slate-400 text-sm">Last updated: December 15, 2026 | Mexico City, Mexico</p>
+      <p className="text-slate-400 text-sm">Last updated: December 18, 2026 | Mexico City, Mexico</p>
 
       <p>
         This policy explains what personal data We Runners collects, what we use it for, what other people can see, and
@@ -44,7 +44,7 @@ export function PrivacyPolicyEn() {
         <li>Requests to join a club, and the details of any club you ask us to add (name, city, country, contact email, website, logo).</li>
       </ul>
 
-      <h3>Runs from your connected device (Garmin, Polar)</h3>
+      <h3>Runs from your connected device (Garmin, Polar, Suunto)</h3>
       <p>
         Only if you connect your account with a device provider, and only with your authorization in that provider. For
         each run we receive:
@@ -131,7 +131,7 @@ export function PrivacyPolicyEn() {
         shown to other people. When you use a share button, you choose what to post and where.
       </p>
 
-      <h2>5. Garmin, Polar and other device providers</h2>
+      <h2>5. Garmin, Polar, Suunto and other device providers</h2>
       <ul>
         <li>You connect a provider by signing in with it and accepting the permissions it shows you. You can change those permissions in the provider&apos;s app.</li>
         <li>
@@ -150,7 +150,7 @@ export function PrivacyPolicyEn() {
         <li><strong>Neon</strong>: our database.</li>
         <li><strong>Resend</strong>: sending emails.</li>
         <li><strong>Google</strong>: sign-in with Google, and Google Analytics.</li>
-        <li><strong>Garmin and Polar</strong>: the sources of your runs, when you connect them.</li>
+        <li><strong>Garmin, Polar and Suunto</strong>: the sources of your runs, when you connect them.</li>
       </ul>
       <p>
         These providers may process data in the United States and other countries. We may also disclose information when

@@ -5,7 +5,7 @@ export function PrivacyPolicyEs() {
   return (
     <>
       <h1>Política de privacidad</h1>
-      <p className="text-slate-400 text-sm">Última actualización: 15 de diciembre de 2026 | Ciudad de México, México</p>
+      <p className="text-slate-400 text-sm">Última actualización: 18 de diciembre de 2026 | Ciudad de México, México</p>
 
       <p>
         Este aviso de privacidad explica qué datos personales recaba We Runners, para qué los usamos, qué pueden ver otras
@@ -44,7 +44,7 @@ export function PrivacyPolicyEs() {
         <li>Solicitudes para unirte a un club y los datos de cualquier club que nos pidas agregar (nombre, ciudad, país, correo de contacto, sitio web, logo).</li>
       </ul>
 
-      <h3>Corridas de tu dispositivo conectado (Garmin, Polar)</h3>
+      <h3>Corridas de tu dispositivo conectado (Garmin, Polar, Suunto)</h3>
       <p>
         Solo si conectas tu cuenta con un proveedor de dispositivos, y solo con tu autorización en ese proveedor. De cada
         corrida recibimos:
@@ -132,7 +132,7 @@ export function PrivacyPolicyEs() {
         muestran a otras personas. Cuando usas un botón para compartir, tú eliges qué publicar y dónde.
       </p>
 
-      <h2>5. Garmin, Polar y otros proveedores de dispositivos</h2>
+      <h2>5. Garmin, Polar, Suunto y otros proveedores de dispositivos</h2>
       <ul>
         <li>Conectas un proveedor entrando con tu cuenta y aceptando los permisos que te muestra. Puedes cambiar esos permisos en la app del proveedor.</li>
         <li>
@@ -152,7 +152,7 @@ export function PrivacyPolicyEs() {
         <li><strong>Neon</strong>: nuestra base de datos.</li>
         <li><strong>Resend</strong>: envío de correos.</li>
         <li><strong>Google</strong>: inicio de sesión con Google y Google Analytics.</li>
-        <li><strong>Garmin y Polar</strong>: el origen de tus corridas, cuando los conectas.</li>
+        <li><strong>Garmin, Polar y Suunto</strong>: el origen de tus corridas, cuando los conectas.</li>
       </ul>
       <p>
         Estos proveedores pueden tratar datos en Estados Unidos y otros países. También podemos revelar información
