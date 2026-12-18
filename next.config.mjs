@@ -22,6 +22,8 @@ const nextConfig = {
       { source: "/waitlist", destination: signUp("en"), permanent: true },
       { source: "/en/waitlist", destination: signUp("en"), permanent: true },
       { source: "/es/waitlist", destination: signUp("es"), permanent: true },
+      // Admin › Waitlist is now Admin › Users (?tab= is carried over).
+      { source: "/admin/waitlist", destination: "/admin/users", permanent: true },
     ];
   },
   images: {

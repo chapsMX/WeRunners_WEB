@@ -16,10 +16,10 @@ type Tab = (typeof TABS)[number]
 const empty = "border border-dashed border-line bg-surface-alt/30 p-6 text-center text-sm text-muted"
 const hintCls = "text-xs text-muted"
 
-// Superadmin › Waitlist: who's waiting for access, and where everyone with
+// Superadmin › Users: who's waiting for access, and where everyone with
 // access stands (active / needs onboarding / no account), with invites and
 // reminders sent from here (logged in outreach_emails).
-export default async function AdminWaitlistPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab: tabParam } = await searchParams
   const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "waitlist"
   const { t, locale } = await getAppTranslator("clubAdmin.waitlist")
@@ -49,11 +49,11 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
         ]}
       />
 
-      <nav className="flex flex-wrap gap-2" aria-label="Waitlist">
+      <nav className="flex flex-wrap gap-2" aria-label="Users">
         {TABS.map((key) => (
           <Link
             key={key}
-            href={key === "waitlist" ? "/admin/waitlist" : `/admin/waitlist?tab=${key}`}
+            href={key === "waitlist" ? "/admin/users" : `/admin/users?tab=${key}`}
             aria-current={tab === key ? "page" : undefined}
             className={cn(
               "border px-3 py-1.5 text-sm font-semibold transition-colors",

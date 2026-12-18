@@ -557,13 +557,13 @@
     "panelTitle": "Panel de admin",
     "tabs": {
       "clubs": "Clubes",
-      "waitlist": "Waitlist",
+      "users": "Usuarios",
       "activity": "Actividad",
       "ambassadors": "Embajadores",
       "events": "Eventos"
     },
     "waitlist": {
-      "total": "En la waitlist",
+      "total": "Total",
       "withAccess": "Con acceso",
       "withAccount": "Registrados",
       "onboarded": "Onboarding completo",

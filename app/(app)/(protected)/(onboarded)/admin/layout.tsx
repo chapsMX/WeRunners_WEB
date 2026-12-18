@@ -10,7 +10,7 @@ import { AdminTabs } from "@/components/app/admin/AdminTabs"
 export const metadata: Metadata = { title: "Admin · We Runners", robots: { index: false, follow: false } }
 
 // Superadmin only (User.role = ADMIN). Everyone else gets a 404.
-// Tabs: Clubs · Waitlist · Activity (one route each).
+// Tabs: Clubs · Users · Activity · Ambassadors · Events (one route each).
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!(await isSuperadmin(session?.user.id))) notFound()
