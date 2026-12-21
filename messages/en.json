@@ -837,7 +837,8 @@
       "top": "Top clubs this month",
       "empty": "The first run puts a club at #1.",
       "topMonth": "Final standings · {month}",
-      "liveMonth": "Live · {month}"
+      "currentTitle": "Current leaderboard",
+      "finalTitle": "Final leaderboard"
     },
     "pickMonth": "Pick a month",
     "final": "Final standings",

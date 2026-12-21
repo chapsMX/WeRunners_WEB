@@ -5,8 +5,9 @@ import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
 import { ogLang, ogResponse, remoteImage } from "@/lib/og"
 
-// Video overlay: the monthly top 3 on a transparent PNG (no photo, no brand),
-// for editing on top of footage. Public, like every /api/og/* image.
+// Video overlay: a centered title ("Current leaderboard" + month) and the monthly
+// top 3 on a transparent PNG (no photo, no brand), for editing on top of footage.
+// Public, like every /api/og/* image.
 //   ?month=YYYY-MM  a closed month's final top 3 (default: this month, live)
 //   ?lang=en|es     month name and labels
 //   ?format=story   1080×1920 instead of 1920×1080
@@ -28,8 +29,11 @@ export async function GET(request: NextRequest) {
   const logoSize = story ? 150 : 132
   const logos = await Promise.all(top.map((r) => remoteImage(r.club.logoUrl, { width: logoSize * 2, height: logoSize * 2 }, { keepAlpha: true })))
 
-  const monthName = board.start.toLocaleDateString(lang, { month: "long", year: "numeric", timeZone: "UTC" })
-  const eyebrow = (month ? t.og.topMonth : t.og.liveMonth).replace("{month}", monthName)
+  // "December 2026" / "diciembre 2026" (plain es would add "de").
+  const monthName = `${board.start.toLocaleDateString(lang, { month: "long", timeZone: "UTC" })} ${board.start.getUTCFullYear()}`
+  const title = month ? t.og.finalTitle : t.og.currentTitle
+  // Story: one word per line ("CURRENT / LEADERBOARD"); landscape: a single line.
+  const titleLines = story ? title.split(" ") : [title]
   // es-MX: decimal point (78.9 km), as in Mexico; plain "es" would give 78,9.
   const km = (m: number) => `${(m / 1000).toLocaleString(lang === "es" ? "es-MX" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`
 
@@ -37,25 +41,33 @@ export async function GET(request: NextRequest) {
   const accent = dark ? "#2f8a00" : GREEN
   const shadow = dark ? undefined : "0 2px 12px rgba(0,0,0,0.55)"
   const s = story
-    ? { pad: 90, eyebrow: 36, rank: 96, name: 64, km: 60, gap: 64, rankW: 130 }
-    : { pad: 140, eyebrow: 48, rank: 104, name: 76, km: 72, gap: 52, rankW: 150 }
+    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, km: 60, gap: 64, rankW: 130 }
+    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, km: 72, gap: 52, rankW: 150 }
+  // Story: centered between the areas Instagram and TikTok cover with their UI
+  // (250 top, 340 bottom). Landscape: anchored to the top, so the list doesn't
+  // move when there are fewer than 3 clubs or a name takes two lines.
+  const frame = story ? { justifyContent: "center", padding: `250px ${s.pad}px 340px` } : { padding: `90px ${s.pad}px 0` }
 
   const card = (
     <div
       style={{
         display: "flex",
         flexDirection: "column",
-        justifyContent: "center",
         width: "100%",
         height: "100%",
-        padding: `0 ${s.pad}px`,
+        ...frame,
         fontFamily: "Space Grotesk",
         color: text,
         ...(shadow ? { textShadow: shadow } : {}), // Satori chokes on textShadow: undefined
       }}
     >
-      <div style={{ display: "flex", fontSize: s.eyebrow, fontWeight: 700, color: accent, letterSpacing: 3, textTransform: "uppercase", marginBottom: s.gap }}>
-        {eyebrow}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textTransform: "uppercase", fontWeight: 700, marginBottom: s.listGap }}>
+        {titleLines.map((line) => (
+          <div key={line} style={{ display: "flex", fontSize: s.title, lineHeight: 1.05 }}>
+            {line}
+          </div>
+        ))}
+        <div style={{ display: "flex", marginTop: 18, fontSize: s.month, lineHeight: 1.2, color: accent, letterSpacing: 3 }}>{monthName}</div>
       </div>
       {top.length === 0 && <div style={{ display: "flex", fontSize: s.name, fontWeight: 700 }}>{t.og.empty}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: s.gap }}>
@@ -85,11 +97,13 @@ export async function GET(request: NextRequest) {
                   {r.club.name.charAt(0).toUpperCase()}
                 </div>
               )}
-              <span style={{ display: "flex", flexShrink: 1, fontSize: s.name, fontWeight: 700, lineHeight: 1.1 }}>{r.club.name}</span>
+              {/* Long names: two lines at most, then "…". */}
+              <span style={{ display: "block", flexShrink: 1, minWidth: 0, fontSize: s.name, fontWeight: 700, lineHeight: 1.1, lineClamp: 2, wordBreak: "break-word" }}>{r.club.name}</span>
             </div>
             <span
               style={{
                 display: "flex",
+                flexShrink: 0,
                 fontSize: s.km,
                 fontWeight: 700,
                 marginLeft: story ? s.rankW + logoSize + 36 : 48,
