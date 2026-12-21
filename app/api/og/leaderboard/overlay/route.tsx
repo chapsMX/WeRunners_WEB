@@ -44,8 +44,9 @@ export async function GET(request: NextRequest) {
   const accent = dark ? "#2f8a00" : GREEN
   const shadow = dark ? undefined : "0 2px 12px rgba(0,0,0,0.55)"
   const s = story
-    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, distance: 60, gap: 64, rankW: 130 }
-    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, distance: 72, gap: 52, rankW: 150 }
+    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, distance: 60, gap: 64, rankW: 130, nameW: 584 }
+    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, distance: 72, gap: 52, rankW: 150, nameW: 840 }
+  // nameW: what's left for the name next to the rank and logo (and, in landscape, the distance).
   // Story: centered between the areas Instagram and TikTok cover with their UI
   // (250 top, 340 bottom). Landscape: anchored to the top, so the list doesn't
   // move when there are fewer than 3 clubs or a name takes two lines.
@@ -77,9 +78,9 @@ export async function GET(request: NextRequest) {
         {top.map((r, i) => (
           <div key={r.club.id} style={{ display: "flex", flexDirection: story ? "column" : "row", alignItems: story ? "flex-start" : "center" }}>
             <div style={{ display: "flex", alignItems: "center", flexGrow: 1, minWidth: 0 }}>
-              <span style={{ display: "flex", width: s.rankW, fontSize: s.rank, fontWeight: 700, color: accent }}>#{r.rank}</span>
+              <span style={{ display: "flex", flexShrink: 0, width: s.rankW, fontSize: s.rank, fontWeight: 700, color: accent }}>#{r.rank}</span>
               {logos[i] ? (
-                <img src={logos[i]!} width={logoSize} height={logoSize} style={{ borderRadius: logoSize, objectFit: "cover", marginRight: 36 }} alt="" />
+                <img src={logos[i]!} width={logoSize} height={logoSize} style={{ borderRadius: logoSize, objectFit: "cover", marginRight: 36, flexShrink: 0 }} alt="" />
               ) : (
                 <div
                   style={{
@@ -90,6 +91,7 @@ export async function GET(request: NextRequest) {
                     height: logoSize,
                     borderRadius: logoSize,
                     marginRight: 36,
+                    flexShrink: 0,
                     background: "#081226",
                     color: GREEN,
                     fontSize: logoSize * 0.45,
@@ -101,7 +103,7 @@ export async function GET(request: NextRequest) {
                 </div>
               )}
               {/* Long names: two lines at most, then "…". */}
-              <span style={{ display: "block", flexShrink: 1, minWidth: 0, fontSize: s.name, fontWeight: 700, lineHeight: 1.1, lineClamp: 2, wordBreak: "break-word" }}>{r.club.name}</span>
+              <span style={{ display: "block", maxWidth: s.nameW, fontSize: s.name, fontWeight: 700, lineHeight: 1.1, lineClamp: 2, wordBreak: "break-word" }}>{r.club.name}</span>
             </div>
             <span
               style={{
