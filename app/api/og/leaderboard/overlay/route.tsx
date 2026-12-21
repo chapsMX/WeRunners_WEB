@@ -3,13 +3,13 @@ import type { NextRequest } from "next/server"
 import en from "@/messages/en.json"
 import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
-import { ogLang, ogResponse, remoteImage } from "@/lib/og"
+import { ogDistance, ogLang, ogResponse, remoteImage } from "@/lib/og"
 
 // Video overlay: a centered title ("Current leaderboard" + month) and the monthly
 // top 3 on a transparent PNG (no photo, no brand), for editing on top of footage.
 // Public, like every /api/og/* image.
 //   ?month=YYYY-MM  a closed month's final top 3 (default: this month, live)
-//   ?lang=en|es     month name and labels
+//   ?lang=en|es     texts and units (en: miles, es: kilometers)
 //   ?format=story   1080×1920 instead of 1920×1080
 //   ?theme=dark     dark text, for light footage (default: white text + shadow)
 
@@ -35,14 +35,17 @@ export async function GET(request: NextRequest) {
   // Story: one word per line ("CURRENT / LEADERBOARD"); landscape: a single line.
   const titleLines = story ? title.split(" ") : [title]
   // es-MX: decimal point (78.9 km), as in Mexico; plain "es" would give 78,9.
-  const km = (m: number) => `${(m / 1000).toLocaleString(lang === "es" ? "es-MX" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`
+  const distance = (m: number) => {
+    const { value, unit } = ogDistance(m, lang)
+    return `${value.toLocaleString(lang === "es" ? "es-MX" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`
+  }
 
   const text = dark ? "#11326e" : "#ffffff"
   const accent = dark ? "#2f8a00" : GREEN
   const shadow = dark ? undefined : "0 2px 12px rgba(0,0,0,0.55)"
   const s = story
-    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, km: 60, gap: 64, rankW: 130 }
-    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, km: 72, gap: 52, rankW: 150 }
+    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, distance: 60, gap: 64, rankW: 130 }
+    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, distance: 72, gap: 52, rankW: 150 }
   // Story: centered between the areas Instagram and TikTok cover with their UI
   // (250 top, 340 bottom). Landscape: anchored to the top, so the list doesn't
   // move when there are fewer than 3 clubs or a name takes two lines.
@@ -104,14 +107,14 @@ export async function GET(request: NextRequest) {
               style={{
                 display: "flex",
                 flexShrink: 0,
-                fontSize: s.km,
+                fontSize: s.distance,
                 fontWeight: 700,
                 marginLeft: story ? s.rankW + logoSize + 36 : 48,
                 marginTop: story ? 8 : 0,
                 opacity: 0.92,
               }}
             >
-              {km(r.distanceMeters)}
+              {distance(r.distanceMeters)}
             </span>
           </div>
         ))}

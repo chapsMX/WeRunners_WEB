@@ -2,10 +2,11 @@ import type { NextRequest } from "next/server"
 import en from "@/messages/en.json"
 import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
-import { HeroCard, localImage, ogLang, ogResponse } from "@/lib/og"
+import { HeroCard, localImage, ogDistance, ogLang, ogResponse } from "@/lib/og"
 
 // Share image for /leaderboard (?lang=en|es): hero photo, title and this month's
-// top 3 — or a closed month's final top 3 (?month=YYYY-MM).
+// top 3 — or a closed month's final top 3 (?month=YYYY-MM). Miles in English,
+// kilometers in Spanish.
 export async function GET(request: NextRequest) {
   const lang = ogLang(request.nextUrl.searchParams.get("lang"))
   const t = (lang === "es" ? es : en).leaderboard
@@ -17,7 +18,10 @@ export async function GET(request: NextRequest) {
   const monthName = month?.start.toLocaleDateString(lang, { month: "long", year: "numeric", timeZone: "UTC" })
   const topLabel = monthName ? t.og.topMonth.replace("{month}", monthName) : t.og.top
   const top = board.rows.filter((r) => r.rank != null).slice(0, 3)
-  const km = (m: number) => `${Math.round(m / 1000).toLocaleString(lang)} km`
+  const distance = (m: number) => {
+    const { value, unit } = ogDistance(m, lang)
+    return `${Math.round(value).toLocaleString(lang)} ${unit}`
+  }
 
   return ogResponse(
     <HeroCard
@@ -34,7 +38,7 @@ export async function GET(request: NextRequest) {
               <div key={r.club.id} style={{ display: "flex", alignItems: "center", fontSize: 36, color: "white" }}>
                 <span style={{ display: "flex", width: 64, color: "#63f807", fontWeight: 700 }}>#{r.rank}</span>
                 <span style={{ display: "flex", flexGrow: 1, fontWeight: 700 }}>{r.club.name}</span>
-                <span style={{ display: "flex", color: "rgba(255,255,255,0.85)" }}>{km(r.distanceMeters)}</span>
+                <span style={{ display: "flex", color: "rgba(255,255,255,0.85)" }}>{distance(r.distanceMeters)}</span>
               </div>
             ))}
           </div>
