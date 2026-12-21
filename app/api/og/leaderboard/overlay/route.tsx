@@ -5,8 +5,9 @@ import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
 import { ogDistance, ogLang, ogResponse, remoteImage } from "@/lib/og"
 
-// Video overlay: a centered title ("Current leaderboard" + month) and the monthly
-// top 3 on a transparent PNG (no photo, no brand), for editing on top of footage.
+// Video overlay: a centered title ("Current leaderboard" + the date it was
+// generated, or "Final leaderboard" + the closed month) and the monthly top 3
+// on a transparent PNG (no photo, no brand), for editing on top of footage.
 // Public, like every /api/og/* image.
 //   ?month=YYYY-MM  a closed month's final top 3 (default: this month, live)
 //   ?lang=en|es     texts and units (en: miles, es: kilometers)
@@ -15,6 +16,24 @@ import { ogDistance, ogLang, ogResponse, remoteImage } from "@/lib/og"
 
 const GREEN = "#63f807"
 const SIZES = { landscape: { width: 1920, height: 1080 }, story: { width: 1080, height: 1920 } }
+
+/** "November 2026" / "noviembre 2026" (plain es would add "de"). */
+function monthLabel(start: Date, lang: "en" | "es"): string {
+  return `${start.toLocaleDateString(lang, { month: "long", timeZone: "UTC" })} ${start.getUTCFullYear()}`
+}
+
+/**
+ * Today in Mexico City, where the videos are made: "December 21, 2026" /
+ * "21 diciembre 2026". The board's month is UTC and starts 6 h earlier there,
+ * so the date never falls before the month's first day.
+ */
+function dayLabel(monthStart: Date, lang: "en" | "es", now = new Date()): string {
+  const today = new Date(`${now.toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" })}T00:00:00Z`)
+  const date = today < monthStart ? monthStart : today
+  const month = date.toLocaleDateString(lang, { month: "long", timeZone: "UTC" })
+  const day = date.getUTCDate()
+  return lang === "es" ? `${day} ${month} ${date.getUTCFullYear()}` : `${month} ${day}, ${date.getUTCFullYear()}`
+}
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
@@ -29,8 +48,7 @@ export async function GET(request: NextRequest) {
   const logoSize = story ? 150 : 132
   const logos = await Promise.all(top.map((r) => remoteImage(r.club.logoUrl, { width: logoSize * 2, height: logoSize * 2 }, { keepAlpha: true })))
 
-  // "December 2026" / "diciembre 2026" (plain es would add "de").
-  const monthName = `${board.start.toLocaleDateString(lang, { month: "long", timeZone: "UTC" })} ${board.start.getUTCFullYear()}`
+  const dateLine = month ? monthLabel(month.start, lang) : dayLabel(board.start, lang)
   const title = month ? t.og.finalTitle : t.og.currentTitle
   // Story: one word per line ("CURRENT / LEADERBOARD"); landscape: a single line.
   const titleLines = story ? title.split(" ") : [title]
@@ -71,7 +89,7 @@ export async function GET(request: NextRequest) {
             {line}
           </div>
         ))}
-        <div style={{ display: "flex", marginTop: 18, fontSize: s.month, lineHeight: 1.2, color: accent, letterSpacing: 3 }}>{monthName}</div>
+        <div style={{ display: "flex", marginTop: 18, fontSize: s.month, lineHeight: 1.2, color: accent, letterSpacing: 3 }}>{dateLine}</div>
       </div>
       {top.length === 0 && <div style={{ display: "flex", fontSize: s.name, fontWeight: 700 }}>{t.og.empty}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: s.gap }}>
