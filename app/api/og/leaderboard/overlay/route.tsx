@@ -44,13 +44,13 @@ export async function GET(request: NextRequest) {
   const accent = dark ? "#2f8a00" : GREEN
   const shadow = dark ? undefined : "0 2px 12px rgba(0,0,0,0.55)"
   const s = story
-    ? { pad: 90, title: 120, month: 48, listGap: 80, rank: 96, name: 64, distance: 60, gap: 64, rankW: 130, nameW: 584 }
-    : { pad: 140, title: 110, month: 40, listGap: 62, rank: 104, name: 76, distance: 72, gap: 52, rankW: 150, nameW: 840 }
+    ? { pad: 90, title: 120, month: 72, listGap: 80, rank: 96, name: 64, distance: 60, gap: 64, rankW: 130, nameW: 584 }
+    : { pad: 140, title: 110, month: 60, listGap: 48, rank: 104, name: 76, distance: 72, gap: 52, rankW: 150, nameW: 840 }
   // nameW: what's left for the name next to the rank and logo (and, in landscape, the distance).
   // Story: centered between the areas Instagram and TikTok cover with their UI
   // (250 top, 340 bottom). Landscape: anchored to the top, so the list doesn't
   // move when there are fewer than 3 clubs or a name takes two lines.
-  const frame = story ? { justifyContent: "center", padding: `250px ${s.pad}px 340px` } : { padding: `90px ${s.pad}px 0` }
+  const frame = story ? { justifyContent: "center", padding: `250px ${s.pad}px 340px` } : { padding: `80px ${s.pad}px 0` }
 
   const card = (
     <div
