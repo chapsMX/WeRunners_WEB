@@ -837,7 +837,8 @@
       "top": "Top clubes del mes",
       "empty": "La primera corrida pone a un club en el #1.",
       "topMonth": "Resultados finales · {month}",
-      "liveMonth": "En vivo · {month}"
+      "currentTitle": "Leaderboard",
+      "finalTitle": "Leaderboard final"
     },
     "pickMonth": "Elige un mes",
     "final": "Resultados finales",
