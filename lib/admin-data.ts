@@ -171,7 +171,7 @@ export type LatestActivityRow = {
   id: string
   /** Short share code: public page at /r/<shortId> (else /runs/<id>). */
   shortId: string | null
-  runner: { name: string; username: string | null }
+  runner: { name: string; username: string | null; deleted: boolean }
   clubName: string | null
   distanceMeters: number
   durationSeconds: number
@@ -219,7 +219,7 @@ export async function getActivityOverview(db: Db = prisma) {
         countsForLeaderboard: true,
         exclusionReason: true,
         club: { select: { name: true } },
-        user: { select: { name: true, username: true } },
+        user: { select: { name: true, username: true, deletedAt: true } },
       },
     }),
     db.activity.groupBy({ by: ["userId"], _count: true, _max: { activityDate: true } }),
@@ -255,7 +255,7 @@ export async function getActivityOverview(db: Db = prisma) {
       (a): LatestActivityRow => ({
         id: a.id,
         shortId: a.shortId,
-        runner: { name: a.user.name || "Runner", username: a.user.username },
+        runner: { name: a.user.name || "Runner", username: a.user.username, deleted: a.user.deletedAt !== null },
         clubName: a.club?.name ?? null,
         distanceMeters: a.distanceMeters,
         durationSeconds: a.durationSeconds,

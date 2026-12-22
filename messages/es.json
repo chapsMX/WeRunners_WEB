@@ -126,7 +126,8 @@
       "following": "Following",
       "followers": "Followers",
       "activities": "Actividades"
-    }
+    },
+    "deletedUser": "Usuario eliminado"
   },
   "dashboard": {
     "greeting": "Hola, {name}",
@@ -390,6 +391,26 @@
       "polarSharingHint": "Tus carreras (ejercicios) se sincronizan solas. Los consentimientos de Polar se administran en tu cuenta de Polar.",
       "manageInPolar": "Administrar en tu cuenta de Polar",
       "suuntoSharingHint": "Las carreras que grabas con tu reloj Suunto o con la app de Suunto se sincronizan solas. Los entrenamientos agregados a mano no cuentan para tu club."
+    },
+    "deleteAccount": {
+      "label": "Borrar cuenta",
+      "intro": "Borra para siempre tu cuenta y tus datos personales.",
+      "button": "Borrar mi cuenta",
+      "title": "¿Borrar tu cuenta?",
+      "removes": "Borramos tu perfil, fotos, membresía de club, seguidores, récords y la conexión con tu dispositivo, además de las carreras que nunca contaron para un club.",
+      "keeps": "Los kilómetros que ya corriste para un club se quedan en sus totales. Aparecen como “Usuario eliminado”, sin tu nombre ni ningún dato tuyo.",
+      "final": "No se puede deshacer. Si regresas, empiezas de cero con una cuenta nueva.",
+      "owner": "{club} es tuyo. Se queda en We Runners sin dueño hasta que asignemos a alguien. Si prefieres elegir tú, <link>transfiérelo antes</link>.",
+      "confirmLabel": "Escribe {username} para confirmar",
+      "cancel": "Cancelar",
+      "confirm": "Borrar mi cuenta",
+      "deleting": "Borrando…",
+      "errors": {
+        "mismatch": "Ese no es tu nombre de usuario.",
+        "admin": "Las cuentas de administrador no se pueden borrar desde aquí. Escribe a run@w3runn3rs.com.",
+        "unauthorized": "Tu sesión expiró. Inicia sesión de nuevo.",
+        "unknown": "No pudimos borrar tu cuenta. Inténtalo de nuevo."
+      }
     }
   },
   "profile": {
@@ -1182,6 +1203,7 @@
       "passwordTooLong": "Tu contraseña es demasiado larga.",
       "signUpFailed": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
       "signInFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo."
-    }
+    },
+    "accountDeleted": "Borramos tu cuenta y tus datos personales. Gracias por los kilómetros."
   }
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button"
 import { SegToggle, SocialInput } from "@/components/app/forms"
 import { trackEvent } from "@/lib/analytics"
 import { DeviceSection, type DeviceStatus } from "@/components/app/settings/DeviceSection"
+import { DeleteAccountSection } from "@/components/app/settings/DeleteAccountSection"
 import { updateProfile, type ProfileState } from "./actions"
 
 type Unit = "KM" | "MILES"
@@ -41,9 +42,13 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export function SettingsForm({
   initial,
   device,
+  ownedClub,
+  isAdmin,
 }: {
   initial: SettingsInitial
   device: DeviceStatus
+  ownedClub: { name: string; slug: string } | null
+  isAdmin: boolean
 }) {
   const t = useTranslations("settings")
   const [state, formAction, isPending] = useActionState<ProfileState, FormData>(
@@ -335,6 +340,10 @@ export function SettingsForm({
       {/* Outside the profile form: connecting/disconnecting isn't a profile "save". */}
       <div className="mt-8">
         <DeviceSection device={device} />
+      </div>
+
+      <div className="mt-8">
+        <DeleteAccountSection username={initial.username} ownedClub={ownedClub} isAdmin={isAdmin} />
       </div>
     </div>
   )

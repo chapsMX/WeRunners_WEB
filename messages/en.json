@@ -126,7 +126,8 @@
       "following": "Following",
       "followers": "Followers",
       "activities": "Activities"
-    }
+    },
+    "deletedUser": "Deleted user"
   },
   "dashboard": {
     "greeting": "Hi, {name}",
@@ -390,6 +391,26 @@
       "polarSharingHint": "Your runs (exercises) sync automatically. Polar consents are managed in your Polar account.",
       "manageInPolar": "Manage in your Polar account",
       "suuntoSharingHint": "Runs you record with your Suunto watch or the Suunto App sync automatically. Workouts added by hand don’t count for your club."
+    },
+    "deleteAccount": {
+      "label": "Delete account",
+      "intro": "Permanently delete your account and your personal data.",
+      "button": "Delete my account",
+      "title": "Delete your account?",
+      "removes": "We delete your profile, photos, club membership, followers, records and device connection, plus the runs that never counted for a club.",
+      "keeps": "The kilometers you already ran for a club stay in its totals. They show as “Deleted user”, without your name or any of your details.",
+      "final": "This can't be undone. If you come back, you start from zero with a new account.",
+      "owner": "You own {club}. It will stay on We Runners without an owner until we assign one. If you'd rather choose who, <link>transfer it first</link>.",
+      "confirmLabel": "Type {username} to confirm",
+      "cancel": "Cancel",
+      "confirm": "Delete my account",
+      "deleting": "Deleting…",
+      "errors": {
+        "mismatch": "That isn't your username.",
+        "admin": "Admin accounts can't be deleted from here. Write to run@w3runn3rs.com.",
+        "unauthorized": "Your session expired. Please sign in again.",
+        "unknown": "We couldn't delete your account. Please try again."
+      }
     }
   },
   "profile": {
@@ -1182,6 +1203,7 @@
       "passwordTooLong": "Your password is too long.",
       "signUpFailed": "We couldn't create your account. Please try again.",
       "signInFailed": "We couldn't sign you in. Please try again."
-    }
+    },
+    "accountDeleted": "Your account and your personal data are deleted. Thanks for the kilometers."
   }
 }

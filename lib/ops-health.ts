@@ -176,7 +176,7 @@ export async function getDailySummary(now = new Date(), db: SummaryDb = prisma):
   const since = { gte: new Date(now.getTime() - DAY_MS) }
   const [users, newUsersTotal, runs] = await Promise.all([
     db.user.findMany({
-      where: { createdAt: since },
+      where: { createdAt: since, deletedAt: null },
       orderBy: { createdAt: "asc" },
       take: PROBLEMS_LIMIT,
       select: {
@@ -189,7 +189,7 @@ export async function getDailySummary(now = new Date(), db: SummaryDb = prisma):
         memberships: { where: { activeUserId: { not: null } }, select: { club: { select: { name: true } } } },
       },
     }),
-    db.user.count({ where: { createdAt: since } }),
+    db.user.count({ where: { createdAt: since, deletedAt: null } }),
     db.activity.findMany({
       where: { createdAt: since },
       select: {

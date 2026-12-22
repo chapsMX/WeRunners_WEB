@@ -64,12 +64,13 @@ export async function getRunCardData(where: { id: string } | { shortId: string }
       avgPaceSecPerKm: true,
       elevationGainMeters: true,
       activityDate: true,
-      user: { select: { name: true, username: true } },
+      user: { select: { name: true, username: true, deletedAt: true } },
       club: { select: { name: true, slug: true } },
       route: { select: { path: true, width: true, height: true } },
     },
   })
-  if (!a) return null
+  // A deleted account's runs only live on in club totals: no page, no card.
+  if (!a || a.user.deletedAt) return null
   return {
     id: a.id,
     shortId: a.shortId,

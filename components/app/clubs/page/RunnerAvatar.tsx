@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import type { ClubRunner } from "@/lib/club-page"
 
 /** Round runner photo linking to their public profile. */
@@ -23,6 +24,8 @@ export function RunnerAvatar({ runner, size = 36 }: { runner: ClubRunner; size?:
 }
 
 export function RunnerName({ runner }: { runner: ClubRunner }) {
+  const t = useTranslations("app")
+  if (runner.deleted) return <span className="truncate text-sm italic text-muted">{t("deletedUser")}</span>
   return runner.username ? (
     <Link href={`/u/${runner.username}`} className="truncate text-sm font-semibold text-foreground hover:text-brand-green">
       @{runner.username}

@@ -116,25 +116,32 @@ export default async function AdminActivityPage() {
                   </span>
                 )}
                 <span className="w-20 text-right text-sm text-muted">{formatDuration(a.durationSeconds)}</span>
-                <a
-                  href={runPath(a)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t("viewRun")}
-                  className="w-20 text-right text-sm font-bold text-foreground underline-offset-2 hover:text-brand-green hover:underline"
-                >
-                  {formatDistance(a.distanceMeters)}
-                </a>
-                <ShareButtons
-                  links={runShareLinks(
-                    a.clubName
-                      ? t("shareText", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters), club: a.clubName })
-                      : t("shareTextNoClub", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters) }),
-                    `${APP_URL}${runPath(a)}`,
-                    "share_admin"
-                  )}
-                  labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
-                />
+                {/* A deleted runner's run has no page to open or share. */}
+                {a.runner.deleted ? (
+                  <span className="w-20 text-right text-sm font-bold text-foreground">{formatDistance(a.distanceMeters)}</span>
+                ) : (
+                  <>
+                    <a
+                      href={runPath(a)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t("viewRun")}
+                      className="w-20 text-right text-sm font-bold text-foreground underline-offset-2 hover:text-brand-green hover:underline"
+                    >
+                      {formatDistance(a.distanceMeters)}
+                    </a>
+                    <ShareButtons
+                      links={runShareLinks(
+                        a.clubName
+                          ? t("shareText", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters), club: a.clubName })
+                          : t("shareTextNoClub", { runner: runnerTag(a.runner), dist: formatDistance(a.distanceMeters) }),
+                        `${APP_URL}${runPath(a)}`,
+                        "share_admin"
+                      )}
+                      labels={{ x: t("shareX"), facebook: t("shareFacebook"), farcaster: t("shareFarcaster"), quilcast: t("shareQuilcast") }}
+                    />
+                  </>
+                )}
               </li>
             ))}
           </ul>

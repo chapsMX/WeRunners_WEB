@@ -57,7 +57,7 @@ export async function searchOwnerCandidates(db: Db, query: string, clubId: strin
   const like = { contains: q, mode: "insensitive" as const }
 
   const users = await db.user.findMany({
-    where: { OR: [{ name: like }, { username: like }, { email: like }] },
+    where: { deletedAt: null, OR: [{ name: like }, { username: like }, { email: like }] },
     take: 10,
     orderBy: { createdAt: "desc" },
     select: {

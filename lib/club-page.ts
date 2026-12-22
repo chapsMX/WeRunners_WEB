@@ -9,7 +9,14 @@ export const CLUB_MONTH_ACTIVITY_LIMIT = 20
 export const CLUB_LEADERBOARD_LIMIT = 50
 const MEMBER_FACES = 4
 
-export type ClubRunner = { id: string; name: string; username: string | null; image: string | null }
+export type ClubRunner = {
+  id: string
+  name: string
+  username: string | null
+  image: string | null
+  /** Deleted their account: show "Deleted user" (their counted km stay with the club). */
+  deleted: boolean
+}
 
 export type ClubPageData = {
   club: {
@@ -35,12 +42,19 @@ export type ClubPageData = {
   leaderboard: { rank: number; runner: ClubRunner; distanceMeters: number; activities: number }[]
 }
 
-const runnerSelect = { id: true, name: true, username: true, image: true } as const
-const toRunner = (u: { id: string; name: string | null; username: string | null; image: string | null }): ClubRunner => ({
+const runnerSelect = { id: true, name: true, username: true, image: true, deletedAt: true } as const
+const toRunner = (u: {
+  id: string
+  name: string | null
+  username: string | null
+  image: string | null
+  deletedAt: Date | null
+}): ClubRunner => ({
   id: u.id,
   name: u.name || "Runner",
   username: u.username,
   image: u.image,
+  deleted: u.deletedAt !== null,
 })
 
 function shuffle<T>(items: T[]): T[] {

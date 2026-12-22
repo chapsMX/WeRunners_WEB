@@ -139,6 +139,12 @@ export default function SignInForm({
           </div>
         )}
 
+        {searchParams.get("deleted") === "1" && (
+          <p role="status" className="border border-brand-green/40 bg-brand-green/10 px-4 py-3 text-sm text-slate-200">
+            {t("accountDeleted")}
+          </p>
+        )}
+
         <h1 className="text-white text-2xl font-bold text-center">
           {mode === "signin" ? t("welcomeBack") : t("join")}
         </h1>

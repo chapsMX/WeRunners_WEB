@@ -83,6 +83,8 @@ export type ClubFeedRow = {
   name: string
   username: string | null
   image: string | null
+  /** Deleted their account: show "Deleted user". */
+  deleted: boolean
   distanceMeters: number
   date: Date
 }
@@ -290,7 +292,7 @@ export async function getClubFeed(clubId: string): Promise<ClubFeedRow[]> {
       id: true,
       distanceMeters: true,
       activityDate: true,
-      user: { select: { name: true, username: true, image: true } },
+      user: { select: { name: true, username: true, image: true, deletedAt: true } },
     },
   })
   return rows.map((r) => ({
@@ -298,6 +300,7 @@ export async function getClubFeed(clubId: string): Promise<ClubFeedRow[]> {
     name: r.user.name || "Runner",
     username: r.user.username,
     image: r.user.image,
+    deleted: r.user.deletedAt !== null,
     distanceMeters: r.distanceMeters,
     date: r.activityDate,
   }))
