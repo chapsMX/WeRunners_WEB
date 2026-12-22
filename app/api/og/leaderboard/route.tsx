@@ -2,7 +2,8 @@ import type { NextRequest } from "next/server"
 import en from "@/messages/en.json"
 import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
-import { HeroCard, localImage, ogDistance, ogLang, ogResponse } from "@/lib/og"
+import { distanceIn } from "@/lib/format"
+import { HeroCard, localImage, ogLang, ogResponse } from "@/lib/og"
 
 // Share image for /leaderboard (?lang=en|es): hero photo, title and this month's
 // top 3 — or a closed month's final top 3 (?month=YYYY-MM). Miles in English,
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   const topLabel = monthName ? t.og.topMonth.replace("{month}", monthName) : t.og.top
   const top = board.rows.filter((r) => r.rank != null).slice(0, 3)
   const distance = (m: number) => {
-    const { value, unit } = ogDistance(m, lang)
+    const { value, unit } = distanceIn(lang, m)
     return `${Math.round(value).toLocaleString(lang)} ${unit}`
   }
 

@@ -221,9 +221,3 @@ export async function ogResponse(
 export function ogLang(value: string | null | undefined): "en" | "es" {
   return value === "es" ? "es" : "en"
 }
-
-/** Display distance for an image: miles in English, kilometers in Spanish. From the raw meters; round only when formatting. */
-export function ogDistance(meters: number, lang: "en" | "es"): { value: number; unit: "mi" | "km" } {
-  const km = meters / 1000
-  return lang === "en" ? { value: km * 0.621371, unit: "mi" } : { value: km, unit: "km" }
-}

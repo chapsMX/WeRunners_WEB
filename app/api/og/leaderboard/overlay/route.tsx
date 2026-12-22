@@ -3,7 +3,8 @@ import type { NextRequest } from "next/server"
 import en from "@/messages/en.json"
 import es from "@/messages/es.json"
 import { getClubLeaderboard, getMonthLeaderboard, parseLeaderboardMonth } from "@/lib/leaderboard"
-import { ogDistance, ogLang, ogResponse, remoteImage } from "@/lib/og"
+import { distanceIn } from "@/lib/format"
+import { ogLang, ogResponse, remoteImage } from "@/lib/og"
 
 // Video overlay: a centered title ("Current leaderboard" + the date it was
 // generated, or "Final leaderboard" + the closed month) and the monthly top 3
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
   const titleLines = story ? title.split(" ") : [title]
   // es-MX: decimal point (78.9 km), as in Mexico; plain "es" would give 78,9.
   const distance = (m: number) => {
-    const { value, unit } = ogDistance(m, lang)
+    const { value, unit } = distanceIn(lang, m)
     return `${value.toLocaleString(lang === "es" ? "es-MX" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`
   }
 

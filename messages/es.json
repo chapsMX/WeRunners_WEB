@@ -842,7 +842,7 @@
     "colClub": "Club",
     "colRunners": "Corredores",
     "colPerRunner": "Km / corredor",
-    "colKm": "Km",
+    "colDistance": "Km",
     "yourClub": "Tu club",
     "empty": {
       "month": "Todavía no hay kilómetros este mes. La primera corrida pone a un club en el #1.",
