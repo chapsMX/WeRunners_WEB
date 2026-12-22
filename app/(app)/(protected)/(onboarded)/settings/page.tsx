@@ -42,6 +42,8 @@ export default async function SettingsPage() {
       instagramHandle: true,
       facebookProfileUrl: true,
       stravaProfileUrl: true,
+      role: true,
+      ownedClub: { select: { name: true, slug: true } },
     },
   })
   if (!user) redirect("/auth/sign-in")
@@ -113,6 +115,8 @@ export default async function SettingsPage() {
         strava: stripPrefix(user.stravaProfileUrl, "strava.com/athletes/"),
       }}
       device={device}
+      ownedClub={user.ownedClub}
+      isAdmin={user.role === "ADMIN"}
     />
   )
 }

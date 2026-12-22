@@ -5,7 +5,7 @@ export function PrivacyPolicyEs() {
   return (
     <>
       <h1>Política de privacidad</h1>
-      <p className="text-slate-400 text-sm">Última actualización: 18 de diciembre de 2026 | Ciudad de México, México</p>
+      <p className="text-slate-400 text-sm">Última actualización: 22 de diciembre de 2026 | Ciudad de México, México</p>
 
       <p>
         Este aviso de privacidad explica qué datos personales recaba We Runners, para qué los usamos, qué pueden ver otras
@@ -138,8 +138,8 @@ export function PrivacyPolicyEs() {
         <li>
           Puedes desconectarte cuando quieras desde tu configuración en We Runners o desde la app del proveedor. Al
           desconectarte, borramos tus credenciales de acceso y dejamos de recibir corridas. Las corridas que ya
-          recibimos se quedan en tu cuenta y siguen contando para el club en el que contaron, a menos que nos pidas
-          borrarlas (ver sección 8).
+          recibimos se quedan en tu cuenta y siguen contando para el club en el que contaron. La sección 8
+          explica qué pasa con ellas cuando borras tu cuenta.
         </li>
         <li>Usamos los datos de estos proveedores solo para operar el Servicio, nunca para venderlos ni con fines publicitarios.</li>
         <li>Cada proveedor trata tus datos dentro de su propio servicio, conforme a su propia política de privacidad.</li>
@@ -182,9 +182,17 @@ export function PrivacyPolicyEs() {
         <li>Registros técnicos: por un periodo corto, por seguridad y para resolver fallas.</li>
       </ul>
       <p>
-        Para borrar tu cuenta y tus datos, escríbenos a <a href={`mailto:${CONTACT}`}>{CONTACT}</a> desde el correo de tu
-        cuenta. Borramos tu cuenta, perfil, corridas y credenciales de dispositivos en un máximo de 30 días, salvo la
-        información que la ley nos obligue a conservar.
+        Puedes borrar tu cuenta cuando quieras desde la configuración de la app. La borramos al momento, junto con tu
+        perfil, fotos, membresía de club, seguidores, récords, la conexión y credenciales de tu dispositivo, y las
+        corridas que nunca contaron para un club. También le pedimos a Garmin, Polar o Suunto que deje de enviarnos tus
+        corridas. Si no puedes entrar a tu cuenta, escríbenos a <a href={`mailto:${CONTACT}`}>{CONTACT}</a> desde su correo
+        y la borramos en un máximo de 30 días.
+      </p>
+      <p>
+        <strong>Lo que se queda:</strong> las corridas que ya contaron para un club siguen siendo parte de sus totales. De
+        cada una guardamos solo el club, la distancia, la duración, el día y la marca del dispositivo, sin nada que te
+        identifique: ni nombre, foto, ruta, ubicación, ritmo cardiaco u hora de inicio. En las páginas del club aparecen
+        como &ldquo;Usuario eliminado&rdquo;. También podemos conservar la información que la ley nos obligue a guardar.
       </p>
 
       <h2>9. Tus derechos</h2>

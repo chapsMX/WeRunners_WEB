@@ -58,7 +58,7 @@ export const auth = betterAuth({
       username: {
         type: "string",
         required: false,
-        input: true,
+        input: false,       // solo onboarding y settings, que lo validan (lib/profile-validation)
       },
       bio: {
         type: "string",

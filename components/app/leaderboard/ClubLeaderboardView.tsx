@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { countryName } from "@/lib/countries"
+import { distanceIn } from "@/lib/format"
 import { APP_URL, shareLinks } from "@/lib/share"
 import type { ClubLeaderboard, LeaderboardPeriod } from "@/lib/leaderboard"
 import { ShareButtons } from "../ShareButtons"
@@ -32,8 +33,10 @@ export function ClubLeaderboardView({
   const locale = useLocale()
   const router = useRouter()
   const monthName = (start: Date) => start.toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" })
-  const km = (m: number, digits = 1) =>
-    `${(m / 1000).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })} km`
+  const distance = (meters: number) => {
+    const { value, unit } = distanceIn(locale, meters)
+    return `${value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`
+  }
 
   const start = new Date(board.start)
   const periodLabel = board.month
@@ -117,7 +120,7 @@ export function ClubLeaderboardView({
           <span className="flex-1">{t("colClub")}</span>
           <span className="hidden w-20 text-right sm:block">{t("colRunners")}</span>
           <span className="hidden w-24 text-right md:block">{t("colPerRunner")}</span>
-          <span className="w-20 text-right sm:w-24">{t("colKm")}</span>
+          <span className="w-20 text-right sm:w-24">{t("colDistance")}</span>
         </div>
         <ol className="divide-y divide-line">
           {board.rows.map((r) => {
@@ -155,9 +158,9 @@ export function ClubLeaderboardView({
                 </Link>
                 <span className="hidden w-20 text-right text-sm text-muted sm:block">{r.runners.toLocaleString(locale)}</span>
                 <span className="hidden w-24 text-right text-sm text-muted md:block">
-                  {r.runners > 0 ? km(r.metersPerRunner) : "–"}
+                  {r.runners > 0 ? distance(r.metersPerRunner) : "–"}
                 </span>
-                <span className="w-20 shrink-0 text-right text-sm font-bold text-foreground sm:w-24">{km(r.distanceMeters)}</span>
+                <span className="w-20 shrink-0 text-right text-sm font-bold text-foreground sm:w-24">{distance(r.distanceMeters)}</span>
               </li>
             )
           })}

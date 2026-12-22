@@ -5,7 +5,7 @@ export function PrivacyPolicyEn() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-slate-400 text-sm">Last updated: December 18, 2026 | Mexico City, Mexico</p>
+      <p className="text-slate-400 text-sm">Last updated: December 22, 2026 | Mexico City, Mexico</p>
 
       <p>
         This policy explains what personal data We Runners collects, what we use it for, what other people can see, and
@@ -137,7 +137,8 @@ export function PrivacyPolicyEn() {
         <li>
           You can disconnect at any time from your settings in We Runners or from the provider&apos;s app. When you
           disconnect, we delete your access credentials and stop receiving runs. Runs we already received stay in your
-          account and keep counting for the club they counted for, unless you ask us to delete them (see section 8).
+          account and keep counting for the club they counted for. Section 8 explains what happens to them when you
+          delete your account.
         </li>
         <li>We use data from these providers only to run the Service, never to sell it or for advertising.</li>
         <li>Each provider handles your data in its own service under its own privacy policy.</li>
@@ -180,9 +181,17 @@ export function PrivacyPolicyEn() {
         <li>Technical logs: for a short period, for security and troubleshooting.</li>
       </ul>
       <p>
-        To delete your account and your data, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> from the email
-        address of your account. We delete your account, profile, runs and device credentials within 30 days, except
-        information the law requires us to keep.
+        You can delete your account at any time from your settings in the app. We delete it right away, along with your
+        profile, photos, club membership, followers, records, device connection and credentials, and the runs that never
+        counted for a club. We also ask Garmin, Polar or Suunto to stop sending us your runs. If you can&apos;t get into
+        your account, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> from its email address and we&apos;ll delete it
+        within 30 days.
+      </p>
+      <p>
+        <strong>What stays:</strong> the runs that already counted for a club remain part of its totals. Of each one we
+        keep only the club, distance, duration, day and the device brand it came from, with nothing that identifies you:
+        no name, photo, route, location, heart rate or start time. On the club&apos;s pages they appear as &ldquo;Deleted
+        user&rdquo;. We may also keep information the law requires us to keep.
       </p>
 
       <h2>9. Your rights</h2>

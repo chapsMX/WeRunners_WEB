@@ -2,8 +2,7 @@ import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { deleteGarminRegistration, GarminApiError } from "@/lib/garmin/client"
-import { getValidAccessToken } from "@/lib/garmin/connection"
+import { deregisterGarmin } from "@/lib/device-deregister"
 
 // Disconnect Garmin from our side. Garmin requires calling
 // DELETE /user/registration whenever the user removes consent through our app.
@@ -22,21 +21,7 @@ export async function POST() {
     return NextResponse.json({ error: "not_connected" }, { status: 404 })
   }
 
-  let garminDeregistered = false
-  try {
-    await deleteGarminRegistration(await getValidAccessToken(conn))
-    garminDeregistered = true
-  } catch (e) {
-    // 401/403: token already revoked on Garmin's side → nothing left to delete.
-    if (e instanceof GarminApiError && (e.status === 401 || e.status === 403)) {
-      garminDeregistered = true
-    } else {
-      console.error(
-        "[garmin/disconnect] DELETE registration failed",
-        e instanceof GarminApiError ? { message: e.message, status: e.status } : String(e)
-      )
-    }
-  }
+  const garminDeregistered = await deregisterGarmin(conn)
 
   await prisma.$transaction([
     prisma.deviceConnectionGarmin.update({

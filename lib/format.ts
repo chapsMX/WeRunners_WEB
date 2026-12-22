@@ -2,6 +2,13 @@
 // El usuario tiene preferredUnit (KM | MILES) en User — por ahora asumimos KM.
 
 const METERS_PER_KM = 1000
+const MILES_PER_KM = 0.621371
+
+/** Leaderboard distance by language: miles in English, kilometers in Spanish. From the raw meters; round only when formatting. */
+export function distanceIn(locale: string, meters: number): { value: number; unit: "mi" | "km" } {
+  const km = meters / METERS_PER_KM
+  return locale === "en" ? { value: km * MILES_PER_KM, unit: "mi" } : { value: km, unit: "km" }
+}
 
 export function formatKm(meters: number, opts: { decimals?: number } = {}): string {
   const { decimals = 1 } = opts

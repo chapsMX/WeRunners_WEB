@@ -36,6 +36,7 @@ export function ClubFeedCard({
 }) {
   const t = useTranslations("dashboard.clubFeed")
   const tr = useTranslations("dashboard.recent")
+  const ta = useTranslations("app")
   const locale = useLocale()
 
   const when = (date: Date) => {
@@ -79,7 +80,9 @@ export function ClubFeedCard({
                       @{row.username}
                     </Link>
                   ) : (
-                    <span className="truncate text-sm font-semibold text-foreground">{row.name}</span>
+                    <span className={row.deleted ? "truncate text-sm italic text-muted" : "truncate text-sm font-semibold text-foreground"}>
+                      {row.deleted ? ta("deletedUser") : row.name}
+                    </span>
                   )}
                 </div>
                 <span className="w-24 text-right text-sm font-medium text-foreground">{formatDistance(row.distanceMeters)}</span>

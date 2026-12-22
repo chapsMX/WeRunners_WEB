@@ -2,8 +2,7 @@ import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
-import { decryptToken } from "@/lib/garmin/crypto"
-import { deregisterUser, describePolarError, PolarApiError } from "@/lib/polar/client"
+import { deregisterPolar } from "@/lib/device-deregister"
 
 // Disconnect Polar from our side: DELETE /v3/users/{id} (revokes the token).
 // Always deactivated locally so the user is never stuck.
@@ -14,14 +13,7 @@ export async function POST() {
   const conn = await prisma.deviceConnectionPolar.findUnique({ where: { userId: session.user.id } })
   if (!conn || !conn.isActive) return NextResponse.json({ error: "not_connected" }, { status: 404 })
 
-  let polarDeregistered = false
-  try {
-    await deregisterUser(decryptToken(conn.accessToken), conn.polarUserId)
-    polarDeregistered = true
-  } catch (e) {
-    if (e instanceof PolarApiError && (e.status === 401 || e.status === 403 || e.status === 404)) polarDeregistered = true
-    else console.error("[polar/disconnect] DELETE user failed", describePolarError(e))
-  }
+  const polarDeregistered = await deregisterPolar(conn)
 
   await prisma.$transaction([
     prisma.deviceConnectionPolar.update({

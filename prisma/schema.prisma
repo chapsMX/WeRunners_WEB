@@ -290,6 +290,11 @@ model User {
   // seen on the dashboard). null + a counting run → the dashboard fires it once.
   firstActivityTrackedAt DateTime?
 
+  // Set = "Deleted user": a row with no personal data that keeps the runs that
+  // counted for a club when a runner deletes their account (lib/account-deletion.ts).
+  // null = a real account.
+  deletedAt DateTime?
+
   // Qué dispositivo tiene conectado HOY. Las credenciales reales
   // viven en su tabla específica (DeviceConnectionGarmin, DeviceConnectionPolar, etc.)
   // porque cada proveedor entrega datos distintos. Un usuario, un dispositivo activo.
