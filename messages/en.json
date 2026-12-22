@@ -314,6 +314,8 @@
     "clubNone": "My club isn’t listed",
     "clubNoneHint": "Finish now — you can ask for your club to be added from your dashboard.",
     "clubAssigned": "You're this club's owner — picked by the We Runners team. You can manage it from your dashboard.",
+    "clubAddedFree": "The We Runners team added you to this club. You can move to another one whenever you want from the clubs page. Choose it carefully: once you move, it's 6 months before you can ask for another change.",
+    "clubAdded": "The We Runners team added you to this club. Not your club? Write to run@w3runn3rs.com and we'll fix it.",
     "clubApproval": "Requires approval"
   },
   "settings": {

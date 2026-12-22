@@ -39,7 +39,7 @@ export default async function OnboardingPage() {
     getAppLocale(),
     prisma.clubMembership.findUnique({
       where: { activeUserId: session.user.id },
-      select: { club: { select: { name: true, city: true, country: true, logoUrl: true } } },
+      select: { club: { select: { name: true, logoUrl: true, freeSwitch: true, ownerId: true } } },
     }),
     inviteClubIdFromCookie(),
     // Invite recorded by the beta gate: covers finishing onboarding on another device.
@@ -82,7 +82,13 @@ export default async function OnboardingPage() {
             defaultUnit={user?.preferredUnit === "MILES" ? "MILES" : "KM"}
             defaultLocale={locale}
             clubs={clubs}
-            assignedClub={membership?.club ?? null}
+            assignedClub={
+              membership && {
+                name: membership.club.name,
+                logoUrl: membership.club.logoUrl,
+                note: membership.club.ownerId === session.user.id ? "clubAssigned" : membership.club.freeSwitch ? "clubAddedFree" : "clubAdded",
+              }
+            }
             invitedClub={invitedClub}
           />
         </div>
