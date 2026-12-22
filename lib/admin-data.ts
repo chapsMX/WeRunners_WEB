@@ -1,5 +1,5 @@
 // Server-only: data for the superadmin panel's Waitlist and Activity tabs.
-import type { OutreachType } from "@prisma/client"
+import type { ClubJoinPolicy, OutreachType } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { connectedWatches, getAccessStatus, normalizeEmail, type AccessState, type WatchProvider } from "@/lib/admin/access-status"
 
@@ -26,6 +26,7 @@ export type WaitlistRow = {
 export type AccessRow = WaitlistRow &
   AccessState & {
     account: {
+      id: string
       name: string
       username: string | null
       locale: string
@@ -33,6 +34,9 @@ export type AccessRow = WaitlistRow &
       onboarded: boolean
       clubName: string | null
       watches: WatchProvider[]
+      /** Every stored activity, whether it counts or not. */
+      runs: number
+      lastRunAt: Date | null
     } | null
     /** From outreach_emails: emails that went out (SENT) and the last one. */
     outreach: { sent: number; attempts: number; last: { sentAt: Date; type: OutreachType } | null }
@@ -51,6 +55,7 @@ export async function getWaitlistOverview(db: Db = prisma) {
   const users = await db.user.findMany({
     where: { email: { in: entries.map((e) => normalizeEmail(e.email)), mode: "insensitive" } },
     select: {
+      id: true,
       email: true,
       name: true,
       username: true,
@@ -64,6 +69,8 @@ export async function getWaitlistOverview(db: Db = prisma) {
     },
   })
   const byEmail = new Map(users.map((u) => [normalizeEmail(u.email), u]))
+  const perUser = await db.activity.groupBy({ by: ["userId"], _count: true, _max: { activityDate: true } })
+  const runsByUser = new Map(perUser.map((p) => [p.userId, { count: p._count, last: p._max.activityDate }]))
   const outreach = await db.outreachEmail.findMany({
     where: { waitlistEntryId: { in: entries.filter((e) => e.betaAccess).map((e) => e.id) } },
     orderBy: { sentAt: "desc" },
@@ -96,6 +103,7 @@ export async function getWaitlistOverview(db: Db = prisma) {
       account:
         u && accessUser
           ? {
+              id: u.id,
               name: u.name,
               username: u.username,
               locale: u.locale,
@@ -103,6 +111,8 @@ export async function getWaitlistOverview(db: Db = prisma) {
               onboarded: Boolean(u.onboardingCompletedAt),
               clubName: u.memberships[0]?.club.name ?? null,
               watches: connectedWatches(accessUser),
+              runs: runsByUser.get(u.id)?.count ?? 0,
+              lastRunAt: runsByUser.get(u.id)?.last ?? null,
             }
           : null,
       outreach: outreachByEntry.get(e.id) ?? { sent: 0, attempts: 0, last: null },
@@ -120,6 +130,26 @@ export async function getWaitlistOverview(db: Db = prisma) {
       onboarded: access.filter((r) => r.account?.onboarded).length,
     },
   }
+}
+
+/** A club the superadmin can add a runner to. */
+export type AssignableClub = {
+  id: string
+  name: string
+  slug: string
+  city: string | null
+  country: string
+  joinPolicy: ClubJoinPolicy
+  freeSwitch: boolean
+}
+
+/** Active clubs by name. Registrations without a Club row aren't listed. */
+export async function getAssignableClubs(db: Db = prisma): Promise<AssignableClub[]> {
+  return db.club.findMany({
+    where: { active: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, slug: true, city: true, country: true, joinPolicy: true, freeSwitch: true },
+  })
 }
 
 // ── Activity ────────────────────────────────────────────────

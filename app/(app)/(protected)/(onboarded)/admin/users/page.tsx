@@ -1,13 +1,11 @@
 import Link from "next/link"
 import { getAppTranslator } from "@/lib/app-i18n"
-import { getWaitlistOverview, type AccessRow } from "@/lib/admin-data"
-import { hasSoloClub } from "@/lib/admin/outreach-send"
+import { getAssignableClubs, getWaitlistOverview, type AccessRow } from "@/lib/admin-data"
+import { SOLO_CLUB_SLUG } from "@/lib/admin/outreach-send"
 import { AdminStatStrip } from "@/components/app/admin/AdminStatStrip"
 import { OutreachTable } from "@/components/app/admin/waitlist/OutreachTable"
 import { cn } from "@/lib/utils"
-import type { WatchProvider } from "@/lib/admin/access-status"
-
-const WATCH_LABEL: Record<WatchProvider, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto" }
+import { WATCH_LABEL } from "@/lib/admin/access-status"
 
 const TABS = ["active", "onboarding", "noAccount"] as const
 type Tab = (typeof TABS)[number]
@@ -22,7 +20,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const { tab: tabParam } = await searchParams
   const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "active"
   const { t, locale } = await getAppTranslator("clubAdmin.waitlist")
-  const [{ access, totals }, soloClub] = await Promise.all([getWaitlistOverview(), hasSoloClub()])
+  const [{ access, totals }, clubs] = await Promise.all([getWaitlistOverview(), getAssignableClubs()])
+  const soloClubId = clubs.find((c) => c.slug === SOLO_CLUB_SLUG)?.id ?? null
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium" })
 
   const groups: Record<Tab, AccessRow[]> = {
@@ -111,7 +110,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
               rows={groups[tab]}
               type={tab === "onboarding" ? "ONBOARDING_REMINDER" : "ACCOUNT_INVITE"}
               locale={locale}
-              soloClub={soloClub}
+              clubs={clubs}
+              soloClubId={soloClubId}
             />
           )}
         </section>

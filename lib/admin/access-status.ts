@@ -28,6 +28,8 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
 export type WatchProvider = "GARMIN" | "POLAR" | "SUUNTO"
 
+export const WATCH_LABEL: Record<WatchProvider, string> = { GARMIN: "Garmin", POLAR: "Polar", SUUNTO: "Suunto" }
+
 /** Watch providers the runner has connected right now (Garmin, Polar, Suunto). */
 export function connectedWatches(user: AccessUser): WatchProvider[] {
   const out: WatchProvider[] = []

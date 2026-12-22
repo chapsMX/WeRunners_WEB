@@ -39,7 +39,7 @@ export async function completeOnboarding(
 
   // ── Club (obligatorio): "club:<id>" / "reg:<id>" (lib/clubs), o "none" =
   // "mi club no está en la lista" (termina el onboarding sin club).
-  // Already in a club (picked as its owner by the superadmin) → no club step.
+  // Already in a club (picked as its owner, or added by the superadmin) → no club step.
   const assigned = await prisma.clubMembership.findUnique({
     where: { activeUserId: session.user.id },
     select: { clubId: true },

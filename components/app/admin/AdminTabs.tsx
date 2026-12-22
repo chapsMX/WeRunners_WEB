@@ -17,7 +17,7 @@ export function AdminTabs() {
   const t = useTranslations("clubAdmin.tabs")
   const pathname = usePathname()
   return (
-    <nav className="flex gap-6 border-b border-line" aria-label="Admin">
+    <nav className="flex gap-6 border-b border-line max-sm:overflow-x-auto max-sm:overflow-y-hidden" aria-label="Admin">
       {TABS.map((tab) => {
         const active = pathname.startsWith(tab.href)
         return (

@@ -314,6 +314,8 @@
     "clubNone": "Mi club no está en la lista",
     "clubNoneHint": "Termina ahora: desde tu dashboard puedes pedir que agreguemos tu club.",
     "clubAssigned": "Eres el dueño de este club: te eligió el equipo de We Runners. Lo administras desde tu dashboard.",
+    "clubAddedFree": "El equipo de We Runners te agregó a este club. Puedes cambiarte a otro cuando quieras desde la página de clubes. Elígelo bien: una vez que te cambies, pasan 6 meses antes de que puedas pedir otro cambio.",
+    "clubAdded": "El equipo de We Runners te agregó a este club. ¿No es tu club? Escríbenos a run@w3runn3rs.com y lo arreglamos.",
     "clubApproval": "Requiere aprobación"
   },
   "settings": {
@@ -574,6 +576,7 @@
         "runner": "Corredor",
         "club": "Club",
         "watch": "Reloj",
+        "runs": "Carreras",
         "joinedList": "Se anotó",
         "account": "Cuenta",
         "missing": "Le falta",
@@ -597,6 +600,26 @@
       "outreachType": {
         "ACCOUNT_INVITE": "Invitación a crear cuenta",
         "ONBOARDING_REMINDER": "Recordatorio de onboarding"
+      },
+      "assign": {
+        "button": "Agregar a un club",
+        "title": "Agregar a {name} a un club",
+        "club": "Club",
+        "pick": "Elige un club",
+        "fromNow": "Solo cuentan para el club las carreras de ahora en adelante.",
+        "freeSwitch": "Puede cambiarse a otro club cuando quiera.",
+        "locked": "No podrá cambiarse de club por su cuenta. Elige este club solo si el corredor te lo pidió.",
+        "approval": "Este club aprueba a sus miembros. Lo estás agregando directo.",
+        "cancel": "Cancelar",
+        "saving": "Agregando…",
+        "done": "{name} ya está en {club}. Correo enviado.",
+        "doneNoEmail": "{name} ya está en {club}, pero el correo falló.",
+        "errors": {
+          "has_club": "Este corredor ya tiene club.",
+          "not_found": "Ese corredor o club ya no está disponible.",
+          "forbidden": "Solo admins.",
+          "network": "No se pudo guardar. Intenta de nuevo."
+        }
       },
       "composer": {
         "recipients": "{count, plural, one {# destinatario} other {# destinatarios}}",

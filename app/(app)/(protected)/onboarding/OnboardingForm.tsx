@@ -27,8 +27,11 @@ export function OnboardingForm({
   defaultUnit: Unit
   defaultLocale: Locale
   clubs: SelectableClub[]
-  /** Club the runner was already placed in (picked as its owner). Replaces the picker. */
-  assignedClub: { name: string; city: string | null; country: string; logoUrl: string | null } | null
+  /**
+   * Club the runner was already placed in, as its owner or added by the
+   * superadmin (`note` tells them which). Replaces the picker.
+   */
+  assignedClub: { name: string; logoUrl: string | null; note: "clubAssigned" | "clubAddedFree" | "clubAdded" } | null
   /** Picker value ("club:<id>") of the club whose invite link brought them: preselected, listed first. */
   invitedClub: string | null
 }) {
@@ -114,7 +117,7 @@ export function OnboardingForm({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-foreground">{assignedClub.name}</span>
-                <span className="block text-xs text-muted">{t("clubAssigned")}</span>
+                <span className="block text-xs text-muted">{t(assignedClub.note)}</span>
               </span>
             </div>
           </div>
