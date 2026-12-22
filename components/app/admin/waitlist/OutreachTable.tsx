@@ -3,8 +3,10 @@
 import Link from "next/link"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
-import type { AccessRow } from "@/lib/admin-data"
+import type { AccessRow, AssignableClub } from "@/lib/admin-data"
+import { WATCH_LABEL } from "@/lib/admin/access-status"
 import { OUTREACH_COOLDOWN_DAYS, daysAgo, type OutreachType } from "@/lib/admin/outreach"
+import { AssignClubModal } from "./AssignClubModal"
 import { OutreachComposer } from "./OutreachComposer"
 import { OutreachHistory } from "./OutreachHistory"
 
@@ -14,25 +16,33 @@ const smallBtn =
 /**
  * "Needs onboarding" / "No account" tabs: pick runners (one or many), write the
  * email in the composer, and open anyone's history from the "Sent" count.
+ * "Needs onboarding" also shows watch and runs, and adds a runner to a club.
  */
 export function OutreachTable({
-  rows,
+  rows: unsorted,
   type,
   locale,
-  soloClub,
+  clubs,
+  soloClubId,
 }: {
   rows: AccessRow[]
   type: OutreachType
   locale: string
-  soloClub: boolean
+  clubs: AssignableClub[]
+  /** Solo Running Club, if it exists and is active. */
+  soloClubId: string | null
 }) {
   const t = useTranslations("clubAdmin.waitlist")
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [composing, setComposing] = useState<AccessRow[] | null>(null)
+  const [assigning, setAssigning] = useState<AccessRow | null>(null)
   const [history, setHistory] = useState<AccessRow | null>(null)
   const [result, setResult] = useState<string | null>(null)
   const date = (d: Date) => new Date(d).toLocaleDateString(locale, { dateStyle: "medium" })
   const onboarding = type === "ONBOARDING_REMINDER"
+  // Runners whose kilometers count for nobody come first, most runs on top.
+  const clublessRuns = (r: AccessRow) => (r.missingClub ? (r.account?.runs ?? 0) : 0)
+  const rows = onboarding ? [...unsorted].sort((a, b) => clublessRuns(b) - clublessRuns(a)) : unsorted
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -74,12 +84,18 @@ export function OutreachTable({
       )}
 
       <div className="overflow-x-auto border border-line bg-surface-alt/40">
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className={`w-full text-left text-sm ${onboarding ? "min-w-[960px]" : "min-w-[720px]"}`}>
           <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="w-10 px-4 py-3" />
               <th className="px-2 py-3 font-semibold">{t("cols.runner")}</th>
-              {onboarding && <th className="px-2 py-3 font-semibold">{t("cols.missing")}</th>}
+              {onboarding && (
+                <>
+                  <th className="px-2 py-3 font-semibold">{t("cols.missing")}</th>
+                  <th className="px-2 py-3 font-semibold">{t("cols.watch")}</th>
+                  <th className="px-2 py-3 font-semibold">{t("cols.runs")}</th>
+                </>
+              )}
               <th className="px-2 py-3 font-semibold">{onboarding ? t("cols.account") : t("cols.joinedList")}</th>
               <th className="px-2 py-3 font-semibold">{t("cols.lastSent")}</th>
               <th className="px-2 py-3 font-semibold">{t("cols.sent")}</th>
@@ -105,7 +121,24 @@ export function OutreachTable({
                     </p>
                     <p className="truncate text-xs text-muted">{r.email}</p>
                   </td>
-                  {onboarding && <td className="px-2 py-3 text-foreground">{missing(r)}</td>}
+                  {onboarding && (
+                    <>
+                      <td className="px-2 py-3 text-foreground">{missing(r)}</td>
+                      <td className="px-2 py-3 text-foreground">
+                        {r.account?.watches.map((w) => WATCH_LABEL[w]).join(", ") || <span className="text-muted">—</span>}
+                      </td>
+                      <td className="whitespace-nowrap px-2 py-3">
+                        {r.account?.lastRunAt ? (
+                          <>
+                            <p className="font-semibold text-foreground">{r.account.runs}</p>
+                            <p className="text-xs text-muted">{date(r.account.lastRunAt)}</p>
+                          </>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+                    </>
+                  )}
                   <td className="whitespace-nowrap px-2 py-3 text-muted">{date(r.account?.createdAt ?? r.createdAt)}</td>
                   <td className="whitespace-nowrap px-2 py-3">
                     {r.outreach.last ? (
@@ -123,10 +156,17 @@ export function OutreachTable({
                       {r.outreach.attempts > r.outreach.sent && <span className="ml-1 text-xs text-red-400">(+{r.outreach.attempts - r.outreach.sent})</span>}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <button type="button" onClick={() => setComposing([r])} className={smallBtn}>
-                      {t("send")}
-                    </button>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2 whitespace-nowrap">
+                      {onboarding && r.missingClub && r.account && (
+                        <button type="button" onClick={() => setAssigning(r)} className={smallBtn}>
+                          {t("assign.button")}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => setComposing([r])} className={smallBtn}>
+                        {t("send")}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )
@@ -139,12 +179,27 @@ export function OutreachTable({
         <OutreachComposer
           type={type}
           recipients={composing}
-          soloClub={soloClub}
+          soloClub={soloClubId !== null}
           onClose={(message) => {
             setComposing(null)
             if (message) {
               setResult(message)
               setSelected(new Set())
+            }
+          }}
+        />
+      )}
+      {assigning?.account && (
+        <AssignClubModal
+          runner={{ id: assigning.account.id, name: assigning.account.name || assigning.name || assigning.email, email: assigning.email }}
+          clubs={clubs}
+          soloClubId={soloClubId}
+          onClose={(message) => {
+            setAssigning(null)
+            if (message) {
+              setResult(message)
+              // They may have left this tab: don't keep them picked.
+              setSelected((prev) => new Set([...prev].filter((id) => id !== assigning.id)))
             }
           }}
         />

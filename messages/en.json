@@ -574,6 +574,7 @@
         "runner": "Runner",
         "club": "Club",
         "watch": "Watch",
+        "runs": "Runs",
         "joinedList": "Joined list",
         "account": "Account",
         "missing": "Missing",
@@ -597,6 +598,26 @@
       "outreachType": {
         "ACCOUNT_INVITE": "Account invite",
         "ONBOARDING_REMINDER": "Onboarding reminder"
+      },
+      "assign": {
+        "button": "Add to club",
+        "title": "Add {name} to a club",
+        "club": "Club",
+        "pick": "Pick a club",
+        "fromNow": "Only runs from now on count for the club.",
+        "freeSwitch": "They can move to another club whenever they want.",
+        "locked": "They won't be able to change clubs on their own. Pick this club only if the runner asked for it.",
+        "approval": "This club approves its members. You're adding this runner directly.",
+        "cancel": "Cancel",
+        "saving": "Adding…",
+        "done": "{name} is now in {club}. Email sent.",
+        "doneNoEmail": "{name} is now in {club}, but the email failed.",
+        "errors": {
+          "has_club": "This runner already has a club.",
+          "not_found": "That runner or club is no longer available.",
+          "forbidden": "Admins only.",
+          "network": "Couldn't save. Try again."
+        }
       },
       "composer": {
         "recipients": "{count, plural, one {# recipient} other {# recipients}}",

@@ -2,15 +2,16 @@
 // failed email is logged and reported, but doesn't undo the admin action.
 import { resend } from "@/lib/resend"
 import { clubApprovedHtml, clubApprovedSubject } from "@/emails/clubApproved"
+import { clubAssignedHtml, clubAssignedSubject } from "@/emails/clubAssigned"
 import { clubOwnerHtml, clubOwnerSubject } from "@/emails/clubOwner"
 import { joinDecisionHtml, joinDecisionSubject, joinRequestHtml, joinRequestSubject } from "@/emails/joinRequest"
 import { prisma } from "@/lib/prisma"
 
 const FROM = "We Runners <noreply@w3runn3rs.com>"
 
-async function send(to: string, subject: string, html: string, tag: string): Promise<boolean> {
+async function send(to: string, subject: string, html: string, tag: string, replyTo?: string): Promise<boolean> {
   try {
-    const { error } = await resend.emails.send({ from: FROM, to, subject, html })
+    const { error } = await resend.emails.send({ from: FROM, to, subject, html, ...(replyTo ? { replyTo } : {}) })
     if (error) {
       console.error(`[admin-emails] ${tag} failed:`, error)
       return false
@@ -42,6 +43,25 @@ export function sendClubOwnerEmail(opts: {
 }
 
 const TEAM_INBOX = "run@w3runn3rs.com"
+
+/** A superadmin added the runner to a club. In their language; replies go to the team. */
+export function sendClubAssignedEmail(opts: {
+  email: string
+  name: string | null
+  locale: string
+  clubName: string
+  clubSlug: string
+  freeSwitch: boolean
+}) {
+  const locale = opts.locale === "es" ? "es" : "en"
+  return send(
+    opts.email,
+    clubAssignedSubject(opts.clubName, locale),
+    clubAssignedHtml({ ...opts, locale, clubUrl: `https://app.w3runn3rs.com/clubs/${opts.clubSlug}` }),
+    "club assigned",
+    TEAM_INBOX
+  )
+}
 
 /** In-app club request: heads-up to the team + confirmation to the runner (plain text, like the landing form). */
 export async function sendClubRequestEmails(opts: {

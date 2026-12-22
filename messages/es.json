@@ -574,6 +574,7 @@
         "runner": "Corredor",
         "club": "Club",
         "watch": "Reloj",
+        "runs": "Carreras",
         "joinedList": "Se anotó",
         "account": "Cuenta",
         "missing": "Le falta",
@@ -597,6 +598,26 @@
       "outreachType": {
         "ACCOUNT_INVITE": "Invitación a crear cuenta",
         "ONBOARDING_REMINDER": "Recordatorio de onboarding"
+      },
+      "assign": {
+        "button": "Agregar a un club",
+        "title": "Agregar a {name} a un club",
+        "club": "Club",
+        "pick": "Elige un club",
+        "fromNow": "Solo cuentan para el club las carreras de ahora en adelante.",
+        "freeSwitch": "Puede cambiarse a otro club cuando quiera.",
+        "locked": "No podrá cambiarse de club por su cuenta. Elige este club solo si el corredor te lo pidió.",
+        "approval": "Este club aprueba a sus miembros. Lo estás agregando directo.",
+        "cancel": "Cancelar",
+        "saving": "Agregando…",
+        "done": "{name} ya está en {club}. Correo enviado.",
+        "doneNoEmail": "{name} ya está en {club}, pero el correo falló.",
+        "errors": {
+          "has_club": "Este corredor ya tiene club.",
+          "not_found": "Ese corredor o club ya no está disponible.",
+          "forbidden": "Solo admins.",
+          "network": "No se pudo guardar. Intenta de nuevo."
+        }
       },
       "composer": {
         "recipients": "{count, plural, one {# destinatario} other {# destinatarios}}",

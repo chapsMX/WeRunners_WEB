@@ -413,6 +413,53 @@ export async function decideJoinRequest(
   return { ok: true, status: "APPROVED", user: req.user, clubName: access.club.name, clubSlug: access.club.slug }
 }
 
+export type AssignOutcome =
+  | {
+      ok: true
+      clubName: string
+      clubSlug: string
+      freeSwitch: boolean
+      user: { email: string; name: string | null; locale: string }
+    }
+  | { ok: false; error: "forbidden" | "not_found" | "has_club"; clubName?: string }
+
+/**
+ * Superadmin: put a runner without a club in one, directly (approval clubs
+ * too). The membership starts now: runs already logged, NO_CLUB ones included,
+ * stay as they are. A runner who already has a club, even Solo, isn't moved.
+ */
+export async function assignClub(
+  tx: Tx,
+  actorId: string,
+  userId: string,
+  clubId: string,
+  now = new Date()
+): Promise<AssignOutcome> {
+  if (!(await isSuperadmin(actorId, tx))) return { ok: false, error: "forbidden" }
+  const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true, name: true, locale: true } })
+  const club = await tx.club.findFirst({
+    where: { id: clubId, active: true },
+    select: { name: true, slug: true, freeSwitch: true },
+  })
+  if (!user || !club) return { ok: false, error: "not_found" }
+
+  const active = await tx.clubMembership.findUnique({
+    where: { activeUserId: userId },
+    select: { club: { select: { name: true } } },
+  })
+  if (active) return { ok: false, error: "has_club", clubName: active.club.name }
+
+  // Their pending request for this very club is granted. Must run before
+  // createMembership, which cancels whatever request is still pending.
+  await tx.clubJoinRequest.updateMany({
+    where: { pendingUserId: userId, clubId },
+    data: { status: "APPROVED", pendingUserId: null, decidedAt: now, decidedById: actorId },
+  })
+  await createMembership(tx, userId, clubId, now)
+  await claimRegistrantOwnership(tx, userId, clubId)
+  return { ok: true, clubName: club.name, clubSlug: club.slug, freeSwitch: club.freeSwitch, user }
+}
+
 /** Club directory: every active club with what the viewer can do. */
 /** userId null = a guest (public /clubs): no membership or request to show. */
 export async function getClubDirectory(db: Tx | typeof prisma, userId: string | null) {
