@@ -14,7 +14,7 @@ export function RelatedPosts({ posts, locale }: Props) {
       <h2 className="text-xl font-extrabold text-foreground mb-6">
         {locale === "es" ? "Posts relacionados" : "Related posts"}
       </h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {posts.map((post) => (
           <Link
             key={post.slug}

@@ -9,7 +9,7 @@ import {
   getPostBySlug,
   getPostSlugs,
   getAlternateSlug,
-  getAllPosts,
+  getRelatedPosts,
   getPostAlternates,
 } from "@/lib/blog";
 import { SetAlternateUrl } from "@/components/blog/SetAlternateUrl";
@@ -84,14 +84,7 @@ export default async function BlogPostPage({ params }: Props) {
     ? `/${otherLocale}/blog/${alternateSlug}`
     : null;
 
-  const allPosts = getAllPosts(locale);
-  const related = allPosts
-    .filter(
-      (p) =>
-        p.slug !== slug &&
-        p.tags?.some((t) => post.tags?.includes(t))
-    )
-    .slice(0, 2);
+  const related = getRelatedPosts(slug, locale);
 
   const formattedDate = new Date(post.date).toLocaleDateString(
     locale === "es" ? "es-MX" : "en-US",

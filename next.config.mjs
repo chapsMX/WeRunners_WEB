@@ -12,8 +12,10 @@ const nextConfig = {
   // The sitemap is dynamic (it reads the host: www vs app), so it runs as a
   // function and only sees files that are traced into it. lib/blog reads the
   // MDX files with fs at runtime; without this the blog posts silently vanish.
+  // The home lists the newest posts, so it needs them too.
   outputFileTracingIncludes: {
     "/sitemap.xml": ["./content/blog/**/*"],
+    "/\\[locale\\]": ["./content/blog/**/*"],
   },
   // The waitlist is gone: its old URLs go to the app's sign-up, in their language.
   async redirects() {

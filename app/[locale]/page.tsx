@@ -11,6 +11,7 @@ import ParallaxBanner from "@/components/sections/ParallaxBanner";
 // import TheMovement from "@/components/sections/TheMovement";
 // import IrlEvents from "@/components/sections/IrlEvents";
 import Community from "@/components/sections/Community";
+import { RecentPosts } from "@/components/blog/RecentPosts";
 import Faq from "@/components/sections/Faq";
 import AsSeenOn from "@/components/sections/AsSeenOn";
 import PoweredBy from "@/components/sections/PoweredBy";
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default function HomePage() {
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
   return (
     <>
       <Header />
@@ -40,6 +42,7 @@ export default function HomePage() {
         {/* <TheMovement /> */}
         {/* <IrlEvents /> */}
         <Community />
+        <RecentPosts locale={locale} />
         <Faq />
         <AsSeenOn />
       </main>

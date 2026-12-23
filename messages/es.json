@@ -1286,5 +1286,9 @@
     "submitting": "Registrando…",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "free": "Gratis para siempre. Sin tarjeta de crédito."
+  },
+  "recentPosts": {
+    "title": "Lo último del blog",
+    "all": "Ver todo el blog"
   }
 }

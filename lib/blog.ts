@@ -85,6 +85,20 @@ export function getAllPosts(locale: string): PostMeta[] {
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+/**
+ * Posts to read next, in the same language: most tags in common first (newest
+ * wins ties), then the newest ones, so every post links to `limit` others.
+ */
+export function getRelatedPosts(slug: string, locale: string, limit = 3): PostMeta[] {
+  const all = getAllPosts(locale);
+  const tags = getPostBySlug(slug, locale)?.tags ?? [];
+  const shared = (p: PostMeta) => p.tags?.filter((t) => tags.includes(t)).length ?? 0;
+  return all
+    .filter((p) => p.slug !== slug)
+    .sort((a, b) => shared(b) - shared(a)) // stable: keeps newest first
+    .slice(0, limit);
+}
+
 // ─── SEO: canonical + hreflang for a post ────────────────────────────────────
 // Slugs differ per locale (linked through the `alternates` frontmatter), so the
 // generic same-path buildAlternates() helpers don't apply to posts.
