@@ -102,6 +102,7 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.excerpt,
     image: ogImage,
     datePublished: post.date,
+    dateModified: post.updated ?? post.date,
     author: {
       "@type": "Organization",
       name: post.author ?? "We Runners Team",
