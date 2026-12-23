@@ -119,7 +119,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
-      {/* Aplica lang={locale} al <html> que vive en el root layout */}
+      {/* <html lang> on client-side language switches (the server sets it in app/layout) */}
       <LangSetter locale={locale} />
 
       <ThemeProvider
