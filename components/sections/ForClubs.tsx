@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { buttonClasses } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
 
 /* ─── Icons ──────────────────────────────────────────────── */
@@ -68,17 +69,13 @@ export default function ForClubs() {
           <p className="text-muted text-lg leading-relaxed max-w-md">
             {t("clubs.body")}
           </p>
-          <Button
-            variant="primary"
-            size="lg"
-            className="text-white"
-            onClick={() => {
-              trackEvent.registerClubClick("for_clubs");
-              window.location.href = `/${locale}/for-clubs`;
-            }}
+          <Link
+            href={`/${locale}/for-clubs`}
+            className={buttonClasses({ size: "lg", className: "text-white" })}
+            onClick={() => trackEvent.registerClubClick("for_clubs")}
           >
             {t("clubs.cta")}
-          </Button>
+          </Link>
         </div>
 
         {/* ── Right: 2×2 hover boxes ── */}

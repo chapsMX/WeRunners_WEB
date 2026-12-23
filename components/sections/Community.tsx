@@ -48,10 +48,10 @@ function BoltIcon({ className }: { className?: string }) {
 
 /* ─── Stats data ─────────────────────────────────────────── */
 const STATS = [
-  { Icon: UsersIcon,  value: "10K+",  label: "Global Runners"    },
-  { Icon: FlagIcon,   value: "25",    label: "Running Clubs"     },
-  { Icon: MapPinIcon, value: "10",    label: "Cities Worldwide"  },
-  { Icon: BoltIcon,   value: "50K+",  label: "Running Kms"       },
+  { Icon: UsersIcon,  value: "10K+",  labelKey: "community.statRunners" },
+  { Icon: FlagIcon,   value: "25",    labelKey: "community.statClubs" },
+  { Icon: MapPinIcon, value: "10",    labelKey: "community.statCities" },
+  { Icon: BoltIcon,   value: "50K+",  labelKey: "community.statKms" },
 ];
 
 /* ─── Component ──────────────────────────────────────────── */
@@ -66,7 +66,7 @@ export default function Community() {
       {/* Background image */}
       <Image
         src="/images/fondoJoin.webp"
-        alt="Runners community"
+        alt={t("community.imageAlt")}
         fill
         priority
         className="object-cover object-center"
@@ -81,8 +81,8 @@ export default function Community() {
         {/* Headline + subtitle */}
         <div className="flex flex-col items-center gap-4">
           <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight">
-            Ready to run{" "}
-            <span className="text-brand-green">with us?</span>
+            {t("community.title1")}{" "}
+            <span className="text-brand-green">{t("community.title2")}</span>
           </h2>
           <p className="text-white/70 text-lg sm:text-xl max-w-2xl leading-relaxed">
             {t("community.subtitle")}
@@ -91,8 +91,8 @@ export default function Community() {
 
         {/* ── Stats row ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-6 w-full">
-          {STATS.map(({ Icon, value, label }) => (
-            <div key={label} className="flex flex-col items-center gap-3">
+          {STATS.map(({ Icon, value, labelKey }) => (
+            <div key={labelKey} className="flex flex-col items-center gap-3">
               {/* Frosted icon circle */}
               <div className="w-14 h-14 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center text-white">
                 <Icon className="w-6 h-6" />
@@ -103,7 +103,7 @@ export default function Community() {
               </span>
               {/* Label */}
               <span className="text-white/60 text-sm sm:text-base font-medium tracking-wide">
-                {label}
+                {t(labelKey)}
               </span>
             </div>
           ))}

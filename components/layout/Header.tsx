@@ -63,7 +63,7 @@ export default function Header() {
           <Link
             href={`/${locale}`}
             className="flex items-center gap-3 group"
-            aria-label="We Runners — home"
+            aria-label={t("nav.home")}
           >
             <Image
               src="/images/logoAzul.png"
@@ -116,7 +116,7 @@ export default function Header() {
                   trackEvent.themeToggle(next as "dark" | "light");
                 }}
                 className={cn("transition-colors p-1", textBase)}
-                aria-label="Toggle theme"
+                aria-label={t("nav.toggleTheme")}
               >
                 {theme === "dark" ? (
                   // Sun icon
@@ -158,7 +158,7 @@ export default function Header() {
           <button
             className={cn("md:hidden transition-colors", textBase)}
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={t("nav.toggleMenu")}
           >
             {mobileOpen ? (
               <svg
@@ -222,7 +222,7 @@ export default function Header() {
                   }}
                   className="text-muted hover:text-foreground text-sm"
                 >
-                  {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+                  {theme === "dark" ? `☀️ ${t("nav.light")}` : `🌙 ${t("nav.dark")}`}
                 </button>
               )}
             </div>
