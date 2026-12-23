@@ -1205,5 +1205,23 @@
       "signInFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo."
     },
     "accountDeleted": "Borramos tu cuenta y tus datos personales. Gracias por los kilómetros."
+  },
+  "meta": {
+    "home": {
+      "title": "We Runners: el hub global de los clubes de running",
+      "description": "Elige tu club de running y hazlo valer. Un corredor, un club: cada kilómetro que corres suma a tu club en el leaderboard global."
+    },
+    "blog": {
+      "title": "Blog de running: entrenamiento, carreras y clubes · We Runners",
+      "description": "Consejos de entrenamiento, noticias de carreras e historias de clubes de running de todo el mundo. Lee lo más nuevo de We Runners."
+    },
+    "forClubs": {
+      "title": "Registra gratis tu club de running · We Runners",
+      "description": "Dale un hogar a tu club de running. Regístralo gratis, invita a tus corredores y compite con clubes de todo el mundo."
+    },
+    "terms": {
+      "title": "Términos del servicio · We Runners",
+      "description": "Las reglas para usar We Runners: un corredor, un club, datos de actividad reales y qué puedes esperar del servicio."
+    }
   }
 }

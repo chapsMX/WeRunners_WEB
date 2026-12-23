@@ -1205,5 +1205,23 @@
       "signInFailed": "We couldn't sign you in. Please try again."
     },
     "accountDeleted": "Your account and your personal data are deleted. Thanks for the kilometers."
+  },
+  "meta": {
+    "home": {
+      "title": "We Runners: The Global Hub for Running Clubs",
+      "description": "Pick your running club and make it count. One runner, one club: every run you sync adds to your club on the global leaderboard."
+    },
+    "blog": {
+      "title": "Running Blog: Training, Races and Club Stories · We Runners",
+      "description": "Training tips, race news and running club stories from around the world. Read the latest from We Runners."
+    },
+    "forClubs": {
+      "title": "Register Your Running Club for Free · We Runners",
+      "description": "Give your running club a home. Register for free, invite your runners and compete with clubs from around the world."
+    },
+    "terms": {
+      "title": "Terms of Service · We Runners",
+      "description": "The rules for using We Runners: one runner, one club, honest activity data and what to expect from the service."
+    }
   }
 }

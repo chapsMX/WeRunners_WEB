@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { buildPageMetadata } from "@/lib/metadata";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -18,7 +19,11 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return buildPageMetadata(locale, "");
+  const t = await getTranslations({ locale, namespace: "meta.home" });
+  return buildPageMetadata(locale, "", {
+    title: t("title"),
+    description: t("description"),
+  });
 }
 
 export default function HomePage() {

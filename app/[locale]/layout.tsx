@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
@@ -10,8 +10,6 @@ import { LangSetter } from "@/components/LangSetter";
 import { AlternateUrlProvider } from "@/components/providers/AlternateUrlProvider";
 
 const BASE_URL = "https://www.w3runn3rs.com";
-const TITLE    = "We Runners - The global hub for running clubs.";
-const DESC     = "Pick your running club, make it count. One runner, one club — every kilometer counts exclusively for your club.";
 const OG_IMAGE = `${BASE_URL}/images/share.png`;
 
 type Props = {
@@ -21,12 +19,16 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  // Fallback for pages without their own title/description (see lib/metadata).
+  const t = await getTranslations({ locale, namespace: "meta.home" });
+  const title = t("title");
+  const description = t("description");
 
   return {
     metadataBase: new URL(BASE_URL),
 
-    title: TITLE,
-    description: DESC,
+    title,
+    description,
 
     icons: {
       icon: [
@@ -53,8 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
 
     openGraph: {
-      title: TITLE,
-      description: DESC,
+      title,
+      description,
       url: `${BASE_URL}/${locale}`,
       siteName: "We Runners",
       type: "website",
@@ -74,8 +76,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       site: "@w3runn3rs",
       creator: "@w3runn3rs",
-      title: TITLE,
-      description: DESC,
+      title,
+      description,
       images: [OG_IMAGE],
     },
   };
