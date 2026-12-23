@@ -4,14 +4,20 @@
     "leaderboard": "Leaderboard",
     "events": "Eventos",
     "blog": "Blog",
-    "ambassadors": "Embajadores"
+    "ambassadors": "Embajadores",
+    "home": "We Runners, inicio",
+    "toggleTheme": "Cambiar tema",
+    "toggleMenu": "Abrir o cerrar menú",
+    "light": "Claro",
+    "dark": "Oscuro"
   },
   "hero": {
     "h1": "Elige tu club de running, ¡hazlo valer!",
     "subtitle": "El hub global para clubes de running.",
     "body": "Únete a la plataforma donde los clubes de running compiten, conectan y crecen. Un runner, un club — cada kilómetro que corres cuenta exclusivamente para el tuyo.",
     "cta_primary": "Únete a We Runners →",
-    "cta_secondary": "¿Administras un club? Regístralo aquí →"
+    "cta_secondary": "¿Administras un club? Regístralo aquí →",
+    "imageAlt": "Corredores en movimiento"
   },
   "whatis": {
     "headline": "Más que una app. Un hogar para los clubes de running.",
@@ -74,7 +80,14 @@
   "community": {
     "headline": "Ya estamos corriendo.",
     "subtitle": "Únete a miles de runners y clubes que ya se mueven con We Runners. Síguenos, conéctate con la comunidad y nunca corras solo.",
-    "cta": "Únete a We Runners →"
+    "cta": "Únete a We Runners →",
+    "title1": "¿Listo para correr",
+    "title2": "con nosotros?",
+    "imageAlt": "Comunidad de corredores",
+    "statRunners": "Corredores en el mundo",
+    "statClubs": "Clubes de running",
+    "statCities": "Ciudades del mundo",
+    "statKms": "Kilómetros corridos"
   },
   "faq": {
     "headline": "Preguntas frecuentes",
@@ -1205,5 +1218,77 @@
       "signInFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo."
     },
     "accountDeleted": "Borramos tu cuenta y tus datos personales. Gracias por los kilómetros."
+  },
+  "meta": {
+    "home": {
+      "title": "We Runners: el hub global de los clubes de running",
+      "description": "Elige tu club de running y hazlo valer. Un corredor, un club: cada kilómetro que corres suma a tu club en el leaderboard global."
+    },
+    "blog": {
+      "title": "Blog de running: entrenamiento, carreras y clubes · We Runners",
+      "description": "Consejos de entrenamiento, noticias de carreras e historias de clubes de running de todo el mundo. Lee lo más nuevo de We Runners."
+    },
+    "forClubs": {
+      "title": "Registra gratis tu club de running · We Runners",
+      "description": "Dale un hogar a tu club de running. Regístralo gratis, invita a tus corredores y compite con clubes de todo el mundo."
+    },
+    "terms": {
+      "title": "Términos del servicio · We Runners",
+      "description": "Las reglas para usar We Runners: un corredor, un club, datos de actividad reales y qué puedes esperar del servicio."
+    }
+  },
+  "banner": {
+    "text": "Todos los corredores son bienvenidos",
+    "imageAlt": "Corredores en la calle"
+  },
+  "footer": {
+    "tagline1": "El hub global para clubes de running.",
+    "tagline2": "Elige tu club de running, ¡hazlo valer!",
+    "rights": "Todos los derechos reservados.",
+    "forClubs": "Para clubes",
+    "stats": "Stats de running",
+    "privacy": "Privacidad",
+    "terms": "Términos"
+  },
+  "forClubs": {
+    "title1": "¿Tu club de running",
+    "title2": "necesita un hogar?",
+    "subtitle": "Registrar tu club en We Runners es gratis y solo toma unos minutos. Una vez dentro, tu club se une al leaderboard global.",
+    "step1_title": "Registra tu club",
+    "step1_desc": "Llena el formulario con los datos de tu club: nombre, ciudad, logo y redes sociales.",
+    "step2_title": "Verificación",
+    "step2_desc": "Nuestro equipo revisa la información. Cuando la aprobamos, tu club obtiene su propio dashboard.",
+    "step3_title": "Invita a tus corredores",
+    "step3_desc": "Comparte el link de tu club. Tus corredores se unen, sincronizan sus wearables y empiezan a sumar kilómetros.",
+    "step4_title": "Empieza a competir",
+    "step4_desc": "Leaderboards semanales y mensuales, con datos reales de cada carrera.",
+    "formTitle": "Registra tu club",
+    "duplicateTitle": "¡Tu club ya está registrado!",
+    "duplicateBody": "Este club ya está en nuestra lista. Te contactaremos pronto.",
+    "successTitle": "¡Recibimos tu registro!",
+    "successBody": "El registro de tu club está <strong>pendiente de aprobación</strong>. Lo revisaremos y te contactaremos pronto. Busca el correo de confirmación en tu bandeja de entrada.",
+    "backHome": "Volver al inicio",
+    "clubName": "Nombre del club *",
+    "city": "Ciudad *",
+    "country": "País *",
+    "countryLabel": "País",
+    "email": "Correo de contacto *",
+    "runners": "Número aproximado de corredores",
+    "website": "Sitio web (opcional)  https://tuclub.com",
+    "social": "Redes sociales",
+    "optional": "(opcional)",
+    "handle": "@usuario",
+    "logoAlt": "Vista previa del logo",
+    "logoUpload": "Sube el logo de tu club",
+    "logoReady": "Listo para subir",
+    "logoHint": "Tamaño recomendado: 1,000 × 1,000 px · JPG o PNG",
+    "submit": "Registra tu club gratis →",
+    "submitting": "Registrando…",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "free": "Gratis para siempre. Sin tarjeta de crédito."
+  },
+  "recentPosts": {
+    "title": "Lo último del blog",
+    "all": "Ver todo el blog"
   }
 }

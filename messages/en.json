@@ -4,14 +4,20 @@
     "leaderboard": "Leaderboard",
     "events": "Events",
     "blog": "Blog",
-    "ambassadors": "Ambassadors"
+    "ambassadors": "Ambassadors",
+    "home": "We Runners, home",
+    "toggleTheme": "Toggle theme",
+    "toggleMenu": "Toggle menu",
+    "light": "Light",
+    "dark": "Dark"
   },
   "hero": {
     "h1": "Pick your running club, make it count!",
     "subtitle": "The global hub for running clubs.",
     "body": "Join the platform where running clubs compete, connect and grow. One runner, one club — every kilometer you run counts exclusively for yours.",
     "cta_primary": "Join We Runners →",
-    "cta_secondary": "Managing a club? Register your club here →"
+    "cta_secondary": "Managing a club? Register your club here →",
+    "imageAlt": "Runners on the move"
   },
   "whatis": {
     "headline": "A home for running clubs.",
@@ -74,7 +80,14 @@
   "community": {
     "headline": "We're already running.",
     "subtitle": "Join thousands of runners and clubs already moving with We Runners. Follow us, connect with the community and never run alone.",
-    "cta": "Join We Runners →"
+    "cta": "Join We Runners →",
+    "title1": "Ready to run",
+    "title2": "with us?",
+    "imageAlt": "Runners community",
+    "statRunners": "Global Runners",
+    "statClubs": "Running Clubs",
+    "statCities": "Cities Worldwide",
+    "statKms": "Running Kms"
   },
   "faq": {
     "headline": "Frequently Asked Questions",
@@ -1205,5 +1218,77 @@
       "signInFailed": "We couldn't sign you in. Please try again."
     },
     "accountDeleted": "Your account and your personal data are deleted. Thanks for the kilometers."
+  },
+  "meta": {
+    "home": {
+      "title": "We Runners: The Global Hub for Running Clubs",
+      "description": "Pick your running club and make it count. One runner, one club: every run you sync adds to your club on the global leaderboard."
+    },
+    "blog": {
+      "title": "Running Blog: Training, Races and Club Stories · We Runners",
+      "description": "Training tips, race news and running club stories from around the world. Read the latest from We Runners."
+    },
+    "forClubs": {
+      "title": "Register Your Running Club for Free · We Runners",
+      "description": "Give your running club a home. Register for free, invite your runners and compete with clubs from around the world."
+    },
+    "terms": {
+      "title": "Terms of Service · We Runners",
+      "description": "The rules for using We Runners: one runner, one club, honest activity data and what to expect from the service."
+    }
+  },
+  "banner": {
+    "text": "All Runners Welcome",
+    "imageAlt": "Runners on the road"
+  },
+  "footer": {
+    "tagline1": "The global hub for running clubs.",
+    "tagline2": "Pick your running club, make it count!",
+    "rights": "All rights reserved.",
+    "forClubs": "For clubs",
+    "stats": "Running stats",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
+  "forClubs": {
+    "title1": "Does your running club",
+    "title2": "need a home?",
+    "subtitle": "Registering your club on We Runners is free and takes just a few minutes. Once you're in, your club joins the global leaderboard.",
+    "step1_title": "Register your club",
+    "step1_desc": "Fill out the form with your club details: name, city, logo and social media.",
+    "step2_title": "Verification",
+    "step2_desc": "Your club info is reviewed by our team. Once approved, you get your own dashboard.",
+    "step3_title": "Invite your runners",
+    "step3_desc": "Share your club link. Your runners join, sync their wearables and start logging km.",
+    "step4_title": "Start competing",
+    "step4_desc": "Weekly and monthly leaderboards, powered by real data from every run.",
+    "formTitle": "Register Your Club",
+    "duplicateTitle": "Already registered!",
+    "duplicateBody": "This club is already on our list. We'll reach out to you soon.",
+    "successTitle": "Submission received!",
+    "successBody": "Your club registration is <strong>pending approval</strong>. We'll review it and reach out to you soon. Check your inbox for a confirmation email.",
+    "backHome": "Back to home",
+    "clubName": "Club name *",
+    "city": "City *",
+    "country": "Country *",
+    "countryLabel": "Country",
+    "email": "Contact email *",
+    "runners": "Approximate number of runners",
+    "website": "Website (optional)  https://yourclub.com",
+    "social": "Social Media",
+    "optional": "(optional)",
+    "handle": "@handle",
+    "logoAlt": "Logo preview",
+    "logoUpload": "Upload your club logo",
+    "logoReady": "Ready to upload",
+    "logoHint": "Recommended size: 1,000 × 1,000 px · JPG or PNG",
+    "submit": "Register Your Club — It's Free →",
+    "submitting": "Registering…",
+    "error": "Something went wrong. Please try again.",
+    "free": "Free forever. No credit card required."
+  },
+  "recentPosts": {
+    "title": "From the blog",
+    "all": "All posts"
   }
 }

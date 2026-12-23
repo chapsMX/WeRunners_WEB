@@ -1,8 +1,12 @@
+import { useTranslations } from "next-intl";
+
 export default function ParallaxBanner() {
+  const t = useTranslations("banner");
+
   return (
     <div
       role="img"
-      aria-label="Runners on the road — All Runners Welcome"
+      aria-label={`${t("imageAlt")}: ${t("text")}`}
       className="relative h-72 sm:h-96 md:h-[28rem] flex items-center justify-center overflow-hidden"
       style={{
         backgroundImage: "url('/images/fondoSeparador.webp')",
@@ -16,7 +20,7 @@ export default function ParallaxBanner() {
 
       {/* Text */}
       <p className="relative z-10 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-widest uppercase text-center px-6">
-        All Runners Welcome
+        {t("text")}
       </p>
     </div>
   );

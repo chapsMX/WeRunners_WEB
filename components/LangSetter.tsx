@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 
 /**
- * Aplica el atributo lang al elemento <html> en el cliente.
- * Necesario porque el <html> vive en el root layout (app/layout.tsx)
- * mientras que el locale solo se conoce dentro de app/[locale]/layout.tsx.
+ * Keeps <html lang> right when switching languages without a full page load:
+ * the server sets it in app/layout.tsx, but that layout doesn't re-render on
+ * client navigation.
  */
 export function LangSetter({ locale }: { locale: string }) {
   useEffect(() => {

@@ -9,10 +9,9 @@ import {
   getPostBySlug,
   getPostSlugs,
   getAlternateSlug,
-  getAllPosts,
+  getRelatedPosts,
   getPostAlternates,
 } from "@/lib/blog";
-import { SetAlternateUrl } from "@/components/blog/SetAlternateUrl";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { YouTubeEmbed } from "@/components/blog/YouTubeEmbed";
@@ -82,16 +81,9 @@ export default async function BlogPostPage({ params }: Props) {
   const alternateSlug = getAlternateSlug(slug, locale, otherLocale);
   const alternateHref = alternateSlug
     ? `/${otherLocale}/blog/${alternateSlug}`
-    : null;
+    : `/${otherLocale}/blog`;
 
-  const allPosts = getAllPosts(locale);
-  const related = allPosts
-    .filter(
-      (p) =>
-        p.slug !== slug &&
-        p.tags?.some((t) => post.tags?.includes(t))
-    )
-    .slice(0, 2);
+  const related = getRelatedPosts(slug, locale);
 
   const formattedDate = new Date(post.date).toLocaleDateString(
     locale === "es" ? "es-MX" : "en-US",
@@ -109,6 +101,7 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.excerpt,
     image: ogImage,
     datePublished: post.date,
+    dateModified: post.updated ?? post.date,
     author: {
       "@type": "Organization",
       name: post.author ?? "We Runners Team",
@@ -135,8 +128,7 @@ export default async function BlogPostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
-      <SetAlternateUrl href={alternateHref} />
-      <Header />
+      <Header alternateHref={alternateHref} />
 
       <main className="min-h-screen bg-background pt-24 pb-16 px-4">
         <div className="max-w-3xl mx-auto">

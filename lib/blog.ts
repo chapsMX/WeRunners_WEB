@@ -7,6 +7,8 @@ export type PostFrontmatter = {
   /** Optional <title> for search results (used as-is); falls back to the title. */
   seoTitle?: string;
   date: string;
+  /** Last real content edit (YYYY-MM-DD). Set it when a published post changes. */
+  updated?: string;
   excerpt: string;
   author?: string;
   tags?: string[];
@@ -57,6 +59,7 @@ export function getPostBySlug(slug: string, locale: string): Post | null {
     title: data.title ?? "Untitled",
     seoTitle: data.seoTitle,
     date: data.date ?? "",
+    updated: data.updated,
     excerpt: data.excerpt ?? "",
     author: data.author,
     tags: data.tags,
@@ -83,6 +86,25 @@ export function getAllPosts(locale: string): PostMeta[] {
     })
     .filter((p): p is PostMeta => p !== null && !p.draft)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+/** When a post last changed: its edit date, or the publication date. */
+export function postLastModified(post: Pick<PostMeta, "date" | "updated">): Date {
+  return new Date(post.updated ?? post.date);
+}
+
+/**
+ * Posts to read next, in the same language: most tags in common first (newest
+ * wins ties), then the newest ones, so every post links to `limit` others.
+ */
+export function getRelatedPosts(slug: string, locale: string, limit = 3): PostMeta[] {
+  const all = getAllPosts(locale);
+  const tags = getPostBySlug(slug, locale)?.tags ?? [];
+  const shared = (p: PostMeta) => p.tags?.filter((t) => tags.includes(t)).length ?? 0;
+  return all
+    .filter((p) => p.slug !== slug)
+    .sort((a, b) => shared(b) - shared(a)) // stable: keeps newest first
+    .slice(0, limit);
 }
 
 // ─── SEO: canonical + hreflang for a post ────────────────────────────────────

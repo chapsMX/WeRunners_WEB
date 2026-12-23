@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
 import { signUpUrl } from "@/lib/app-links";
 
@@ -17,7 +18,7 @@ export default function Hero() {
       {/* Background image */}
       <Image
         src="/images/fondoHero.webp"
-        alt="We Runners hero background"
+        alt={t("imageAlt")}
         fill
         priority
         className="object-cover object-center"
@@ -57,17 +58,13 @@ export default function Hero() {
           >
             {t("cta_primary")}
           </Button>
-          <Button
-            variant="primary"
-            size="lg"
-            className="text-white"
-            onClick={() => {
-              trackEvent.registerClubClick("hero");
-              window.location.href = `/${locale}/for-clubs`;
-            }}
+          <Link
+            href={`/${locale}/for-clubs`}
+            className={buttonClasses({ size: "lg", className: "text-white" })}
+            onClick={() => trackEvent.registerClubClick("hero")}
           >
             {t("cta_secondary")}
-          </Button>
+          </Link>
         </div>
       </div>
 

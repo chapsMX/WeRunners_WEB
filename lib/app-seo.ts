@@ -41,7 +41,7 @@ export function appRobots(): MetadataRoute.Robots {
 // Public pages: the club directory, the leaderboard (and each closed month's
 // final standings), every active club and every runner profile. Run cards (/r/) and follower lists are noindex.
 export async function appSitemap(): Promise<MetadataRoute.Sitemap> {
-  const [months, clubs, users] = await Promise.all([
+  const [months, clubs, users, lastRun, lastMember] = await Promise.all([
     getLeaderboardMonths(),
     prisma.club.findMany({ where: { active: true }, select: { slug: true, updatedAt: true }, orderBy: { createdAt: "asc" } }),
     prisma.user.findMany({
@@ -49,12 +49,22 @@ export async function appSitemap(): Promise<MetadataRoute.Sitemap> {
       select: { username: true, updatedAt: true },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.activity.aggregate({
+      where: { countsForLeaderboard: true, clubId: { not: null } },
+      _max: { createdAt: true },
+    }),
+    prisma.clubMembership.aggregate({ _max: { joinedAt: true } }),
   ])
-  const now = new Date()
+  // Real dates only: a lastmod of "now" on every request makes Google ignore it.
+  const leaderboardChanged = lastRun._max.createdAt ?? undefined
+  const directoryDates = [...clubs.map((c) => c.updatedAt), lastMember._max.joinedAt].filter((d) => d !== null)
+  const directoryChanged = directoryDates.length
+    ? new Date(Math.max(...directoryDates.map((d) => d.getTime())))
+    : undefined
 
   return [
-    { url: `${APP_URL}/clubs`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${APP_URL}/leaderboard`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${APP_URL}/clubs`, lastModified: directoryChanged, changeFrequency: "daily", priority: 0.9 },
+    { url: `${APP_URL}/leaderboard`, lastModified: leaderboardChanged, changeFrequency: "daily", priority: 0.9 },
     ...months.map((m) => ({
       url: `${APP_URL}/leaderboard?month=${m.key}`,
       lastModified: m.end,

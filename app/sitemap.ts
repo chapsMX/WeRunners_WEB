@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { getAllPosts, getPostAlternates } from "@/lib/blog";
+import { getAllPosts, getPostAlternates, postLastModified } from "@/lib/blog";
 import { appSitemap, isAppHost } from "@/lib/app-seo";
 import { getEventSitemapEntries } from "@/lib/events";
 
@@ -33,13 +33,26 @@ function buildAlternates(path: string) {
   return { languages };
 }
 
+/** Newest of the dates, or undefined (lastmod is then left out). */
+function latest(dates: Date[]): Date | undefined {
+  return dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : undefined;
+}
+
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // app.w3runn3rs.com: clubs, profiles, leaderboard (lib/app-seo).
   if (isAppHost((await headers()).get("host"))) return appSitemap();
 
   const entries: MetadataRoute.Sitemap = [];
-  const now = new Date();
+  const events = await getEventSitemapEntries();
+
+  // lastmod only where there's a real date: Google stops trusting it when every
+  // request says "now". Fixed pages go without it.
+  const lastModifiedOf = (path: string, locale: string): Date | undefined => {
+    if (path === "/blog") return latest(getAllPosts(locale).map(postLastModified));
+    if (path === "/events") return latest(events.map((e) => e.updatedAt));
+    return undefined;
+  };
 
   // Rutas estáticas — una entrada por locale
   for (const route of staticRoutes) {
@@ -48,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}${route.path}`,
-        lastModified: now,
+        lastModified: lastModifiedOf(route.path, locale),
         changeFrequency: route.changeFrequency,
         priority: route.priority,
         alternates,
@@ -64,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!alt) continue;
       entries.push({
         url: alt.canonical,
-        lastModified: new Date(post.date),
+        lastModified: postLastModified(post),
         changeFrequency: "monthly",
         priority: 0.7,
         alternates: { languages: alt.languages },
@@ -73,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Events: one URL each, in the language the event is written in (its canonical).
-  for (const event of await getEventSitemapEntries()) {
+  for (const event of events) {
     entries.push({
       url: `${BASE_URL}/${event.language}/events/${event.slug}`,
       lastModified: event.updatedAt,

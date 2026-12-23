@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 import { buildPageMetadata } from "@/lib/metadata";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -11,7 +12,11 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  return buildPageMetadata(locale, "/blog");
+  const t = await getTranslations({ locale, namespace: "meta.blog" });
+  return buildPageMetadata(locale, "/blog", {
+    title: t("title"),
+    description: t("description"),
+  });
 }
 
 export default async function BlogPage({ params }: Props) {

@@ -8,7 +8,6 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
-import { useAlternateUrl } from "@/components/providers/AlternateUrlProvider";
 import { signInUrl } from "@/lib/app-links";
 
 // The club leaderboard lives in the app (relative in dev: localhost serves both).
@@ -21,7 +20,12 @@ const NAV_LINKS = [
   { href: "/ambassadors", labelKey: "nav.ambassadors" },
 ];
 
-export default function Header() {
+type Props = {
+  /** This page in the other language, when it isn't the same path (blog posts). */
+  alternateHref?: string;
+};
+
+export default function Header({ alternateHref }: Props) {
   const t = useTranslations();
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -36,13 +40,11 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const { alternateUrl } = useAlternateUrl();
-
   // Detect current locale from path
   const locale = pathname.startsWith("/es") ? "es" : "en";
   const otherLocale = locale === "en" ? "es" : "en";
   const localePath = pathname.replace(/^\/(en|es)/, "") || "/";
-  const switchHref = alternateUrl ?? `/${otherLocale}${localePath}`;
+  const switchHref = alternateHref ?? `/${otherLocale}${localePath}`;
   // "Sign in" goes last; it carries the page's language into the app.
   const navLinks = [...NAV_LINKS, { href: signInUrl(locale), labelKey: "nav.signin", app: true }];
 
@@ -63,7 +65,7 @@ export default function Header() {
           <Link
             href={`/${locale}`}
             className="flex items-center gap-3 group"
-            aria-label="We Runners — home"
+            aria-label={t("nav.home")}
           >
             <Image
               src="/images/logoAzul.png"
@@ -116,7 +118,7 @@ export default function Header() {
                   trackEvent.themeToggle(next as "dark" | "light");
                 }}
                 className={cn("transition-colors p-1", textBase)}
-                aria-label="Toggle theme"
+                aria-label={t("nav.toggleTheme")}
               >
                 {theme === "dark" ? (
                   // Sun icon
@@ -158,7 +160,7 @@ export default function Header() {
           <button
             className={cn("md:hidden transition-colors", textBase)}
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={t("nav.toggleMenu")}
           >
             {mobileOpen ? (
               <svg
@@ -222,7 +224,7 @@ export default function Header() {
                   }}
                   className="text-muted hover:text-foreground text-sm"
                 >
-                  {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+                  {theme === "dark" ? `☀️ ${t("nav.light")}` : `🌙 ${t("nav.dark")}`}
                 </button>
               )}
             </div>

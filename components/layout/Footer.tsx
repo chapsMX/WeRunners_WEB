@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { XIcon, InstagramIcon, FarcasterIcon, StravaIcon } from "@/components/ui/SocialIcons";
 
 const SOCIAL_LINKS = [
@@ -13,6 +14,7 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Footer() {
+  const t = useTranslations("footer");
   const pathname = usePathname();
   const locale = pathname.startsWith("/es") ? "es" : "en";
   return (
@@ -31,9 +33,9 @@ export default function Footer() {
               />
             </div>
             <p className="text-muted text-sm max-w-xs">
-              The global hub for running clubs.
+              {t("tagline1")}
               <br />
-              Pick your running club, make it count!
+              {t("tagline2")}
             </p>
           </div>
 
@@ -57,21 +59,35 @@ export default function Footer() {
         {/* Bottom */}
         <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-muted/70 text-sm">
-            © 2026 We Runners. All rights reserved.
+            © 2026 We Runners. {t("rights")}
           </p>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+            <Link
+              href={`/${locale}/for-clubs`}
+              className="text-muted/70 hover:text-foreground/80 transition-colors"
+            >
+              {t("forClubs")}
+            </Link>
+            <span className="text-slate-700">·</span>
+            <a
+              href="https://stats.w3runn3rs.com"
+              className="text-muted/70 hover:text-foreground/80 transition-colors"
+            >
+              {t("stats")}
+            </a>
+            <span className="text-slate-700">·</span>
             <Link
               href={`/${locale}/privacy-policy`}
               className="text-muted/70 hover:text-foreground/80 transition-colors"
             >
-              {locale === "es" ? "Privacidad" : "Privacy Policy"}
+              {t("privacy")}
             </Link>
             <span className="text-slate-700">·</span>
             <Link
               href={`/${locale}/terms-of-service`}
               className="text-muted/70 hover:text-foreground/80 transition-colors"
             >
-              {locale === "es" ? "Términos" : "Terms of Service"}
+              {t("terms")}
             </Link>
             <span className="text-slate-700">·</span>
             <a

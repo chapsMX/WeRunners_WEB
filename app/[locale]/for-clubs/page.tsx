@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
@@ -13,14 +14,10 @@ import { countryOptions } from "@/lib/countries";
 
 type Status = "idle" | "loading" | "success" | "duplicate" | "error";
 
-const STEPS = [
-  { step: 1, title: "Register your club",  description: "Fill out the form with your club details — name, city, logo and social media." },
-  { step: 2, title: "Verification",        description: "Your club info is reviewed by our team. Once approved, you get your own dashboard." },
-  { step: 3, title: "Invite your runners", description: "Share your club link. Your runners join, sync their wearables and start logging km." },
-  { step: 4, title: "Start competing",     description: "Weekly and monthly leaderboards, powered by real data from every run." },
-];
+const STEPS = [1, 2, 3, 4] as const;
 
 export default function ForClubsPage() {
+  const t = useTranslations("forClubs");
   const [clubName, setClubName]   = useState("");
   const [city, setCity]           = useState("");
   const [country, setCountry]     = useState("");
@@ -104,25 +101,24 @@ export default function ForClubsPage() {
 
           <div className="text-center mb-16">
             <h1 className="text-4xl md:text-6xl font-extrabold text-foreground mb-6">
-              Does your running club{" "}
-              <span className="text-brand-green">need a home?</span>
+              {t("title1")}{" "}
+              <span className="text-brand-green">{t("title2")}</span>
             </h1>
             <p className="text-xl text-muted max-w-2xl mx-auto">
-              Registering your club on We Runners is free and takes just a few
-              minutes. Once you&apos;re in, your club joins the global leaderboard.
+              {t("subtitle")}
             </p>
           </div>
 
           <div className="relative">
             <div className="hidden lg:block absolute top-8 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-transparent via-brand-green to-transparent opacity-30" />
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {STEPS.map(({ step, title, description }) => (
+              {STEPS.map((step) => (
                 <div key={step} className="relative flex flex-col items-center text-center">
                   <div className="w-16 h-16 rounded-full bg-brand-green/10 border border-brand-green/30 flex items-center justify-center mb-6 relative z-10">
                     <span className="text-brand-green font-extrabold text-xl">{step}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
-                  <p className="text-muted text-sm leading-relaxed">{description}</p>
+                  <h3 className="text-xl font-bold text-foreground mb-2">{t(`step${step}_title`)}</h3>
+                  <p className="text-muted text-sm leading-relaxed">{t(`step${step}_desc`)}</p>
                 </div>
               ))}
             </div>
@@ -144,7 +140,7 @@ export default function ForClubsPage() {
 
         <div className="relative z-10 max-w-xl mx-auto">
           <h2 className="text-3xl font-extrabold text-white mb-8 text-center">
-            Register Your Club
+            {t("formTitle")}
           </h2>
 
           {/* ── Success / duplicate state ── */}
@@ -152,29 +148,29 @@ export default function ForClubsPage() {
             <div className="bg-brand-green/10 border border-brand-green/30 rounded-2xl p-8 text-center">
               <p className="text-4xl mb-4">🏃</p>
               <h3 className="text-2xl font-extrabold text-white mb-3">
-                {status === "duplicate" ? "Already registered!" : "Submission received!"}
+                {status === "duplicate" ? t("duplicateTitle") : t("successTitle")}
               </h3>
               <p className="text-white/70 mb-8">
                 {status === "duplicate"
-                  ? "This club is already on our list. We'll reach out to you soon."
-                  : <>Your club registration is <strong className="text-white">pending approval</strong>. We&apos;ll review it and reach out to you soon. Check your inbox for a confirmation email.</>
+                  ? t("duplicateBody")
+                  : t.rich("successBody", { strong: (chunks) => <strong className="text-white">{chunks}</strong> })
                 }
               </p>
               <Link
-                href="/"
+                href={`/${locale}`}
                 className="inline-flex items-center gap-2 text-brand-green font-semibold hover:underline"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                   <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
                 </svg>
-                Back to home
+                {t("backHome")}
               </Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <Input
                 type="text"
-                placeholder="Club name *"
+                placeholder={t("clubName")}
                 value={clubName}
                 onChange={(e) => setClubName(e.target.value)}
                 required
@@ -182,14 +178,14 @@ export default function ForClubsPage() {
               />
               <Input
                 type="text"
-                placeholder="City *"
+                placeholder={t("city")}
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 required
                 disabled={status === "loading"}
               />
               <select
-                aria-label="Country"
+                aria-label={t("countryLabel")}
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 required
@@ -197,7 +193,7 @@ export default function ForClubsPage() {
                 className={`w-full rounded-lg bg-surface-alt border border-line px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${country ? "text-foreground" : "text-muted"}`}
               >
                 <option value="" disabled>
-                  {locale === "es" ? "País *" : "Country *"}
+                  {t("country")}
                 </option>
                 {countries.map((c) => (
                   <option key={c.code} value={c.code} className="text-foreground" suppressHydrationWarning>
@@ -207,7 +203,7 @@ export default function ForClubsPage() {
               </select>
               <Input
                 type="email"
-                placeholder="Contact email *"
+                placeholder={t("email")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -215,7 +211,7 @@ export default function ForClubsPage() {
               />
               <Input
                 type="number"
-                placeholder="Approximate number of runners"
+                placeholder={t("runners")}
                 value={runners}
                 onChange={(e) => setRunners(e.target.value)}
                 min="1"
@@ -225,7 +221,7 @@ export default function ForClubsPage() {
               <Input
                 type="text"
                 inputMode="url"
-                placeholder="Website (optional)  https://yourclub.com"
+                placeholder={t("website")}
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 disabled={status === "loading"}
@@ -234,33 +230,33 @@ export default function ForClubsPage() {
               {/* ── Social Media ── */}
               <div className="pt-2">
                 <p className="text-sm font-semibold text-white mb-3">
-                  Social Media <span className="text-white/50 font-normal">(optional)</span>
+                  {t("social")} <span className="text-white/50 font-normal">{t("optional")}</span>
                 </p>
                 <div className="flex flex-col gap-3">
                   <Input
                     type="text"
-                    placeholder="Instagram  @handle"
+                    placeholder={`Instagram  ${t("handle")}`}
                     value={instagram}
                     onChange={(e) => setInstagram(e.target.value)}
                     disabled={status === "loading"}
                   />
                   <Input
                     type="text"
-                    placeholder="Twitter / X  @handle"
+                    placeholder={`Twitter / X  ${t("handle")}`}
                     value={twitter}
                     onChange={(e) => setTwitter(e.target.value)}
                     disabled={status === "loading"}
                   />
                   <Input
                     type="text"
-                    placeholder="TikTok  @handle"
+                    placeholder={`TikTok  ${t("handle")}`}
                     value={tiktok}
                     onChange={(e) => setTiktok(e.target.value)}
                     disabled={status === "loading"}
                   />
                   <Input
                     type="text"
-                    placeholder="Facebook  @handle"
+                    placeholder={`Facebook  ${t("handle")}`}
                     value={facebook}
                     onChange={(e) => setFacebook(e.target.value)}
                     disabled={status === "loading"}
@@ -289,7 +285,7 @@ export default function ForClubsPage() {
                   {logoPreview ? (
                     <Image
                       src={logoPreview}
-                      alt="Logo preview"
+                      alt={t("logoAlt")}
                       width={80}
                       height={80}
                       className="rounded-lg object-contain"
@@ -303,13 +299,13 @@ export default function ForClubsPage() {
                     </svg>
                   )}
                   <span className="text-sm text-white/60">
-                    {logoFile ? logoFile.name : "Upload your club logo"}
+                    {logoFile ? logoFile.name : t("logoUpload")}
                   </span>
                   {logoFile ? (
-                    <span className="text-xs text-brand-green">✓ Ready to upload</span>
+                    <span className="text-xs text-brand-green">✓ {t("logoReady")}</span>
                   ) : (
                     <span className="text-xs text-white/30">
-                      Recommended size: 1,000 × 1,000 px · JPG or PNG
+                      {t("logoHint")}
                     </span>
                   )}
                 </button>
@@ -322,17 +318,17 @@ export default function ForClubsPage() {
                 className="text-white w-full mt-2"
                 disabled={status === "loading"}
               >
-                {status === "loading" ? "Registering…" : "Register Your Club — It's Free →"}
+                {status === "loading" ? t("submitting") : t("submit")}
               </Button>
 
               {status === "error" && (
                 <p className="text-sm text-red-400 text-center">
-                  Something went wrong. Please try again.
+                  {t("error")}
                 </p>
               )}
 
               <p className="text-white/40 text-sm text-center">
-                Free forever. No credit card required.
+                {t("free")}
               </p>
             </form>
           )}
