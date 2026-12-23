@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { blogRedirects } from "./lib/blog-redirects.mjs";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -26,6 +27,7 @@ const nextConfig = {
       { source: "/es/waitlist", destination: signUp("es"), permanent: true },
       // Admin › Waitlist is now Admin › Users (?tab= is carried over).
       { source: "/admin/waitlist", destination: "/admin/users", permanent: true },
+      ...blogRedirects(),
     ];
   },
   images: {

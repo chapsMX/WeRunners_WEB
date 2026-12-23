@@ -12,7 +12,6 @@ import {
   getRelatedPosts,
   getPostAlternates,
 } from "@/lib/blog";
-import { SetAlternateUrl } from "@/components/blog/SetAlternateUrl";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { YouTubeEmbed } from "@/components/blog/YouTubeEmbed";
@@ -82,7 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
   const alternateSlug = getAlternateSlug(slug, locale, otherLocale);
   const alternateHref = alternateSlug
     ? `/${otherLocale}/blog/${alternateSlug}`
-    : null;
+    : `/${otherLocale}/blog`;
 
   const related = getRelatedPosts(slug, locale);
 
@@ -129,8 +128,7 @@ export default async function BlogPostPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
-      <SetAlternateUrl href={alternateHref} />
-      <Header />
+      <Header alternateHref={alternateHref} />
 
       <main className="min-h-screen bg-background pt-24 pb-16 px-4">
         <div className="max-w-3xl mx-auto">
