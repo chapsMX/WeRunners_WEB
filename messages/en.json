@@ -1290,5 +1290,14 @@
   "recentPosts": {
     "title": "From the blog",
     "all": "All posts"
+  },
+  "shares": {
+    "hello": "Hi, {name}",
+    "helloNoName": "Hi, runner",
+    "intro": "Your runs of the week will show up here, ready to turn into a video.",
+    "deviceTitle": "Your device",
+    "deviceReady": "Already connected through We Runners. There's nothing else to do.",
+    "deviceNone": "You don't have a device connected yet.",
+    "deviceConnect": "Connect it in the app"
   }
 }

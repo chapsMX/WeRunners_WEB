@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getAllPosts, getPostAlternates, postLastModified } from "@/lib/blog";
 import { appSitemap, isAppHost } from "@/lib/app-seo";
 import { getEventSitemapEntries } from "@/lib/events";
+import { isSharesHost } from "@/lib/hosts";
 
 const BASE_URL = "https://www.w3runn3rs.com";
 const locales = ["en", "es"] as const;
@@ -41,7 +42,9 @@ function latest(dates: Date[]): Date | undefined {
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // app.w3runn3rs.com: clubs, profiles, leaderboard (lib/app-seo).
-  if (isAppHost((await headers()).get("host"))) return appSitemap();
+  const host = (await headers()).get("host");
+  if (isAppHost(host)) return appSitemap();
+  if (isSharesHost(host)) return [];
 
   const entries: MetadataRoute.Sitemap = [];
   const events = await getEventSitemapEntries();

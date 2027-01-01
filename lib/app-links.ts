@@ -11,3 +11,6 @@ export const signUpUrl = (locale: Locale) => `${APP_BASE}/auth/sign-in?mode=sign
 
 /** Signed in → dashboard; otherwise middleware sends them to sign-in. */
 export const signInUrl = (locale: Locale) => `${APP_BASE}/dashboard?lang=${locale}`
+
+/** The runner's dashboard, where the watch is connected. */
+export const dashboardUrl = `${APP_BASE}/dashboard`
