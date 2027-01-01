@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
 import { routing } from "./i18n/routing"
 import { AMBASSADOR_APPLY_PATH, AMBASSADOR_INTENT_COOKIE, AMBASSADOR_INTENT_MAX_AGE } from "./lib/ambassador-intent"
+import { APP_ORIGIN, isProductionHost, isSharesHost, isSharesPath, SHARES_ORIGIN, SHARES_PATH } from "./lib/hosts"
+import { findLegacySession, SESSION_COOKIE_PREFIX, upgradeBrowserCookies, upgradeRequestCookies } from "./lib/session-cookie"
 import { APP_LOCALE_COOKIE, APP_LOCALE_MAX_AGE, isAppLocale } from "./lib/app-locale"
 
 const intlMiddleware = createMiddleware(routing)
@@ -28,9 +30,12 @@ function isPublicAppPath(pathname: string): boolean {
   )
 }
 
-// La cookie de sesión de Better Auth se llama "better-auth.session_token" en
-// HTTP (local) y "__Secure-better-auth.session_token" en HTTPS (producción).
-// getSessionCookie resuelve ambos nombres.
+// La cookie de sesión de Better Auth se llama "werunners.session_token" en
+// HTTP (local) y "__Secure-werunners.session_token" en HTTPS (producción).
+// getSessionCookie resuelve ambos nombres (lib/session-cookie).
+function hasSessionCookie(request: NextRequest): boolean {
+  return Boolean(getSessionCookie(request, { cookiePrefix: SESSION_COOKIE_PREFIX }))
+}
 
 // Prefijos de rutas que pertenecen al app — se saltan i18n en cualquier host
 const APP_PATH_PREFIXES = [
@@ -63,7 +68,7 @@ function handleAppRequest(request: NextRequest): NextResponse {
 
   // Checa solo la existencia de la cookie — sin DB, edge-compatible.
   // La validación real de sesión + beta gate ocurre en (protected)/layout.tsx
-  const hasSession = Boolean(getSessionCookie(request))
+  const hasSession = hasSessionCookie(request)
   const isPublic = isPublicAppPath(pathname)
 
   if (!isPublic && !hasSession) {
@@ -75,7 +80,8 @@ function handleAppRequest(request: NextRequest): NextResponse {
     return redirect
   }
 
-  const response = NextResponse.next()
+  // With the request's headers: its session cookie may have just been renamed.
+  const response = NextResponse.next({ request: { headers: request.headers } })
   if (isAmbassadorIntent(request)) setAmbassadorIntentCookie(response)
   setLocaleFromQuery(request, response)
   return response
@@ -110,8 +116,41 @@ function setAmbassadorIntentCookie(response: NextResponse) {
   })
 }
 
-export default function middleware(request: NextRequest) {
+// shares.w3runn3rs.com/x → app/shares/x. Signing in happens in the app, which
+// shares its session cookie and sends the runner back here.
+function handleSharesRequest(request: NextRequest): NextResponse {
+  const { pathname, search } = request.nextUrl
+  if (!hasSessionCookie(request)) {
+    const signIn = new URL("/auth/sign-in", APP_ORIGIN)
+    signIn.searchParams.set("callbackUrl", `${SHARES_ORIGIN}${pathname}${search}`)
+    return NextResponse.redirect(signIn)
+  }
+  const url = request.nextUrl.clone()
+  url.pathname = pathname === "/" ? SHARES_PATH : `${SHARES_PATH}${pathname}`
+  const response = NextResponse.rewrite(url, { request: { headers: request.headers } })
+  setLocaleFromQuery(request, response)
+  return response
+}
+
+export default function middleware(request: NextRequest): NextResponse {
+  const legacy = findLegacySession(request)
+  if (legacy) upgradeRequestCookies(request, legacy)
+  const response = route(request)
+  if (legacy) upgradeBrowserCookies(request, response, legacy)
+  return response
+}
+
+function route(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl
+  const host = request.headers.get("host")
+
+  if (isSharesHost(host)) return handleSharesRequest(request)
+
+  // Shares has its own domain; by path it only opens on localhost and previews.
+  if (isSharesPath(pathname)) {
+    if (!isProductionHost(host)) return handleAppRequest(request)
+    return NextResponse.redirect(new URL(pathname.slice(SHARES_PATH.length) || "/", SHARES_ORIGIN))
+  }
 
   // app.* no tiene página en "/" → al dashboard. Sin sesión, /dashboard
   // a su vez manda al login con callbackUrl=/dashboard.

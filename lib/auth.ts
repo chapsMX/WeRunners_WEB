@@ -2,6 +2,14 @@ import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { prisma } from "./prisma"
 import { sendVerificationEmail, sendWelcomeEmails } from "./auth-emails"
+import { SHARES_ORIGIN } from "./hosts"
+import { SESSION_COOKIE_PREFIX, sessionCookieDomain } from "./session-cookie"
+
+// One session for app. and shares. (lib/session-cookie). Host-only elsewhere
+// (localhost, previews).
+const cookieDomain = process.env.BETTER_AUTH_URL
+  ? sessionCookieDomain(new URL(process.env.BETTER_AUTH_URL).host)
+  : undefined
  
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -11,6 +19,14 @@ export const auth = betterAuth({
   // URL base de la app — usa la variable de entorno
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+
+  // Shares signs in through the app and comes back to its own host.
+  trustedOrigins: [SHARES_ORIGIN],
+
+  advanced: {
+    cookiePrefix: SESSION_COOKIE_PREFIX,
+    ...(cookieDomain ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } } : {}),
+  },
  
   // Providers habilitados
   socialProviders: {

@@ -10,6 +10,7 @@ import AppFooter from "@/components/layout/AppFooter"
 import SignInForm from "./SignInForm"
 import { appOpenGraph, appTwitter } from "@/lib/app-share-metadata"
 import { getInviteClubFromCookie } from "@/lib/club-invite"
+import { safeCallback } from "@/lib/hosts"
 
 // The tab gets "Sign In" in the app's language; link previews (app.w3runn3rs.com
 // is a link people share) get the marketing title instead, in English (bots
@@ -29,16 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Props = { searchParams: Promise<{ callbackUrl?: string | string[] }> }
-
-/**
- * Where to go once signed in: a same-site path only (no "//host" or absolute
- * URLs), and never back into /auth/ (that would loop here).
- */
-function safeCallback(value: string | string[] | undefined): string {
-  const v = Array.isArray(value) ? value[0] : value
-  if (v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") && !v.startsWith("/auth/")) return v
-  return "/dashboard"
-}
 
 export default async function SignInPage({ searchParams }: Props) {
   // Already signed in (e.g. a landing "Join" CTA) → straight on, not the form.

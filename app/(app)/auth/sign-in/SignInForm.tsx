@@ -5,6 +5,7 @@ import Image from "next/image"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { authClient } from "@/lib/auth-client"
+import { safeCallback } from "@/lib/hosts"
 
 type Mode = "signin" | "signup"
 
@@ -29,7 +30,7 @@ export default function SignInForm({
   const t = useTranslations("signIn")
   const locale = useLocale()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard"
+  const callbackUrl = safeCallback(searchParams.get("callbackUrl"))
 
   // ?mode=signup (e.g. the admin's account invite email) opens on "create account".
   const [mode, setMode] = useState<Mode>(inviteClub || searchParams.get("mode") === "signup" ? "signup" : "signin")
