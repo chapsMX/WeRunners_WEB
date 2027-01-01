@@ -1294,10 +1294,27 @@
   "shares": {
     "hello": "Hola, {name}",
     "helloNoName": "Hola, runner",
-    "intro": "Aquí verás tus carreras de la semana, listas para convertirlas en video.",
+    "intro": "Tus carreras de la semana, listas para convertirlas en video.",
     "deviceTitle": "Tu dispositivo",
     "deviceReady": "Ya está conectado desde We Runners. No tienes que hacer nada más.",
     "deviceNone": "Todavía no tienes un dispositivo conectado.",
-    "deviceConnect": "Conéctalo en la app"
+    "deviceConnect": "Conéctalo en la app",
+    "weekTitle": "Esta semana",
+    "weekRuns": "{count, plural, one {# carrera} other {# carreras}}",
+    "time": "Tiempo",
+    "pace": "Ritmo",
+    "heartRate": "Pulso",
+    "elevation": "Desnivel",
+    "latest": "Tu última carrera",
+    "allRuns": "Tus carreras de la semana",
+    "noRoute": "Sin ruta: carrera en interior",
+    "noGps": "Sin ruta registrada",
+    "typeRUN": "Carrera",
+    "typeTRAIL": "Carrera de trail",
+    "typeTREADMILL": "Carrera en caminadora",
+    "emptyTitle": "Todavía no hay carreras esta semana",
+    "emptyText": "Sal a correr y sincroniza tu reloj. Tu carrera aparecerá aquí sola.",
+    "reset": "La semana se reinicia cada domingo y sus carreras se borran de Shares.",
+    "demo": "Datos de ejemplo"
   }
 }

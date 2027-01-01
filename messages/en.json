@@ -1294,10 +1294,27 @@
   "shares": {
     "hello": "Hi, {name}",
     "helloNoName": "Hi, runner",
-    "intro": "Your runs of the week will show up here, ready to turn into a video.",
+    "intro": "Your runs of the week, ready to turn into a video.",
     "deviceTitle": "Your device",
     "deviceReady": "Already connected through We Runners. There's nothing else to do.",
     "deviceNone": "You don't have a device connected yet.",
-    "deviceConnect": "Connect it in the app"
+    "deviceConnect": "Connect it in the app",
+    "weekTitle": "This week",
+    "weekRuns": "{count, plural, one {# run} other {# runs}}",
+    "time": "Time",
+    "pace": "Pace",
+    "heartRate": "Heart rate",
+    "elevation": "Elevation gain",
+    "latest": "Your latest run",
+    "allRuns": "Your runs this week",
+    "noRoute": "No route: indoor run",
+    "noGps": "No route recorded",
+    "typeRUN": "Run",
+    "typeTRAIL": "Trail run",
+    "typeTREADMILL": "Treadmill run",
+    "emptyTitle": "No runs yet this week",
+    "emptyText": "Go for a run and sync your watch. It will show up here on its own.",
+    "reset": "The week starts over every Sunday and its runs are deleted from Shares.",
+    "demo": "Sample data"
   }
 }

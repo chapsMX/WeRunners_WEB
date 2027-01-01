@@ -10,6 +10,8 @@ import { getValidAccessToken } from "./connection"
 import { ingestSuuntoWorkout, isSuuntoRun, SUUNTO_RUN_TYPES, type SuuntoGear, type SuuntoWorkout } from "./ingest"
 import { parseFitPoints } from "@/lib/fit"
 import { buildRouteShape, saveActivityRoute } from "@/lib/routes"
+import { readFitSamples } from "@/lib/shares/fit"
+import { saveSharesRun } from "@/lib/shares/runs"
 
 export const MAX_SUUNTO_EVENT_ATTEMPTS = 5
 
@@ -64,6 +66,12 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
     const result = outcome.status === "stored" ? (outcome.counts ? "counted" : `excluded_${outcome.reason}`) : `skipped_${outcome.why}`
     const w = workout as SuuntoWorkout
     const route = outcome.status === "stored" && hasGps(w) ? await saveSuuntoRoute(accessToken, conn.userId, workoutKey) : null
+    if (outcome.status === "stored") {
+      await saveSharesRun(conn.userId, "SUUNTO", workoutKey, async () => {
+        const fit = await getWorkoutFit(accessToken, workoutKey)
+        return fit && readFitSamples(fit)
+      })
+    }
     return done(route ? `${result}+${route}` : result)
   } catch (e) {
     const message = JSON.stringify(describeSuuntoError(e))

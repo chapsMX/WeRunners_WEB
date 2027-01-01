@@ -5,7 +5,7 @@ export function PrivacyPolicyEs() {
   return (
     <>
       <h1>Política de privacidad</h1>
-      <p className="text-slate-400 text-sm">Última actualización: 22 de diciembre de 2026 | Ciudad de México, México</p>
+      <p className="text-slate-400 text-sm">Última actualización: 1 de enero de 2027 | Ciudad de México, México</p>
 
       <p>
         Este aviso de privacidad explica qué datos personales recaba We Runners, para qué los usamos, qué pueden ver otras
@@ -64,6 +64,14 @@ export function PrivacyPolicyEs() {
         Guardamos el resumen de la corrida tal como lo envió el proveedor, para poder revisar y corregir cómo se contó
         cada corrida. También guardamos, cifradas, las credenciales de acceso necesarias para recibir tus corridas. Los
         proveedores solo envían corridas registradas después de que te conectas; no recibimos tu historial.
+      </p>
+
+      <h3>Shares (videos de tus corridas)</h3>
+      <p>
+        Si usas Shares (<strong>shares.w3runn3rs.com</strong>), también guardamos las muestras detalladas de tus corridas
+        de la semana: puntos GPS, tiempo, distancia, altitud, frecuencia cardiaca, velocidad y cadencia. Las usamos solo
+        para mostrarte tu semana y crear tus videos. No suman a ningún club ni leaderboard, y nadie más las ve, a menos que
+        publiques un video que las muestre. Empezamos a guardarlas la primera vez que abres Shares.
       </p>
 
       <h3>Formularios del sitio</h3>
@@ -178,6 +186,10 @@ export function PrivacyPolicyEs() {
       <h2>8. Cuánto tiempo guardamos tus datos y cómo borrarlos</h2>
       <ul>
         <li>Datos de cuenta, perfil, club y corridas: mientras tu cuenta esté activa.</li>
+        <li>
+          Datos de Shares: tus corridas de la semana salen de Shares cada domingo a las 00:00 de tu hora local, y las
+          borramos en las siguientes 24 horas. El resumen de tus corridas en la app no cambia.
+        </li>
         <li>Datos de la lista de espera: hasta que nos pidas quitarlos.</li>
         <li>Registros técnicos: por un periodo corto, por seguridad y para resolver fallas.</li>
       </ul>
