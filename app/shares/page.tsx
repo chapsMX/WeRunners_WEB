@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { DeviceResultNotice } from "@/components/app/dashboard/DeviceConnect"
 import { Device } from "@/components/shares/Device"
 import { Figure } from "@/components/shares/Figure"
+import { HowItWorks } from "@/components/shares/HowItWorks"
 import { LitRun, RunLink } from "@/components/shares/RunLink"
 import { RunMap } from "@/components/shares/RunMap"
 import { Welcome } from "@/components/shares/Welcome"
@@ -25,8 +26,13 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
   const viewer = await requireSharesViewer()
   const { now } = viewer
   const [{ t, locale }, runs, link] = await Promise.all([getAppTranslator("shares"), getWeekRuns(viewer, now), sharesLinks()])
-  const notice = viewer.guest ? null : <ConnectResult query={await searchParams} />
-  if (runs.length === 0) return <EmptyWeek viewer={viewer} notice={notice} />
+  const query = await searchParams
+  const notice = viewer.guest ? null : <ConnectResult query={query} />
+  if (runs.length === 0) {
+    // New here: explain Shares once, but not over the result of connecting a watch.
+    const explain = !viewer.demo && !(query.garmin || query.polar || query.suunto)
+    return <EmptyWeek viewer={viewer} notice={notice} explain={explain} />
+  }
 
   const format = sharesFormat(locale)
   const run = runs[0]
@@ -171,7 +177,7 @@ function Day({ runs, longest, letter, number, label, href, current }: DayProps) 
 }
 
 /** What Shares is and what happens to its data. */
-async function Intro({ viewer }: { viewer: SharesViewer }) {
+async function Intro({ viewer, explain = false }: { viewer: SharesViewer; explain?: boolean }) {
   const { t } = await getAppTranslator("shares")
   return (
     <header className="head">
@@ -180,10 +186,12 @@ async function Intro({ viewer }: { viewer: SharesViewer }) {
       </h1>
       <p className="intro">{t("introText")}</p>
       <p className="intro">{t("introData")}</p>
-      {viewer.guest && (
+      {viewer.guest ? (
         <a href="#connect" className="btn">
           {t("guest.connect")}
         </a>
+      ) : (
+        <HowItWorks canConnect={!viewer.connectedProvider && !viewer.demo} autoOpen={explain} />
       )}
       {viewer.demo && <p className="demo">{t("demo")}</p>}
     </header>
@@ -206,11 +214,11 @@ function ConnectResult({ query }: { query: Query }) {
   )
 }
 
-async function EmptyWeek({ viewer, notice }: { viewer: SharesViewer; notice: ReactNode }) {
+async function EmptyWeek({ viewer, notice, explain }: { viewer: SharesViewer; notice: ReactNode; explain: boolean }) {
   const { t } = await getAppTranslator("shares")
   return (
     <>
-      <Intro viewer={viewer} />
+      <Intro viewer={viewer} explain={explain} />
       {notice}
       <section className="empty">
         <h2>{t("emptyTitle")}</h2>

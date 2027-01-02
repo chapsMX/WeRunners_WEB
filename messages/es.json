@@ -1413,6 +1413,9 @@
     "disconnectConfirm": "Ya no llegarán carreras nuevas. Las que tienes se quedan hasta el domingo.",
     "disconnectYes": "Sí, desconectar",
     "disconnectNo": "Cancelar",
-    "disconnectFailed": "No pudimos desconectarlo. Intenta de nuevo."
+    "disconnectFailed": "No pudimos desconectarlo. Intenta de nuevo.",
+    "howConnect": "Conectar mi reloj",
+    "howDone": "Entendido",
+    "howClose": "Cerrar"
   }
 }

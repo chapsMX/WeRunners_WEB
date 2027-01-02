@@ -54,7 +54,7 @@
 .shares .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin-top: 16px; background: var(--green); color: #06230a; font-weight: 680; }
 
 .shares [role="status"] { margin-bottom: 20px; }
-.shares .device { margin-top: 48px; }
+.shares .device { margin-top: 48px; scroll-margin-top: 104px; }
 .shares .empty + .device { margin-top: 0; }
 .shares .device .quiet { display: block; margin-top: 16px; }
 .shares .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
@@ -69,9 +69,9 @@
 .shares .welcome { display: grid; gap: 56px; margin-top: 56px; }
 .shares .welcome > section { border-top: 1px solid var(--rule); padding-top: 28px; scroll-margin-top: 80px; }
 .shares .welcome h2 { font-size: 26px; line-height: 1.15; font-weight: 800; font-stretch: 114%; letter-spacing: -.01em; margin-bottom: 8px; }
-.shares .welcome h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-.shares .welcome :is(.steps, .facts) { display: grid; gap: 24px; margin-top: 20px; }
-.shares .welcome :is(.steps, .facts) p { color: var(--soft); max-width: 52ch; }
+.shares :is(.steps, .facts) h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.shares :is(.steps, .facts) { display: grid; gap: 24px; margin-top: 20px; }
+.shares :is(.steps, .facts) p { color: var(--soft); max-width: 52ch; }
 .shares .steps { counter-reset: step; }
 .shares .steps li { counter-increment: step; display: grid; grid-template: auto 1fr / 44px 1fr; }
 .shares .steps li::before { content: counter(step); grid-row: span 2; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 114%; color: var(--green); }
@@ -82,6 +82,21 @@
 .shares .brands .soon { color: var(--dim); background: none; }
 .shares .brands .soon b { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 760; }
 .shares .run-join { margin-top: 48px; }
+
+/* "How it works", for people with an account: a sheet on phones, centered from 640px */
+.shares .how-link { justify-self: start; padding: 8px 0; color: var(--green); font-weight: 620; text-decoration: underline; text-underline-offset: 3px; }
+html:has(.shares .how[open]) { overflow: hidden; }
+.shares .how { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; margin: 0; padding: 0; border: 1px solid var(--rule); border-width: 1px 0 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+.shares .how::backdrop { background: rgb(3 12 30 / .78); }
+.shares .how-panel { display: flex; flex-direction: column; max-height: 92dvh; }
+.shares .how header { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 12px 20px; border-bottom: 1px solid var(--rule); }
+.shares .how header h2 { font-size: 22px; font-weight: 800; font-stretch: 114%; }
+.shares .how header button { display: grid; place-content: center; width: 44px; height: 44px; color: var(--soft); }
+.shares .how-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 24px; }
+.shares .how-data { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); font-size: 19px; font-weight: 720; font-stretch: 108%; }
+.shares .how .facts { gap: 16px; margin-top: 12px; }
+.shares .how footer { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); }
+.shares .how .btn { width: 100%; justify-content: center; margin: 0; }
 
 /* The map */
 .shares .map { position: absolute; inset: 0; overflow: hidden; }
@@ -174,6 +189,9 @@
 @media (min-width: 640px) {
   .shares { --pad: 24px; }
   .shares .brands { grid-template-columns: 1fr 1fr; }
+  .shares .how { inset: 0; width: 560px; height: fit-content; max-height: 86dvh; margin: auto; border-width: 1px; }
+  .shares .how-panel { max-height: calc(86dvh - 2px); }
+  .shares .how .btn { width: auto; }
 }
 @media (min-width: 760px) {
   .shares .run-figs { display: flex; flex-wrap: wrap; gap: 20px 48px; }

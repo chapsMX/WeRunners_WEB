@@ -1413,6 +1413,9 @@
     "disconnectConfirm": "New runs will stop arriving. The ones you have stay until Sunday.",
     "disconnectYes": "Yes, disconnect",
     "disconnectNo": "Cancel",
-    "disconnectFailed": "We couldn't disconnect it. Try again."
+    "disconnectFailed": "We couldn't disconnect it. Try again.",
+    "howConnect": "Connect my watch",
+    "howDone": "Got it",
+    "howClose": "Close"
   }
 }

@@ -24,7 +24,7 @@ export async function Device({ viewer }: { viewer: SharesViewer }) {
   const brand = BRANDS.find((b) => b === viewer.connectedProvider?.toLowerCase())
   if (!brand) {
     return (
-      <section className="device">
+      <section className="device" id="connect">
         <h2>{t("guest.connect")}</h2>
         <p className="soft">{t("deviceNone")}</p>
         <Brands />
