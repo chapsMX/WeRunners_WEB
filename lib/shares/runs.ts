@@ -4,7 +4,8 @@
 // webhook event: the run already counted for the club.
 import { Prisma, type ActivitySource, type SharesRun } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { demoWeek } from "./demo"
+import { COMPARE_DAYS, type PastRun } from "./compare"
+import { demoHistory, demoWeek } from "./demo"
 import type { RunSamples } from "./samples"
 import { offsetOf, weekEnd } from "./week"
 
@@ -72,4 +73,18 @@ export async function getWeekRuns(user: { id: string; timezone: string; demo: bo
     omit: { userId: true, expiresAt: true, createdAt: true },
   })
   return runs.map((run) => ({ ...run, samples: run.samples as RunSamples | null }))
+}
+
+/**
+ * The runner's earlier runs, to compare this week's with. Summaries the app
+ * already has (Activity), only read: Shares keeps no history of its own.
+ */
+export async function getHistory(user: { id: string; timezone: string; demo: boolean }, now = new Date()): Promise<PastRun[]> {
+  if (user.demo) return demoHistory(now, offsetOf(user.timezone, now))
+  const runs = await prisma.activity.findMany({
+    // One more week: this week's first run looks back 90 days too.
+    where: { userId: user.id, activityDate: { gte: new Date(now.getTime() - (COMPARE_DAYS + 7) * 86_400_000) } },
+    select: { activityDate: true, distanceMeters: true, durationSeconds: true, avgHeartRate: true },
+  })
+  return runs.map(({ activityDate, ...run }) => ({ startedAt: activityDate, ...run }))
 }

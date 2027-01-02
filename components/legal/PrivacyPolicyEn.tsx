@@ -158,6 +158,10 @@ export function PrivacyPolicyEn() {
         <li><strong>Vercel</strong>: hosting, and storage of images you upload (photos, banners, logos).</li>
         <li><strong>Neon</strong>: our database.</li>
         <li><strong>Resend</strong>: sending emails.</li>
+        <li>
+          <strong>OpenFreeMap</strong>: the street map in Shares. Your browser asks it directly for the area around your
+          route, so it sees that area and your IP address, but not your run or who you are.
+        </li>
         <li><strong>Google</strong>: sign-in with Google, and Google Analytics.</li>
         <li><strong>Garmin, Polar and Suunto</strong>: the sources of your runs, when you connect them.</li>
       </ul>

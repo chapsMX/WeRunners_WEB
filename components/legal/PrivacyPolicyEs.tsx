@@ -159,6 +159,10 @@ export function PrivacyPolicyEs() {
         <li><strong>Vercel</strong>: hosting y almacenamiento de las imágenes que subes (fotos, portadas, logos).</li>
         <li><strong>Neon</strong>: nuestra base de datos.</li>
         <li><strong>Resend</strong>: envío de correos.</li>
+        <li>
+          <strong>OpenFreeMap</strong>: el mapa de calles en Shares. Tu navegador le pide directamente la zona alrededor
+          de tu ruta, así que ve esa zona y tu dirección IP, pero no tu corrida ni quién eres.
+        </li>
         <li><strong>Google</strong>: inicio de sesión con Google y Google Analytics.</li>
         <li><strong>Garmin, Polar y Suunto</strong>: el origen de tus corridas, cuando los conectas.</li>
       </ul>

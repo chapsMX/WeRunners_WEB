@@ -1,0 +1,100 @@
+/* Shares: Running Dashboard's look, phone first. Everything hangs off .shares;
+   the map (components/shares/map) creates the .stage-* elements itself. */
+.shares {
+  --bg: #071b40; --ink: #f3f7ff; --soft: #b4c6ea; --dim: #8fa6d6; --rule: #1d4183; --raise: #11306b; --green: #63f807;
+  --pad: 20px;
+  min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-archivo), system-ui, sans-serif; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums;
+}
+.shares main { flex: 1; padding: 24px var(--pad) 56px; width: 100%; max-width: 1680px; margin: 0 auto; }
+.shares :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.shares h1 { font-size: clamp(36px, 10.5vw, 44px); line-height: 1.02; font-weight: 800; font-stretch: 118%; letter-spacing: -.02em; text-wrap: balance; }
+.shares h2 { font-size: 19px; line-height: 1.3; font-weight: 720; font-stretch: 108%; letter-spacing: -.005em; }
+.shares .quiet { color: var(--dim); font-size: 14px; }
+.shares .soft { color: var(--soft); }
+
+.shares-top { border-bottom: 1px solid var(--rule); }
+.shares-top > div { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 var(--pad); max-width: 1680px; margin: 0 auto; }
+.shares-top span { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 720; font-stretch: 108%; }
+
+.shares .head { display: grid; gap: 8px; margin-bottom: 20px; }
+.shares .head .demo { justify-self: start; border: 1px solid var(--green); color: var(--green); font-size: 13px; padding: 2px 9px; }
+.shares .grid-home { display: grid; gap: 28px; }
+/* On a phone the map goes right under the headline, before the numbers. */
+.shares .side { display: contents; }
+.shares .side > section { display: grid; gap: 12px; }
+.shares .side > section + section { border-top: 1px solid var(--rule); padding-top: 24px; }
+.shares .map-box { order: -1; position: relative; height: min(64dvh, 480px); margin: 0 calc(var(--pad) * -1); background: #061737; overflow: hidden; }
+
+.shares .figs { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 40px; }
+.shares .figs dt { color: var(--dim); font-size: 13.5px; }
+.shares .figs dd { font-size: 36px; font-weight: 800; font-stretch: 114%; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; }
+.shares .figs small { font-size: 15px; font-weight: 500; color: var(--soft); font-stretch: 100%; letter-spacing: 0; }
+
+.shares .wk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.shares .wk { font-size: 17px; color: var(--soft); }
+.shares .wk b { font-size: 46px; font-weight: 800; font-stretch: 114%; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+.shares .wk span { margin-left: 8px; font-size: 14px; color: var(--dim); }
+.shares .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 124px; }
+.shares .days > *, .shares .days a { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; min-height: 0; width: 100%; }
+.shares .days a > div, .shares .days > * > div { flex: 1; width: 100%; min-height: 0; display: flex; align-items: flex-end; }
+.shares .days em { font-style: normal; font-size: 13px; font-weight: 620; line-height: 1; height: 13px; flex: none; }
+.shares .days i { width: 100%; height: 3px; background: var(--rule); }
+.shares .days a i { background: var(--green); opacity: .55; }
+.shares .days a:hover i, .shares .days a[aria-current] i { opacity: 1; }
+.shares .days span { font-size: 13px; color: var(--dim); flex: none; }
+.shares .days [data-today] span { color: #fff; font-weight: 700; }
+
+.shares .list { margin-top: 40px; }
+.shares .list ul { margin-top: 12px; border-top: 1px solid var(--rule); }
+.shares .line { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.shares .line:hover, .shares .line[aria-current] { background: #0a2150; }
+.shares .line[aria-current] .thumb { color: var(--green); }
+.shares .line b { display: block; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shares .line small { display: block; font-size: 13px; color: var(--dim); }
+.shares .line > :last-child { text-align: right; white-space: nowrap; }
+.shares .thumb { display: block; color: var(--soft); flex: none; }
+.shares .box { border: 1px solid var(--rule); background: #0a2150; padding: 20px; max-width: 560px; }
+.shares .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin-top: 16px; background: var(--green); color: #06230a; font-weight: 680; }
+
+/* The map */
+.shares .map { position: absolute; inset: 0; overflow: hidden; }
+.shares .nogl { display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--soft); }
+.shares .nogl .thumb { color: var(--green); }
+.shares .stage { position: absolute; inset: 0; }
+.shares .stage canvas { display: block; position: absolute; inset: 0; max-width: none; }
+@media (pointer: fine) { .shares .stage canvas { cursor: grab; } .shares .stage canvas:active { cursor: grabbing; } }
+.shares .stage-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.shares .stage-label { position: absolute; left: 0; top: 0; }
+.shares .stage-label[hidden] { display: none; }
+.shares .stage-label b { display: block; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 650; }
+.shares .stage-label.pin { z-index: 2; }
+.shares .stage-label.pin b { transform: translate(-50%, calc(-100% - 12px)); background: #fff; color: var(--bg); padding: 3px 9px; border-radius: 4px; font-size: 13px; }
+.shares .stage-label.mark b { background: var(--bg); color: #fff; min-width: 22px; text-align: center; border-radius: 11px; font-size: 12px; line-height: 22px; padding: 0 5px; transform: translate(-50%, -150%); transition: background .3s; }
+.shares .stage-label.mark[data-on] b { background: #0f6eff; }
+.shares .stage-label.place b { color: #dbe6fc; font-size: 11.5px; font-weight: 600; text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 1px 2px var(--bg); opacity: .85; }
+.shares .step-key { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 16px 26px; background: linear-gradient(transparent, rgb(6 23 55 / .92) 62%); z-index: 2; display: grid; gap: 3px; font-size: 13px; color: var(--soft); pointer-events: none; text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg); }
+.shares .step-key span { display: flex; align-items: center; gap: 8px; }
+.shares .step-key i { width: 8px; height: 8px; border-radius: 50%; background: #0f6eff; margin: 0 4px; }
+.shares .step-key button { justify-self: start; display: flex; align-items: center; gap: 9px; padding: 6px 6px 6px 0; pointer-events: auto; }
+.shares .step-key i.knob { position: relative; width: 30px; height: 17px; margin: 0; border-radius: 9px; background: #2a4377; transition: background .2s; }
+.shares .step-key i.knob::after { content: ""; position: absolute; left: 3px; top: 3px; width: 11px; height: 11px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.shares .step-key [aria-checked="true"] i.knob { background: var(--green); }
+.shares .step-key [aria-checked="true"] i.knob::after { transform: translateX(13px); background: #06230a; }
+.shares .step-again { position: absolute; right: 12px; top: 12px; z-index: 3; font-size: 13px; padding: 8px 12px; background: rgb(7 27 64 / .8); color: var(--soft); }
+.shares .map-note { position: absolute; left: 16px; right: 16px; top: 52px; text-align: center; font-size: 13px; color: var(--soft); }
+.shares .attr { position: absolute; right: 8px; bottom: 6px; z-index: 3; font-size: 11px; color: var(--soft); background: rgb(7 27 64 / .8); padding: 1px 7px; }
+
+@media (min-width: 1024px) {
+  .shares { --pad: 40px; }
+  .shares h1 { font-size: clamp(44px, 4.5vw, 72px); }
+  .shares .head { margin-bottom: 24px; }
+  .shares .grid-home { grid-template-columns: minmax(350px, 400px) minmax(0, 1fr); gap: 48px; }
+  .shares .grid-home.flat { grid-template-columns: minmax(350px, 560px); }
+  .shares .side { display: grid; gap: 22px; align-content: space-between; }
+  .shares .map-box { order: 0; height: auto; min-height: 600px; margin: 0; }
+  .shares .figs dd { font-size: 38px; }
+  .shares .step-key { padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .shares *, .shares *::after { transition: none !important; } }
