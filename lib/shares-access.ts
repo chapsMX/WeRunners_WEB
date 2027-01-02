@@ -7,10 +7,12 @@ import { cache } from "react"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
-import { APP_ORIGIN, isSharesHost, isSharesOpen, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
+import { APP_ORIGIN, isProductionHost, isSharesHost, isSharesOpen, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
 import { prisma } from "@/lib/prisma"
 import type { Brand } from "@/components/brand-logos"
+import type { SignUpMethod } from "@/lib/analytics"
 import { showcaseTime } from "@/lib/shares/demo"
+import { isSharesOnly } from "@/lib/shares/only"
 import { offsetOf } from "@/lib/shares/week"
 
 export type SharesViewer = {
@@ -64,8 +66,26 @@ export async function ensureSharesProfile(userId: string): Promise<void> {
   await prisma.sharesProfile.createMany({ data: { userId }, skipDuplicates: true })
 }
 
-/** For the header, which every Shares page has. */
-export const isSharesGuest = async () => !(await getSession())
+/** For the layout, which every Shares page has. null = visitor. */
+export const sharesUserId = async () => (await getSession())?.user.id ?? null
+
+/** The GA4 property, only on our real domain: trying Shares elsewhere isn't counted. */
+export async function sharesGaId(): Promise<string | null> {
+  return isProductionHost((await headers()).get("host")) ? process.env.NEXT_PUBLIC_GA_ID || null : null
+}
+
+const NEW_ACCOUNT_MS = 2 * 3_600_000
+
+/** How they signed up, if they just did and only for Shares. */
+export async function newSharesAccount(viewer: SharesViewer): Promise<SignUpMethod | null> {
+  if (viewer.demo) return null
+  const user = await prisma.user.findUnique({
+    where: { id: viewer.id },
+    select: { createdAt: true, accounts: { where: { providerId: "google" }, select: { id: true } } },
+  })
+  if (!user || Date.now() - user.createdAt.getTime() > NEW_ACCOUNT_MS || !(await isSharesOnly(viewer.id))) return null
+  return user.accounts.length > 0 ? "google" : "email"
+}
 
 /** Who is looking. Every Shares page calls it: a layout alone doesn't guard its pages. */
 export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {

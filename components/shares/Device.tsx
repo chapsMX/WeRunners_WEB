@@ -7,6 +7,7 @@ import { sharesConnectLinks, type SharesViewer } from "@/lib/shares-access"
 import { isSharesOnly } from "@/lib/shares/only"
 import { Brands } from "./Brands"
 import { Disconnect } from "./Disconnect"
+import { TrackedLink } from "./TrackedLink"
 
 /** Garmin is connected, but the runner didn't let it share their runs. */
 async function isSharingOff(userId: string): Promise<boolean> {
@@ -43,9 +44,9 @@ export async function Device({ viewer }: { viewer: SharesViewer }) {
       <BrandLogo brand={brand} textHeight={18} className="my-4" />
       <p className="soft">{t(sharingOff ? "deviceSharingOff" : "deviceReady")}</p>
       {sharingOff && (
-        <a href={connect(brand)} className="btn">
+        <TrackedLink track={{ event: "connect", brand }} href={connect(brand)} className="btn">
           {t("deviceReconnect")}
-        </a>
+        </TrackedLink>
       )}
       {/* In the app, disconnecting also stops their club's kilometers: they do it there. */}
       {sharesOnly ? (

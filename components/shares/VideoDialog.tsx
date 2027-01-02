@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { trackEvent } from "@/lib/analytics"
 import { sharesFormat } from "@/lib/shares/format"
 import type { VideoRun } from "@/lib/shares/video"
 import type { Shape } from "./MakeVideo"
@@ -37,14 +38,15 @@ type Step =
   | { at: "making"; percent: number }
   | { at: "done"; url: string; file: File; silent: boolean }
 
-type Props = { run: VideoRun; shape: Shape; clubsHref: string | null; onClose: () => void }
+type Props = { run: VideoRun; shape: Shape; sample: boolean; clubsHref: string | null; onClose: () => void }
 
 /** The run as a video: it plays while its numbers are chosen, and is made in this browser. */
-export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
+export function VideoDialog({ run, shape, sample, clubsHref, onClose }: Props) {
   const t = useTranslations("shares.video")
   const locale = useLocale()
   const wide = shape === "wide"
   const { w, h } = FRAME(wide)
+  const about = useMemo(() => ({ shape, sample }), [shape, sample])
 
   const dialog = useRef<HTMLDialogElement>(null)
   const preview = useRef<HTMLCanvasElement>(null)
@@ -147,6 +149,11 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
     }
   }, [flow, wide])
 
+  const noPreview = broken || !flow
+  useEffect(() => {
+    if (noPreview) trackEvent.videoError(about, "preview")
+  }, [noPreview, about])
+
   const looking = step.at === "look"
   useEffect(() => {
     if (!stage || !words || !looking) return
@@ -177,6 +184,8 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
     drop()
     const stop = (job.current = new AbortController())
     setStep({ at: "making", percent: 0 })
+    trackEvent.videoGenerate(about, { figures: chosen.map((f) => f.id), endsHidden: !ends })
+    const startedAt = performance.now()
     // A phone that locks its screen stops the video.
     const awake = await navigator.wakeLock?.request("screen").catch(() => null)
     try {
@@ -186,11 +195,14 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
       const name = `we-runners-${run.dateKey}-${locale}-${wide ? "hor" : "ver"}.mp4`
       const file = new File([made.file], name, { type: "video/mp4" })
       madeUrl.current = URL.createObjectURL(file)
+      trackEvent.videoReady(about, { seconds: Math.round((performance.now() - startedAt) / 1000), silent: made.silent })
       setStep({ at: "done", url: madeUrl.current, file, silent: made.silent })
     } catch (e) {
       if (stop.signal.aborted) return
       console.warn(e)
-      setStep({ at: "look", failed: e instanceof NoEncoder ? "unsupported" : "failed" })
+      const failed = e instanceof NoEncoder ? "unsupported" : "failed"
+      trackEvent.videoError(about, failed)
+      setStep({ at: "look", failed })
     } finally {
       awake?.release().catch(() => {})
     }
@@ -202,6 +214,25 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
     setStep({ at: "look" })
   }
 
+  function cancel() {
+    trackEvent.videoCancel(about)
+    again()
+  }
+
+  function close() {
+    if (step.at === "making") trackEvent.videoCancel(about)
+    onClose()
+  }
+
+  async function share(file: File) {
+    try {
+      await navigator.share({ files: [file] })
+      trackEvent.videoShare(about)
+    } catch {
+      // They closed the share sheet.
+    }
+  }
+
   function toggle(id: FigId) {
     const next = FIGS.filter((x) => (x === id ? !picks.includes(id) : chosen.some((c) => c.id === x)))
     setPicks(next)
@@ -209,7 +240,7 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
   }
 
   const ready = !!stage && !!words
-  const error = !flow || broken ? "failed" : step.at === "look" ? step.failed : undefined
+  const error = noPreview ? "failed" : step.at === "look" ? step.failed : undefined
   const canShare = step.at === "done" && !!navigator.canShare?.({ files: [step.file] })
 
   return (
@@ -218,7 +249,7 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
       className="how video"
       data-shape={shape}
       aria-labelledby="video-title"
-      onClose={onClose}
+      onClose={close}
       // Outside the panel closes it, but never throws away a video.
       onClick={(e) => e.target === e.currentTarget && looking && dialog.current?.close()}
     >
@@ -282,7 +313,7 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
                   <aside>
                     <h3>{t("clubTitle")}</h3>
                     <p className="soft">{t("clubText")}</p>
-                    <a href={clubsHref} target="_blank" rel="noopener">
+                    <a href={clubsHref} target="_blank" rel="noopener" onClick={() => trackEvent.sharesClubClick()}>
                       {t("clubLink")} →
                     </a>
                   </aside>
@@ -305,19 +336,18 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
             </button>
           )}
           {step.at === "making" && (
-            <button type="button" className="btn plain" onClick={again}>
+            <button type="button" className="btn plain" onClick={cancel}>
               {t("cancel")}
             </button>
           )}
           {step.at === "done" && (
             <>
               {canShare && (
-                // Closing the phone's share sheet rejects: nothing to say about it.
-                <button type="button" className="btn" onClick={() => navigator.share({ files: [step.file] }).catch(() => {})}>
+                <button type="button" className="btn" onClick={() => share(step.file)}>
                   {t("share")}
                 </button>
               )}
-              <a className={canShare ? "btn plain" : "btn"} href={step.url} download={step.file.name}>
+              <a className={canShare ? "btn plain" : "btn"} href={step.url} download={step.file.name} onClick={() => trackEvent.videoDownload(about)}>
                 {t("download")}
               </a>
               <button type="button" className="btn plain" onClick={again}>

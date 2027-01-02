@@ -5,10 +5,11 @@ import { NextIntlClientProvider } from "next-intl"
 import { ThemeProvider } from "next-themes"
 import Footer from "@/components/layout/Footer"
 import Header from "@/components/layout/Header"
+import { SharesAnalytics } from "@/components/shares/SharesAnalytics"
 import { LangSetter } from "@/components/LangSetter"
 import { getAppLocale, getAppMessages } from "@/lib/app-i18n"
 import { SHARES_ORIGIN } from "@/lib/hosts"
-import { isSharesGuest, sharesSignIn } from "@/lib/shares-access"
+import { sharesGaId, sharesSignIn, sharesUserId } from "@/lib/shares-access"
 import "./shares.css"
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" })
@@ -26,7 +27,8 @@ export const viewport: Viewport = { themeColor: "#071b40" }
 export default async function SharesLayout({ children }: { children: ReactNode }) {
   const locale = await getAppLocale()
   const { app, shares, nav, footer, dashboard } = await getAppMessages(locale)
-  const signInHref = (await isSharesGuest()) ? await sharesSignIn({ lang: locale }) : undefined
+  const [userId, gaId] = await Promise.all([sharesUserId(), sharesGaId()])
+  const signInHref = userId ? undefined : await sharesSignIn({ lang: locale })
 
   return (
     <NextIntlClientProvider locale={locale} messages={{ app, shares, nav, footer, dashboard: { devices: dashboard.devices } }}>
@@ -38,6 +40,7 @@ export default async function SharesLayout({ children }: { children: ReactNode }
         </div>
         <Footer shares />
       </ThemeProvider>
+      {gaId && <SharesAnalytics gaId={gaId} userId={userId} />}
     </NextIntlClientProvider>
   )
 }

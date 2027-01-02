@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Figure } from "@/components/shares/Figure"
 import { MakeVideo } from "@/components/shares/MakeVideo"
@@ -48,12 +47,13 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <nav className="run-nav">
-        <Link href={link("/")}>← {t("detail.back")}</Link>
+        {/* Full loads on purpose: see RunLink. */}
+        <a href={link("/")}>← {t("detail.back")}</a>
         <div>
           {neighbors.map((n) => n.run && (
-            <Link key={n.label} href={link(`/runs/${encodeURIComponent(n.run.id)}`)}>
+            <a key={n.label} href={link(`/runs/${encodeURIComponent(n.run.id)}`)}>
               {n.label}
-            </Link>
+            </a>
           ))}
         </div>
       </nav>
@@ -61,7 +61,7 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
         <h1>{run.title ?? type}</h1>
         <p className="soft">{lead.filter(Boolean).join(" · ")}</p>
         {viewer.demo && <p className="demo">{t("demo")}</p>}
-        {videoRun && <MakeVideo run={videoRun} clubsHref={clubsHref} />}
+        {videoRun && <MakeVideo run={videoRun} sample={viewer.demo} clubsHref={clubsHref} />}
       </header>
 
       <dl className="figs run-figs">

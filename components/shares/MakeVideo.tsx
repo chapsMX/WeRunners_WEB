@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
+import { trackEvent } from "@/lib/analytics"
 import type { VideoRun } from "@/lib/shares/video"
 
 // It brings three.js and the encoder with it: loaded when someone makes a video.
@@ -12,12 +13,14 @@ export type Shape = "tall" | "wide"
 
 type Props = {
   run: VideoRun
+  /** The sample run, not one of their own. */
+  sample: boolean
   /** Where to look for a club, for runners without one. */
   clubsHref: string | null
 }
 
 /** "Create video": pick the shape, then the dialog makes it. */
-export function MakeVideo({ run, clubsHref }: Props) {
+export function MakeVideo({ run, sample, clubsHref }: Props) {
   const t = useTranslations("shares.video")
   const box = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -57,6 +60,7 @@ export function MakeVideo({ run, clubsHref }: Props) {
               onClick={() => {
                 setOpen(false)
                 setShape(s)
+                trackEvent.videoOpen({ shape: s, sample })
               }}
             >
               <i />
@@ -72,6 +76,7 @@ export function MakeVideo({ run, clubsHref }: Props) {
         <VideoDialog
           run={run}
           shape={shape}
+          sample={sample}
           clubsHref={clubsHref}
           onClose={() => {
             setShape(null)

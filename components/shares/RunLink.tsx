@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react"
 
 // Pointing at a run of the week lights it up on the map.
@@ -13,7 +12,10 @@ export function LitRun({ children }: { children: ReactNode }) {
 
 export const useLitRun = () => useContext(Lit).lit
 
-/** Opens a run of the week in its own page. */
+/**
+ * Opens a run of the week in its own page. A full load, like every link to or
+ * from a run: on client navigations GA4 reports the real address, with the run's id.
+ */
 export function RunLink({ id, href, style, label, current, children }: {
   id: string
   href: string
@@ -25,7 +27,7 @@ export function RunLink({ id, href, style, label, current, children }: {
 }) {
   const { setLit } = useContext(Lit)
   return (
-    <Link
+    <a
       href={href}
       style={style}
       aria-label={label}
@@ -36,6 +38,6 @@ export function RunLink({ id, href, style, label, current, children }: {
       onClick={() => setLit(null)}
     >
       {children}
-    </Link>
+    </a>
   )
 }
