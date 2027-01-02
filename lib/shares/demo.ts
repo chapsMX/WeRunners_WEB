@@ -2,7 +2,6 @@
 // for real runs. Built on the fly for the current week and never stored.
 // The streets are real (demo-routes.json: © OpenStreetMap contributors, ODbL);
 // every run on them is invented.
-import type { PastRun } from "./compare"
 import routes from "./demo-routes.json"
 import type { WeekRun } from "./runs"
 import { packSamples, type Sample } from "./samples"
@@ -141,23 +140,4 @@ export function demoWeek(now: Date, offsetSeconds: number): WeekRun[] {
       }
     })
     .reverse()
-}
-
-/** Twelve earlier weeks like this one, a little slower. */
-export function demoHistory(now: Date, offsetSeconds: number): PastRun[] {
-  const saturday = new Date(weekEnd(now, offsetSeconds).getTime() - 1)
-  const rand = random(90)
-  const vary = (value: number, part: number) => Math.round(value * (1 + (rand() - 0.5) * part))
-  return demoWeek(saturday, offsetSeconds).flatMap((run) =>
-    Array.from({ length: 12 }, (_, i) => {
-      const distanceMeters = vary(run.distanceMeters, 0.2)
-      const pace = (run.durationSeconds / run.distanceMeters) * 1.012
-      return {
-        startedAt: new Date(run.startedAt.getTime() - (i + 1) * 7 * DAY_MS),
-        distanceMeters,
-        durationSeconds: vary(distanceMeters * pace, 0.04),
-        avgHeartRate: vary((run.avgHeartRate ?? 150) - 3, 0.03),
-      }
-    })
-  )
 }

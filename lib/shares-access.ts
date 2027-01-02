@@ -30,3 +30,9 @@ export const requireSharesUser = cache(async () => {
   }
   return { id: user.id, name: user.name, timezone: user.timezone, connectedProvider: user.connectedProvider, demo }
 })
+
+/** Builds links inside Shares: /x on its own domain, /shares/x on localhost and previews. */
+export async function sharesLinks(): Promise<(path: string) => string> {
+  const base = isSharesHost((await headers()).get("host")) ? "" : SHARES_PATH
+  return (path) => `${base}${path}` || "/"
+}

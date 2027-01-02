@@ -1,14 +1,13 @@
 import { BRANDS, BrandLogo, type Brand } from "@/components/brand-logos"
-import { RouteThumb } from "@/components/shares/RouteThumb"
+import { Figure } from "@/components/shares/Figure"
 import { LitRun, RunLink } from "@/components/shares/RunLink"
 import { RunMap } from "@/components/shares/RunMap"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { dashboardUrl } from "@/lib/app-links"
-import { requireSharesUser } from "@/lib/shares-access"
-import { compare } from "@/lib/shares/compare"
+import { requireSharesUser, sharesLinks } from "@/lib/shares-access"
 import { sharesFormat } from "@/lib/shares/format"
 import { pathOf } from "@/lib/shares/route"
-import { getHistory, getWeekRuns, type WeekRun } from "@/lib/shares/runs"
+import { getWeekRuns, localStart, type WeekRun } from "@/lib/shares/runs"
 import { offsetOf, weekEnd } from "@/lib/shares/week"
 
 const DAY_MS = 86_400_000
@@ -16,33 +15,25 @@ const DAY_MS = 86_400_000
 const asBrand = (provider: string | null | undefined): Brand | null =>
   BRANDS.find((b) => b === provider?.toLowerCase()) ?? null
 
-/** The run's own wall clock, wherever it was, in the UTC fields of a Date. */
-const localStart = (run: WeekRun) => new Date(run.startedAt.getTime() + run.startTimeOffsetSeconds * 1000)
 const totalMeters = (runs: { distanceMeters: number }[]) => runs.reduce((sum, r) => sum + r.distanceMeters, 0)
 
-// Running Dashboard's home, for the week: one run on its map (the latest, or the
-// one picked with ?run=), how it went, and the days of the week.
-export default async function SharesHome({ searchParams }: { searchParams: Promise<{ run?: string | string[] }> }) {
+// Running Dashboard's home, for the week: what Shares is, the latest run on its
+// map and the days of the week. Each run has its own page (runs/[id]).
+export default async function SharesHome() {
   const user = await requireSharesUser()
   const now = new Date()
-  const [{ t, locale }, runs, { run: picked }] = await Promise.all([getAppTranslator("shares"), getWeekRuns(user, now), searchParams])
+  const [{ t, locale }, runs, link] = await Promise.all([getAppTranslator("shares"), getWeekRuns(user, now), sharesLinks()])
   if (runs.length === 0) return <EmptyWeek provider={user.connectedProvider} demo={user.demo} />
 
   const format = sharesFormat(locale)
-  const run = runs.find((r) => r.id === picked) ?? runs[0]
-  const history = await getHistory(user, now)
-  const { headline, against } = compare(run, history)
+  const run = runs[0]
+  const hrefOf = (r: WeekRun) => link(`/runs/${encodeURIComponent(r.id)}`)
   const titleOf = (r: WeekRun) => r.title ?? t(`type${r.activityType}`)
   const routes = runs.map((r) => ({ id: r.id, sec: r.durationSeconds, path: pathOf(r.samples) }))
   const hasRoute = routes.some((r) => r.id === run.id && r.path)
 
-  const parts: string[] = []
-  if (against) {
-    const gap = format.paceGap(against.secondsPerMeter)
-    parts.push(gap.seconds === 0 ? t("samePace") : t(against.secondsPerMeter < 0 ? "faster" : "slower", { gap: gap.text }))
-    const hr = against.heartRate
-    if (hr != null) parts.push(hr === 0 ? t("hrSame") : t(hr > 0 ? "hrUp" : "hrDown", { n: Math.abs(hr) }))
-  }
+  const labelOf = (r: WeekRun) =>
+    `${format.dateTime(localStart(r))}: ${titleOf(r)}, ${format.distance(r.distanceMeters)} ${format.unit}`
 
   // Sunday to Saturday where the runner is now.
   const offset = offsetOf(user.timezone, now)
@@ -54,19 +45,10 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
     runs: runs.filter((r) => localStart(r).getUTCDay() === i),
   }))
   const longestDay = Math.max(1, ...days.map((d) => totalMeters(d.runs)))
-  const lastFour = history.filter((r) => r.startedAt.getTime() < weekStart && r.startedAt.getTime() >= weekStart - 28 * DAY_MS)
-  // An average needs the four weeks: someone who just started has none yet.
-  const hasFourWeeks = history.some((r) => r.startedAt.getTime() < weekStart - 21 * DAY_MS)
 
   return (
     <LitRun>
-      <header className="head">
-        <p className="quiet">
-          {t(run === runs[0] ? "latest" : "thisRun")} · {format.dateLong(localStart(run))}
-        </p>
-        <h1>{t(`headline.${headline}`)}</h1>
-        {user.demo && <p className="demo">{t("demo")}</p>}
-      </header>
+      <Intro demo={user.demo} />
 
       <div className={`grid-home ${hasRoute ? "" : "flat"}`}>
         <div className="side">
@@ -78,8 +60,9 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
               <Figure label={t("pace")} value={format.pace(run.distanceMeters, run.durationSeconds)} unit={`/${format.unit}`} />
               {run.avgHeartRate != null && <Figure label={t("heartRate")} value={String(run.avgHeartRate)} unit={t("bpm")} />}
             </dl>
-            {against && <p className="soft">{t("against", { count: against.runs, parts: parts.join(", ") })}</p>}
-            {run.deviceName && <p className="quiet">{run.deviceName}</p>}
+            <p className="soft">
+              {t("latest")} · {format.dateLong(localStart(run))}
+            </p>
           </section>
 
           <section>
@@ -93,38 +76,15 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
               <b>{format.distance(totalMeters(runs), 1)}</b> {format.unit} <span>{t("weekRuns", { count: runs.length })}</span>
             </p>
             <div className="days">
-              {days.map((day, i) => {
-                const meters = totalMeters(day.runs)
-                const bar = (
-                  <>
-                    <em>{meters > 0 && format.distance(meters, 1)}</em>
-                    <div>
-                      <i style={meters > 0 ? { height: `${Math.max(8, (meters / longestDay) * 100)}%` } : undefined} />
-                    </div>
-                    <span>{format.weekday(day.date)}</span>
-                  </>
-                )
-                const [first] = day.runs
-                return (
-                  <div key={i} data-today={i === today || undefined}>
-                    {first ? (
-                      <RunLink
-                        id={first.id}
-                        current={day.runs.includes(run)}
-                        label={`${format.dayMonth(day.date)}: ${titleOf(first)}, ${format.distance(meters)} ${format.unit}`}
-                      >
-                        {bar}
-                      </RunLink>
-                    ) : (
-                      bar
-                    )}
-                  </div>
-                )
-              })}
+              {days.map((day, i) => (
+                <div key={i} data-today={i === today || undefined}>
+                  <Day runs={day.runs} longest={longestDay} letter={format.weekday(day.date)} number={(m) => format.distance(m, 1)} label={labelOf} href={hrefOf} current={run} />
+                </div>
+              ))}
             </div>
-            {hasFourWeeks && (
-              <p className="quiet">{t("weekAverage", { distance: `${format.distance(totalMeters(lastFour) / 4, 1)} ${format.unit}` })}</p>
-            )}
+            <p className="quiet">
+              {t("pickRun")} {t("reset")}
+            </p>
           </section>
         </div>
 
@@ -140,43 +100,80 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
           </div>
         )}
       </div>
-
-      <section className="list">
-        <h2>{t("allRuns")}</h2>
-        <ul>
-          {runs.map((r, i) => (
-            <li key={r.id}>
-              <RunLink id={r.id} className="line" current={r === run}>
-                <RouteThumb path={routes[i].path} size={40} />
-                <span>
-                  <b>{titleOf(r)}</b>
-                  <small>{format.dateTime(localStart(r))}</small>
-                </span>
-                <span>
-                  <b>{format.distance(r.distanceMeters)} {format.unit}</b>
-                  <small>
-                    {format.clock(r.durationSeconds)} · {format.pace(r.distanceMeters, r.durationSeconds)} /{format.unit}
-                  </small>
-                </span>
-              </RunLink>
-            </li>
-          ))}
-        </ul>
-        <p className="quiet mt-4">{t("reset")}</p>
-      </section>
     </LitRun>
   )
 }
 
-function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
+type DayProps = {
+  /** Latest first, as they come. */
+  runs: WeekRun[]
+  longest: number
+  letter: string
+  number: (meters: number) => string
+  label: (run: WeekRun) => string
+  href: (run: WeekRun) => string
+  current: WeekRun
+}
+
+/** A day's bar. It opens its run; with several, each has its own stretch of the bar. */
+function Day({ runs, longest, letter, number, label, href, current }: DayProps) {
+  const total = <em>{runs.length > 0 && number(totalMeters(runs))}</em>
+  const height = (run: WeekRun, min: number) => Math.max(min, (run.distanceMeters / longest) * 100)
+
+  if (runs.length < 2) {
+    const [run] = runs
+    const bar = (
+      <>
+        {total}
+        <div>
+          <i style={run && { height: `${height(run, 8)}%` }} />
+        </div>
+        <span>{letter}</span>
+      </>
+    )
+    return run ? (
+      <RunLink id={run.id} href={href(run)} current={run === current} label={label(run)}>
+        {bar}
+      </RunLink>
+    ) : (
+      bar
+    )
+  }
+
+  // Tall enough to be tapped, without growing past the chart.
+  const heights = runs.map((run) => height(run, 20))
+  const scale = Math.min(1, 100 / heights.reduce((sum, h) => sum + h, 0))
+  const below = heights.slice(1).reduce((sum, h) => sum + h * scale, 0)
   return (
-    <div>
-      <dt>{label}</dt>
-      <dd>
-        {value}
-        {unit && <small> {unit}</small>}
-      </dd>
-    </div>
+    <>
+      {total}
+      <div className="split">
+        {runs.map((run, i) => {
+          // The latest run is on top and also takes the taps above the bar.
+          const own = heights[i] * scale
+          const room = i === 0 ? 100 - below : own
+          return (
+            <RunLink key={run.id} id={run.id} href={href(run)} current={run === current} label={label(run)} style={{ height: `${room}%` }}>
+              <i style={{ height: `${(own / room) * 100}%` }} />
+            </RunLink>
+          )
+        })}
+      </div>
+      <span>{letter}</span>
+    </>
+  )
+}
+
+/** What Shares is and what happens to its data. */
+async function Intro({ demo }: { demo: boolean }) {
+  const { t } = await getAppTranslator("shares")
+  return (
+    <header className="head">
+      <h1>{t("introTitle")}</h1>
+      <p className="intro">{t("introText")}</p>
+      <p className="intro">{t("introData")}</p>
+      {demo && <p className="demo">{t("demo")}</p>}
+    </header>
   )
 }
 
@@ -185,11 +182,11 @@ async function EmptyWeek({ provider, demo }: { provider: string | null; demo: bo
   const brand = asBrand(provider)
   return (
     <>
-      <header className="head">
-        <p className="quiet">{t("weekTitle")}</p>
-        <h1>{t("emptyTitle")}</h1>
+      <Intro demo={demo} />
+      <section className="empty">
+        <h2>{t("emptyTitle")}</h2>
         {(brand || demo) && <p className="soft">{t("emptyText")}</p>}
-      </header>
+      </section>
       {!demo && (
         <section className="box">
           <h2>{t("deviceTitle")}</h2>

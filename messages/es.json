@@ -9,7 +9,8 @@
     "toggleTheme": "Cambiar tema",
     "toggleMenu": "Abrir o cerrar menú",
     "light": "Claro",
-    "dark": "Oscuro"
+    "dark": "Oscuro",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "h1": "Elige tu club de running, ¡hazlo valer!",
@@ -1292,6 +1293,9 @@
     "all": "Ver todo el blog"
   },
   "shares": {
+    "introTitle": "Shares by We Runners",
+    "introText": "Convierte cada carrera en un video para tus redes. Se crea en tu celular: vertical para historias y reels de Instagram, horizontal para X.",
+    "introData": "Shares guarda sus propios datos, aparte de We Runners, y los borra cada 7 días. Semana nueva, piernas nuevas.",
     "deviceTitle": "Tu dispositivo",
     "deviceReady": "Ya está conectado desde We Runners. No tienes que hacer nada más.",
     "deviceNone": "Todavía no tienes un dispositivo conectado.",
@@ -1302,36 +1306,16 @@
     "pace": "Ritmo",
     "heartRate": "Pulso",
     "latest": "Tu última carrera",
-    "allRuns": "Tus carreras de la semana",
     "typeRUN": "Carrera",
     "typeTRAIL": "Carrera de trail",
     "typeTREADMILL": "Carrera en caminadora",
+    "typeRACE": "Competencia",
     "emptyTitle": "Todavía no hay carreras esta semana",
     "emptyText": "Sal a correr y sincroniza tu reloj. Tu carrera aparecerá aquí sola.",
-    "reset": "La semana se reinicia cada domingo y sus carreras se borran de Shares.",
+    "reset": "La semana se reinicia cada domingo.",
     "demo": "Datos de ejemplo",
-    "thisRun": "Una carrera de esta semana",
     "distance": "Distancia",
     "bpm": "lpm",
-    "headline": {
-      "easyFast": "Más rápido y con menos esfuerzo",
-      "fast": "Más rápido de lo habitual",
-      "hardFast": "Más rápido, y te costó",
-      "easy": "Un día suave",
-      "slow": "Más lento de lo habitual",
-      "hard": "Una de las que cuestan",
-      "same": "En tu ritmo de siempre",
-      "longest": "La más larga en 90 días",
-      "logged": "Carrera registrada"
-    },
-    "against": "Contra tus {count} carreras de distancia parecida en los 90 días previos: {parts}.",
-    "faster": "{gap} más rápido",
-    "slower": "{gap} más lento",
-    "samePace": "mismo ritmo",
-    "hrUp": "{n} lpm más",
-    "hrDown": "{n} lpm menos",
-    "hrSame": "mismo pulso",
-    "weekAverage": "{distance} por semana en promedio en las últimas 4",
     "map": {
       "start": "Salida",
       "finish": "Meta",
@@ -1342,6 +1326,34 @@
       "noStreets": "No se pudieron cargar las calles. La ruta se muestra sin ellas.",
       "noWebgl": "El mapa 3D necesita WebGL y este navegador lo tiene desactivado.",
       "loading": "Cargando el mapa"
+    },
+    "pickRun": "Toca una barra para ver esa carrera.",
+    "detail": {
+      "back": "Volver a tu semana",
+      "older": "Carrera anterior",
+      "newer": "Carrera siguiente",
+      "climb": "Subida",
+      "cadence": "Cadencia",
+      "spm": "ppm",
+      "colorBy": "Color por",
+      "elevation": "Elevación",
+      "pause": "Pausar",
+      "replay": "Repetir",
+      "view": "Vista del mapa",
+      "overview": "Vista completa",
+      "follow": "Seguir",
+      "along": "A lo largo de la carrera",
+      "splits": "Parciales",
+      "bests": "Mejores tramos de esta carrera",
+      "more": "Más de esta carrera",
+      "hrMax": "Pulso máximo",
+      "descent": "Bajada",
+      "stride": "Zancada",
+      "mile": "1 milla",
+      "half": "Medio maratón",
+      "marathon": "Maratón",
+      "noRoute": "Esta carrera no tiene ruta: se grabó sin GPS.",
+      "noDetail": "Tu reloj solo mandó el resumen de esta carrera, sin la ruta ni las gráficas."
     }
   }
 }

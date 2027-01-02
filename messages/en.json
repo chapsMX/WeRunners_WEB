@@ -9,7 +9,8 @@
     "toggleTheme": "Toggle theme",
     "toggleMenu": "Toggle menu",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "h1": "Pick your running club, make it count!",
@@ -1292,6 +1293,9 @@
     "all": "All posts"
   },
   "shares": {
+    "introTitle": "Shares by We Runners",
+    "introText": "Turn every run into a video for your socials. It's made right on your phone: vertical for Instagram stories and reels, horizontal for X.",
+    "introData": "Shares keeps its own data, separate from We Runners, and wipes it every 7 days. New week, fresh legs.",
     "deviceTitle": "Your device",
     "deviceReady": "Already connected through We Runners. There's nothing else to do.",
     "deviceNone": "You don't have a device connected yet.",
@@ -1302,36 +1306,16 @@
     "pace": "Pace",
     "heartRate": "Heart rate",
     "latest": "Your last run",
-    "allRuns": "Your runs this week",
     "typeRUN": "Run",
     "typeTRAIL": "Trail run",
     "typeTREADMILL": "Treadmill run",
+    "typeRACE": "Race",
     "emptyTitle": "No runs yet this week",
     "emptyText": "Go for a run and sync your watch. It will show up here on its own.",
-    "reset": "The week starts over every Sunday and its runs are deleted from Shares.",
+    "reset": "The week starts over every Sunday.",
     "demo": "Sample data",
-    "thisRun": "A run from this week",
     "distance": "Distance",
     "bpm": "bpm",
-    "headline": {
-      "easyFast": "Faster, with less effort",
-      "fast": "Faster than usual",
-      "hardFast": "Faster, and you worked for it",
-      "easy": "An easy day",
-      "slow": "Slower than usual",
-      "hard": "A tough one",
-      "same": "Right on your usual pace",
-      "longest": "Your longest in 90 days",
-      "logged": "Run logged"
-    },
-    "against": "Against your {count} runs of similar distance in the previous 90 days: {parts}.",
-    "faster": "{gap} faster",
-    "slower": "{gap} slower",
-    "samePace": "same pace",
-    "hrUp": "{n} bpm higher",
-    "hrDown": "{n} bpm lower",
-    "hrSame": "same heart rate",
-    "weekAverage": "{distance} a week on average over the last 4",
     "map": {
       "start": "Start",
       "finish": "Finish",
@@ -1342,6 +1326,34 @@
       "noStreets": "Streets could not be loaded. The route is shown without them.",
       "noWebgl": "The 3D map needs WebGL, which this browser has turned off.",
       "loading": "Loading the map"
+    },
+    "pickRun": "Tap a bar to see that run.",
+    "detail": {
+      "back": "Back to your week",
+      "older": "Previous run",
+      "newer": "Next run",
+      "climb": "Climb",
+      "cadence": "Cadence",
+      "spm": "spm",
+      "colorBy": "Color by",
+      "elevation": "Elevation",
+      "pause": "Pause",
+      "replay": "Replay",
+      "view": "Map view",
+      "overview": "Overview",
+      "follow": "Follow",
+      "along": "Along the run",
+      "splits": "Splits",
+      "bests": "Best stretches of this run",
+      "more": "More from this run",
+      "hrMax": "Max heart rate",
+      "descent": "Descent",
+      "stride": "Stride",
+      "mile": "1 mile",
+      "half": "Half marathon",
+      "marathon": "Marathon",
+      "noRoute": "This run has no route: it was recorded without GPS.",
+      "noDetail": "Your watch sent only the summary of this run, without its route or charts."
     }
   }
 }

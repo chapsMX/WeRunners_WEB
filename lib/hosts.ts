@@ -3,6 +3,7 @@
 //   www.    website          app.    the app          shares.    Shares
 
 export const ROOT_DOMAIN = "w3runn3rs.com"
+export const WWW_ORIGIN = `https://www.${ROOT_DOMAIN}`
 export const APP_ORIGIN = `https://app.${ROOT_DOMAIN}`
 export const SHARES_ORIGIN = `https://shares.${ROOT_DOMAIN}`
 
