@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
-import { useMemo, useState, type ReactNode } from "react"
+import { useMemo, useState } from "react"
 import { CHANNELS, channelOf, effortsOf, heatOf, indexAt, RAMP, splitsOf, type Channel } from "@/lib/shares/detail"
 import { sharesFormat, type SharesFormat } from "@/lib/shares/format"
 import type { RunSamples } from "@/lib/shares/samples"
@@ -17,12 +17,10 @@ type Props = {
   samples: RunSamples
   seconds: number
   meters: number
-  /** Shown under the charts. */
-  children: ReactNode
 }
 
 /** The run on its map, its charts and its splits, all looking at the same moment. */
-export function RunDetail({ samples, seconds, meters, children }: Props) {
+export function RunDetail({ samples, seconds, meters }: Props) {
   const t = useTranslations("shares.detail")
   const names = useTranslations("shares")
   const locale = useLocale()
@@ -88,7 +86,7 @@ export function RunDetail({ samples, seconds, meters, children }: Props) {
         <p className="soft no-route">{t("noRoute")}</p>
       )}
 
-      {total > 0 ? (
+      {total > 0 && (
         <div className="run-cols">
           <div>
             {channels.length > 0 && (
@@ -113,15 +111,12 @@ export function RunDetail({ samples, seconds, meters, children }: Props) {
                 ))}
               </section>
             )}
-            {children}
           </div>
           <div>
             <Splits samples={samples} format={format} playhead={playhead} />
             <Bests samples={samples} format={format} />
           </div>
         </div>
-      ) : (
-        children
       )}
     </>
   )

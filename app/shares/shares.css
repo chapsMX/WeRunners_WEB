@@ -222,7 +222,7 @@ html:has(.shares .how[open]) { overflow: hidden; }
 .shares input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--green); border: 2px solid var(--bg); }
 
 .shares .run-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 36px; }
-.shares .run-cols h2, .shares .run-more h2 { margin-bottom: 12px; }
+.shares .run-cols h2 { margin-bottom: 12px; }
 .shares .strip { margin-bottom: 14px; }
 .shares .strip > p { display: flex; justify-content: space-between; padding-right: 12px; font-size: 14px; color: var(--soft); }
 .shares .strip > p span { color: #fff; font-weight: 650; }
@@ -247,10 +247,6 @@ html:has(.shares .how[open]) { overflow: hidden; }
 .shares .bests { margin-top: 40px; }
 .shares .bests .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; gap: 22px 12px; }
 .shares .bests .figs dd { font-size: 24px; font-weight: 720; font-stretch: 108%; }
-.shares .run-more { margin-top: 32px; max-width: 560px; }
-.shares .run-more dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid #12306a; }
-.shares .run-more dt { color: var(--soft); }
-.shares .run-more dd { font-weight: 650; }
 
 @media (min-width: 640px) {
   .shares { --pad: 24px; }

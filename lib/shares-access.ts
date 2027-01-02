@@ -17,6 +17,8 @@ import { offsetOf } from "@/lib/shares/week"
 
 export type SharesViewer = {
   id: string
+  /** "Runner" for visitors. */
+  name: string
   timezone: string
   connectedProvider: string | null
   /** Sees the sample week instead of runs of their own. */
@@ -98,12 +100,12 @@ export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
     if (!isSharesOpen(host)) redirect(await sharesSignIn())
     const timezone = localTimezone ?? "America/Mexico_City"
     const now = new Date()
-    return { id: "", timezone, connectedProvider: null, demo: true, inClub: false, guest: true, now: showcaseTime(now, offsetOf(timezone, now)) }
+    return { id: "", name: "Runner", timezone, connectedProvider: null, demo: true, inClub: false, guest: true, now: showcaseTime(now, offsetOf(timezone, now)) }
   }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: {
-      id: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } },
+      id: true, name: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } },
       memberships: { where: { activeUserId: { not: null } }, select: { id: true } },
     },
   })
@@ -111,6 +113,7 @@ export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
   if (!user.sharesProfile) await ensureSharesProfile(user.id)
   return {
     id: user.id,
+    name: user.name.trim() || "Runner",
     timezone: localTimezone ?? user.timezone,
     connectedProvider: user.connectedProvider,
     demo: user.sharesProfile?.demo ?? false,

@@ -49,7 +49,6 @@ function hills(alts: Column): { up: number; down: number } | null {
 }
 
 export const climbOf = (samples: RunSamples) => hills(samples.ch.alt ?? [])?.up ?? null
-export const descentOf = (samples: RunSamples) => hills(samples.ch.alt ?? [])?.down ?? null
 export const maxHeartRateOf = (samples: RunSamples) =>
   samples.ch.hr?.reduce<number | null>((max, hr) => (hr != null && hr > (max ?? 0) ? hr : max), null) ?? null
 

@@ -4,7 +4,6 @@ import { MakeVideo } from "@/components/shares/MakeVideo"
 import { RunDetail } from "@/components/shares/RunDetail"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { requireSharesViewer, sharesClubsLink, sharesLinks } from "@/lib/shares-access"
-import { descentOf, maxHeartRateOf } from "@/lib/shares/detail"
 import { sharesFormat } from "@/lib/shares/format"
 import { cadenceOf } from "@/lib/shares/route"
 import { getWeekRuns, localStart } from "@/lib/shares/runs"
@@ -33,16 +32,6 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
 
   const cadence = samples && cadenceOf(samples)
   const height = (meters: number) => ({ value: format.height(meters), unit: format.heightUnit })
-  const maxHeartRate = samples && maxHeartRateOf(samples)
-  const descent = samples && descentOf(samples)
-  const more = [
-    maxHeartRate != null && { label: t("detail.hrMax"), value: `${maxHeartRate} ${t("bpm")}` },
-    descent != null && { label: t("detail.descent"), value: `${format.height(descent)} ${format.heightUnit}` },
-    cadence && run.durationSeconds > 0 && {
-      label: t("detail.stride"),
-      value: `${format.number(run.distanceMeters / ((cadence * run.durationSeconds) / 60), 2)} m`,
-    },
-  ].filter((row) => !!row)
 
   return (
     <>
@@ -58,7 +47,8 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
         </div>
       </nav>
       <header className="head">
-        <h1>{run.title ?? type}</h1>
+        {/* Not in the tab's title: Analytics reports that one. */}
+        <h1>{viewer.name} - {run.title ?? type}</h1>
         <p className="soft">{lead.filter(Boolean).join(" · ")}</p>
         {viewer.demo && <p className="demo">{t("demo")}</p>}
         {videoRun && <MakeVideo run={videoRun} sample={viewer.demo} clubsHref={clubsHref} />}
@@ -74,21 +64,7 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
       </dl>
 
       {samples ? (
-        <RunDetail key={run.id} samples={samples} seconds={run.durationSeconds} meters={run.distanceMeters}>
-          {more.length > 0 && (
-            <section className="run-more">
-              <h2>{t("detail.more")}</h2>
-              <dl>
-                {more.map((row) => (
-                  <div key={row.label}>
-                    <dt>{row.label}</dt>
-                    <dd>{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-        </RunDetail>
+        <RunDetail key={run.id} samples={samples} seconds={run.durationSeconds} meters={run.distanceMeters} />
       ) : (
         <p className="soft">{t("detail.noDetail")}</p>
       )}
