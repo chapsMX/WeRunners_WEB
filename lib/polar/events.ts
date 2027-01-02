@@ -3,9 +3,11 @@
 // response and, for failures, from the retry cron. Ingest is idempotent.
 import { prisma } from "@/lib/prisma"
 import { decryptToken } from "@/lib/garmin/crypto"
-import { describePolarError, getExercise, getExerciseGpx, PolarApiError } from "./client"
+import { describePolarError, getExercise, getExerciseFit, getExerciseGpx, PolarApiError } from "./client"
 import { buildRouteShape, parseGpxPoints, saveActivityRoute } from "@/lib/routes"
 import { ingestPolarExercise, type PolarExercise } from "./ingest"
+import { readFitSamples } from "@/lib/shares/fit"
+import { saveSharesRun } from "@/lib/shares/runs"
 
 export const MAX_POLAR_EVENT_ATTEMPTS = 5
 
@@ -52,6 +54,12 @@ export async function processPolarEvent(eventId: string): Promise<{ ok: boolean;
     const result = outcome.status === "stored" ? (outcome.counts ? "counted" : `excluded_${outcome.reason}`) : `skipped_${outcome.why}`
     const ex = exercise as PolarExercise
     const route = outcome.status === "stored" && ex.has_route ? await savePolarRoute(accessToken, conn.userId, ex.id) : null
+    if (outcome.status === "stored") {
+      await saveSharesRun(conn.userId, "POLAR", String(ex.id), async () => {
+        const fit = await getExerciseFit(accessToken, String(ex.id))
+        return fit && readFitSamples(fit)
+      })
+    }
     return done(route ? `${result}+${route}` : result)
   } catch (e) {
     const message = JSON.stringify(describePolarError(e))

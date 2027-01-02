@@ -5,7 +5,7 @@ export function PrivacyPolicyEn() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-slate-400 text-sm">Last updated: December 22, 2026 | Mexico City, Mexico</p>
+      <p className="text-slate-400 text-sm">Last updated: January 1, 2027 | Mexico City, Mexico</p>
 
       <p>
         This policy explains what personal data We Runners collects, what we use it for, what other people can see, and
@@ -64,6 +64,14 @@ export function PrivacyPolicyEn() {
         We keep the run summary as the provider sent it, so we can check and correct how each run was counted. We also
         store the access credentials needed to receive your runs, encrypted. Providers only send runs recorded after you
         connect; we don&apos;t receive your history.
+      </p>
+
+      <h3>Shares (videos of your runs)</h3>
+      <p>
+        If you use Shares (<strong>shares.w3runn3rs.com</strong>), we also keep the detailed samples of your runs of the
+        week: GPS points, time, distance, altitude, heart rate, speed and cadence. We use them only to show you your week
+        and to make your videos. They don&apos;t count toward any club or leaderboard, and nobody else sees them unless you
+        post a video that shows them. We start keeping them the first time you open Shares.
       </p>
 
       <h3>Website forms</h3>
@@ -150,6 +158,10 @@ export function PrivacyPolicyEn() {
         <li><strong>Vercel</strong>: hosting, and storage of images you upload (photos, banners, logos).</li>
         <li><strong>Neon</strong>: our database.</li>
         <li><strong>Resend</strong>: sending emails.</li>
+        <li>
+          <strong>OpenFreeMap</strong>: the street map in Shares. Your browser asks it directly for the area around your
+          route, so it sees that area and your IP address, but not your run or who you are.
+        </li>
         <li><strong>Google</strong>: sign-in with Google, and Google Analytics.</li>
         <li><strong>Garmin, Polar and Suunto</strong>: the sources of your runs, when you connect them.</li>
       </ul>
@@ -177,6 +189,10 @@ export function PrivacyPolicyEn() {
       <h2>8. How long we keep your data, and how to delete it</h2>
       <ul>
         <li>Account, profile, club and run data: while your account is active.</li>
+        <li>
+          Shares data: your runs of the week leave Shares every Sunday at 00:00 in your local time, and we delete them
+          within the next 24 hours. Your run summaries in the app are not affected.
+        </li>
         <li>Waitlist data: until you ask us to remove it.</li>
         <li>Technical logs: for a short period, for security and troubleshooting.</li>
       </ul>

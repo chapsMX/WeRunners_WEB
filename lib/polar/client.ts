@@ -138,6 +138,23 @@ export async function getExerciseGpx(accessToken: string, exerciseId: string): P
   return res.text()
 }
 
+/** Larger than this is not a running FIT (a marathon at 1 s is ~1 MB). */
+const MAX_FIT_BYTES = 20 * 1024 * 1024
+
+/** GET /v3/exercises/{id}/fit — the exercise as a FIT file (every sample). null = gone. */
+export async function getExerciseFit(accessToken: string, exerciseId: string): Promise<Uint8Array | null> {
+  const res = await fetch(`${POLAR_API}/exercises/${encodeURIComponent(exerciseId)}/fit`, {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "*/*" },
+    cache: "no-store",
+  })
+  if (res.status === 204 || res.status === 404) return null
+  if (!res.ok) throw new PolarApiError("GET exercise FIT failed", res.status)
+  if (Number(res.headers.get("content-length")) > MAX_FIT_BYTES) throw new PolarApiError("Exercise FIT too large", 413)
+  const buf = new Uint8Array(await res.arrayBuffer())
+  if (buf.byteLength > MAX_FIT_BYTES) throw new PolarApiError("Exercise FIT too large", 413)
+  return buf
+}
+
 /** Polar-Webhook-Signature = hex HMAC-SHA256(raw body, signature_secret_key). */
 export function isValidPolarSignature(rawBody: string, signature: string | null, secret: string): boolean {
   if (!signature) return false

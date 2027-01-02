@@ -321,6 +321,8 @@ model User {
   ambassadorApplication AmbassadorApplication?
   submittedEvents       Event[]                 @relation("EventSubmitter")
   outreachSent          OutreachEmail[]         @relation("OutreachSender")
+  sharesProfile         SharesProfile?
+  sharesRuns            SharesRun[]
 
   @@map("user")
 }
@@ -1031,4 +1033,46 @@ model OutreachEmail {
 
   @@index([waitlistEntryId, sentAt])
   @@map("outreach_emails")
+}
+
+// ═══════════════════════════════════════════════════════════
+// SHARES (shares.w3runn3rs.com)
+// ═══════════════════════════════════════════════════════════
+
+// A runner who uses Shares. Detailed samples (GPS, heart rate…) are only kept
+// for runners with this row; it's created the first time they open Shares.
+model SharesProfile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt DateTime @default(now())
+  demo      Boolean  @default(false) // sees a made-up week instead of their own runs (lib/shares/demo)
+
+  @@map("shares_profiles")
+}
+
+// This week's runs, with their samples, to make videos. Separate from Activity
+// on purpose: nothing here feeds clubs or leaderboards, and rows live only until
+// the runner's next Sunday 00:00 (expiresAt), when the daily cron deletes them.
+model SharesRun {
+  id                     String         @id @default(cuid())
+  userId                 String
+  user                   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source                 ActivitySource
+  externalId             String
+  startedAt              DateTime
+  startTimeOffsetSeconds Int // local time = startedAt + offset
+  title                  String?
+  activityType           ActivityType
+  deviceName             String?
+  distanceMeters         Int
+  durationSeconds        Int
+  elevationGainMeters    Int?
+  avgHeartRate           Int?
+  samples                Json? // lib/shares/samples › RunSamples; null = the provider sent none
+  expiresAt              DateTime
+  createdAt              DateTime       @default(now())
+
+  @@unique([userId, source, externalId])
+  @@index([expiresAt])
+  @@map("shares_runs")
 }
