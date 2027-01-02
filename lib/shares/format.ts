@@ -38,6 +38,7 @@ export function sharesFormat(locale: string) {
     distance: (meters: number, decimals = 2) => number(meters / per, decimals),
     pace: (meters: number, seconds: number) => (meters > 0 && seconds > 0 ? clock((seconds / meters) * per) : "–"),
     dateLong: (local: Date) => capital(date(local, { weekday: "long", day: "numeric", month: "long", year: "numeric" })),
+    dateShort: (local: Date) => date(local, { day: "numeric", month: "short", year: "numeric" }),
     time: (local: Date) => date(local, { hour: "numeric", minute: "2-digit" }),
     dateTime: (local: Date) => capital(date(local, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })),
     dayMonth: (local: Date) => date(local, { day: "numeric", month: "short" }),

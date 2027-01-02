@@ -1,13 +1,14 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Figure } from "@/components/shares/Figure"
+import { MakeVideo } from "@/components/shares/MakeVideo"
 import { RunDetail } from "@/components/shares/RunDetail"
 import { getAppTranslator } from "@/lib/app-i18n"
-import { requireSharesViewer, sharesLinks } from "@/lib/shares-access"
+import { requireSharesViewer, sharesClubsLink, sharesLinks } from "@/lib/shares-access"
 import { descentOf, maxHeartRateOf } from "@/lib/shares/detail"
 import { sharesFormat } from "@/lib/shares/format"
 import { cadenceOf } from "@/lib/shares/route"
 import { getWeekRuns, localStart } from "@/lib/shares/runs"
+import { videoRunOf } from "@/lib/shares/video"
 
 // Running Dashboard's run page, with what every watch gives us.
 export default async function SharesRunPage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,6 +23,8 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
   const format = sharesFormat(locale)
   const start = localStart(run)
   const type = t(`type${run.activityType}`)
+  const videoRun = videoRunOf(run, run.title ?? type, format)
+  const clubsHref = await sharesClubsLink(viewer, locale)
   const neighbors = [
     { run: runs[at + 1], label: t("detail.older") },
     { run: runs[at - 1], label: t("detail.newer") },
@@ -44,12 +47,13 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <nav className="run-nav">
-        <Link href={link("/")}>← {t("detail.back")}</Link>
+        {/* Full loads on purpose: see RunLink. */}
+        <a href={link("/")}>← {t("detail.back")}</a>
         <div>
           {neighbors.map((n) => n.run && (
-            <Link key={n.label} href={link(`/runs/${encodeURIComponent(n.run.id)}`)}>
+            <a key={n.label} href={link(`/runs/${encodeURIComponent(n.run.id)}`)}>
               {n.label}
-            </Link>
+            </a>
           ))}
         </div>
       </nav>
@@ -57,6 +61,7 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
         <h1>{run.title ?? type}</h1>
         <p className="soft">{lead.filter(Boolean).join(" · ")}</p>
         {viewer.demo && <p className="demo">{t("demo")}</p>}
+        {videoRun && <MakeVideo run={videoRun} sample={viewer.demo} clubsHref={clubsHref} />}
       </header>
 
       <dl className="figs run-figs">

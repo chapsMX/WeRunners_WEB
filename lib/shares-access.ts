@@ -7,10 +7,12 @@ import { cache } from "react"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
-import { APP_ORIGIN, isSharesHost, isSharesOpen, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
+import { APP_ORIGIN, isProductionHost, isSharesHost, isSharesOpen, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
 import { prisma } from "@/lib/prisma"
 import type { Brand } from "@/components/brand-logos"
+import type { SignUpMethod } from "@/lib/analytics"
 import { showcaseTime } from "@/lib/shares/demo"
+import { isSharesOnly } from "@/lib/shares/only"
 import { offsetOf } from "@/lib/shares/week"
 
 export type SharesViewer = {
@@ -19,6 +21,8 @@ export type SharesViewer = {
   connectedProvider: string | null
   /** Sees the sample week instead of runs of their own. */
   demo: boolean
+  /** Runs for a club in We Runners. */
+  inClub: boolean
   /** Has no account, or isn't signed in. */
   guest: boolean
   /** The moment their week is seen at. */
@@ -40,6 +44,13 @@ export async function sharesConnectLinks(lang: string): Promise<(brand: Brand) =
   return (brand) => `${origin}/api/integrations/${brand}/connect?to=shares&lang=${lang}`
 }
 
+/** The clubs of We Runners, for a runner who has none. null for everyone else. */
+export async function sharesClubsLink(viewer: SharesViewer, lang: string): Promise<string | null> {
+  if (viewer.demo || viewer.inClub) return null
+  const origin = isSharesHost((await headers()).get("host")) ? APP_ORIGIN : ""
+  return `${origin}/clubs?lang=${lang}`
+}
+
 /** Whether this account can use Shares on this host. */
 export async function canUseShares(host: string | null, userId: string): Promise<boolean> {
   if (isSharesOpen(host)) return true
@@ -55,8 +66,26 @@ export async function ensureSharesProfile(userId: string): Promise<void> {
   await prisma.sharesProfile.createMany({ data: { userId }, skipDuplicates: true })
 }
 
-/** For the header, which every Shares page has. */
-export const isSharesGuest = async () => !(await getSession())
+/** For the layout, which every Shares page has. null = visitor. */
+export const sharesUserId = async () => (await getSession())?.user.id ?? null
+
+/** The GA4 property, only on our real domain: trying Shares elsewhere isn't counted. */
+export async function sharesGaId(): Promise<string | null> {
+  return isProductionHost((await headers()).get("host")) ? process.env.NEXT_PUBLIC_GA_ID || null : null
+}
+
+const NEW_ACCOUNT_MS = 2 * 3_600_000
+
+/** How they signed up, if they just did and only for Shares. */
+export async function newSharesAccount(viewer: SharesViewer): Promise<SignUpMethod | null> {
+  if (viewer.demo) return null
+  const user = await prisma.user.findUnique({
+    where: { id: viewer.id },
+    select: { createdAt: true, accounts: { where: { providerId: "google" }, select: { id: true } } },
+  })
+  if (!user || Date.now() - user.createdAt.getTime() > NEW_ACCOUNT_MS || !(await isSharesOnly(viewer.id))) return null
+  return user.accounts.length > 0 ? "google" : "email"
+}
 
 /** Who is looking. Every Shares page calls it: a layout alone doesn't guard its pages. */
 export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
@@ -69,11 +98,14 @@ export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
     if (!isSharesOpen(host)) redirect(await sharesSignIn())
     const timezone = localTimezone ?? "America/Mexico_City"
     const now = new Date()
-    return { id: "", timezone, connectedProvider: null, demo: true, guest: true, now: showcaseTime(now, offsetOf(timezone, now)) }
+    return { id: "", timezone, connectedProvider: null, demo: true, inClub: false, guest: true, now: showcaseTime(now, offsetOf(timezone, now)) }
   }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } } },
+    select: {
+      id: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } },
+      memberships: { where: { activeUserId: { not: null } }, select: { id: true } },
+    },
   })
   if (!user || !(await canUseShares(host, user.id))) notFound()
   if (!user.sharesProfile) await ensureSharesProfile(user.id)
@@ -82,6 +114,7 @@ export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
     timezone: localTimezone ?? user.timezone,
     connectedProvider: user.connectedProvider,
     demo: user.sharesProfile?.demo ?? false,
+    inClub: user.memberships.length > 0,
     guest: false,
     now: new Date(),
   }

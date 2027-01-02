@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { getAppTranslator } from "@/lib/app-i18n"
+import { TrackedLink } from "./TrackedLink"
 
 /** What visitors without an account see first: the website's hero, for Shares. */
 export async function Hero() {
@@ -14,9 +15,9 @@ export async function Hero() {
         </h1>
         <p className="tagline">{t("guest.tagline")}</p>
         <p className="lead">{t("guest.intro")}</p>
-        <a href="#connect" className="btn">
+        <TrackedLink track={{ event: "cta" }} href="#connect" className="btn">
           {t("guest.cta")} <span aria-hidden>→</span>
-        </a>
+        </TrackedLink>
         <a href="#sample" className="see">
           {t("guest.see")}
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
