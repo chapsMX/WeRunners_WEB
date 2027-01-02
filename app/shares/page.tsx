@@ -5,15 +5,17 @@ import { Figure } from "@/components/shares/Figure"
 import { Hero } from "@/components/shares/Hero"
 import { HowItWorks } from "@/components/shares/HowItWorks"
 import { LitRun, RunLink } from "@/components/shares/RunLink"
+import { MakeVideo } from "@/components/shares/MakeVideo"
 import { RunMap } from "@/components/shares/RunMap"
 import { Welcome } from "@/components/shares/Welcome"
 import { getAppTranslator } from "@/lib/app-i18n"
 import { parseGarminResult } from "@/lib/garmin/results"
 import { parsePolarResult } from "@/lib/polar/results"
-import { requireSharesViewer, sharesLinks, type SharesViewer } from "@/lib/shares-access"
+import { requireSharesViewer, sharesClubsLink, sharesLinks, type SharesViewer } from "@/lib/shares-access"
 import { sharesFormat } from "@/lib/shares/format"
 import { pathOf } from "@/lib/shares/route"
 import { getWeekRuns, localStart, type WeekRun } from "@/lib/shares/runs"
+import { videoRunOf } from "@/lib/shares/video"
 import { offsetOf, weekEnd } from "@/lib/shares/week"
 import { parseSuuntoResult } from "@/lib/suunto/results"
 
@@ -41,6 +43,9 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
   const titleOf = (r: WeekRun) => r.title ?? t(`type${r.activityType}`)
   const routes = runs.map((r) => ({ id: r.id, sec: r.durationSeconds, path: pathOf(r.samples) }))
   const hasRoute = routes.some((r) => r.id === run.id && r.path)
+
+  const videoRun = videoRunOf(run, titleOf(run), format)
+  const clubsHref = await sharesClubsLink(viewer, locale)
 
   const labelOf = (r: WeekRun) =>
     `${format.dateTime(localStart(r))}: ${titleOf(r)}, ${format.distance(r.distanceMeters)} ${format.unit}`
@@ -74,6 +79,7 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
             <p className="soft">
               {t("latest")} · {format.dateLong(localStart(run))}
             </p>
+            {videoRun && <MakeVideo run={videoRun} clubsHref={clubsHref} />}
           </section>
 
           <section>

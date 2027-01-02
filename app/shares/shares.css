@@ -122,6 +122,48 @@ html:has(.shares .how[open]) { overflow: hidden; }
 .shares .how footer { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); }
 .shares .how .btn { width: 100%; justify-content: center; margin: 0; }
 
+/* Making the video of a run (components/shares/MakeVideo, VideoDialog) */
+.shares .make-video { position: relative; justify-self: start; }
+.shares .make-video > .btn { margin-top: 4px; }
+.shares .shapes { position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; display: grid; width: max-content; min-width: 230px; padding: 5px; border: 1px solid var(--rule); background: #0a2150; box-shadow: 0 12px 34px rgb(1 6 20 / .6); }
+.shares .shapes button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; text-align: left; font-weight: 620; }
+.shares .shapes button:hover { background: var(--raise); }
+.shares .shapes small { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+.shares .shapes i { width: 26px; display: grid; place-items: center; }
+.shares .shapes i::before { content: ""; width: 13px; height: 22px; border: 2px solid var(--green); }
+.shares .shapes [data-shape="wide"] i::before { width: 22px; height: 13px; }
+.shares .video .how-body { display: grid; grid-auto-rows: max-content; gap: 24px; align-content: start; padding: 20px; }
+.shares .video-view { position: relative; display: grid; place-items: center; width: min(100%, 54dvh * 9 / 16); aspect-ratio: 9 / 16; margin: 0 auto; background: #00215a; overflow: hidden; }
+.shares .video[data-shape="wide"] .video-view { width: min(100%, 50dvh * 16 / 9); aspect-ratio: 16 / 9; }
+.shares .video-view > :is(canvas, video) { display: block; width: 100%; height: 100%; }
+.shares .video-view > [hidden] { display: none; }
+.shares .video-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.shares .video fieldset { min-width: 0; }
+.shares .video legend { font-size: 17px; font-weight: 680; }
+.shares .video fieldset > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 16px; margin-top: 4px; }
+.shares .video [role="switch"] { display: flex; align-items: center; gap: 10px; min-height: 40px; text-align: left; color: var(--soft); }
+.shares .video [role="switch"]:disabled { opacity: .45; }
+.shares .video [role="switch"][aria-checked="true"] { color: #fff; }
+.shares .video [role="switch"] i { position: relative; flex: none; width: 34px; height: 20px; border-radius: 10px; background: #2a4377; transition: background .2s; }
+.shares .video [role="switch"] i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.shares .video [aria-checked="true"] i { background: var(--green); }
+.shares .video [aria-checked="true"] i::after { transform: translateX(14px); background: #06230a; }
+.shares .video .apart { width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.shares .video-making { display: grid; gap: 12px; }
+.shares .video-making > p:first-child { font-size: 17px; font-weight: 680; }
+.shares .video progress { width: 100%; height: 8px; appearance: none; border: 0; background: #2a4377; }
+.shares .video progress::-webkit-progress-bar { background: #2a4377; }
+.shares .video progress::-webkit-progress-value { background: var(--green); }
+.shares .video progress::-moz-progress-bar { background: var(--green); }
+.shares .video aside { padding: 16px; border: 1px solid var(--rule); background: #0a2150; }
+.shares .video aside h3 { font-size: 17px; font-weight: 700; }
+.shares .video aside a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 620; text-decoration: underline; text-underline-offset: 3px; }
+.shares .video-error { color: #ffb3b3; }
+.shares .video footer { display: flex; flex-wrap: wrap; gap: 10px; }
+.shares .video footer .btn { flex: 1 1 auto; width: auto; }
+.shares .btn:disabled { opacity: .5; }
+.shares .btn.plain { background: none; border: 1px solid var(--rule); color: var(--ink); }
+
 /* The map */
 .shares .map { position: absolute; inset: 0; overflow: hidden; }
 .shares .nogl { display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--soft); }
@@ -216,8 +258,14 @@ html:has(.shares .how[open]) { overflow: hidden; }
   .shares .how { inset: 0; width: 560px; height: fit-content; max-height: 86dvh; margin: auto; border-width: 1px; }
   .shares .how-panel { max-height: calc(86dvh - 2px); }
   .shares .how .btn { width: auto; }
+  .shares .video footer .btn { flex: none; }
 }
 @media (min-width: 760px) {
+  .shares .video { width: 800px; max-height: 92dvh; }
+  .shares .video .how-panel { max-height: calc(92dvh - 2px); }
+  .shares .video[data-shape="tall"] .how-body { grid-template-columns: auto minmax(0, 1fr); gap: 32px; }
+  .shares .video[data-shape="tall"] .video-view { width: min(400px, 70dvh * 9 / 16); }
+  .shares .video[data-shape="tall"] fieldset > div { grid-template-columns: 1fr; }
   .shares .run-figs { display: flex; flex-wrap: wrap; gap: 20px 48px; }
   .shares .relief { height: min(66dvh, 720px); min-height: 480px; margin: 0; }
   .shares .color-by { left: 16px; top: 16px; }
