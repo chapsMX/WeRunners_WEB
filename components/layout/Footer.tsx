@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { WWW_ORIGIN } from "@/lib/hosts";
-import { cn } from "@/lib/utils";
 import { XIcon, InstagramIcon, FarcasterIcon, StravaIcon } from "@/components/ui/SocialIcons";
 
 const SOCIAL_LINKS = [
@@ -24,7 +23,7 @@ export default function Footer({ shares = false }: { shares?: boolean }) {
   const site = `${shares ? WWW_ORIGIN : ""}/${locale}`;
   return (
     <footer className="bg-surface-alt border-t border-line">
-      <div className={cn("mx-auto px-4 sm:px-6 lg:px-8 py-12", shares ? "max-w-[1680px]" : "max-w-7xl")}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           {/* Left: Brand */}
           <div>

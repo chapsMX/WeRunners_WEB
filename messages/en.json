@@ -1404,7 +1404,11 @@
           "title": "Already on We Runners?",
           "text": "Your run summaries stay there and keep counting for your club. Shares only deletes its own copy."
         }
-      }
+      },
+      "tagline": "A shareable video for each of your runs",
+      "intro": "Connect your wearable (Garmin, Polar, Suunto) or the Strava app and create a shareable video on your phone: vertical for Instagram stories and reels, horizontal for X.",
+      "cta": "Connect my wearable",
+      "see": "See it in action"
     },
     "deviceSharingOff": "Garmin is connected, but it isn't allowed to share your runs. Connect again and turn on \"Activity Export\".",
     "deviceReconnect": "Connect again",

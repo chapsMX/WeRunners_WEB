@@ -1404,7 +1404,11 @@
           "title": "¿Ya usas We Runners?",
           "text": "El resumen de tus carreras se queda allá y sigue sumando a tu club. Shares solo borra su copia."
         }
-      }
+      },
+      "tagline": "Un video para compartir de cada una de tus carreras",
+      "intro": "Conecta tu wearable (Garmin, Polar, Suunto) o la app de Strava y crea en tu celular un video para compartir: vertical para historias y reels de Instagram, horizontal para X.",
+      "cta": "Conectar mi wearable",
+      "see": "Míralo en acción"
     },
     "deviceSharingOff": "Garmin está conectado, pero no tiene permiso para compartir tus carreras. Vuelve a conectarlo y activa “Activity Export”.",
     "deviceReconnect": "Volver a conectar",

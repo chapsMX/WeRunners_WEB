@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { DeviceResultNotice } from "@/components/app/dashboard/DeviceConnect"
 import { Device } from "@/components/shares/Device"
 import { Figure } from "@/components/shares/Figure"
+import { Hero } from "@/components/shares/Hero"
 import { HowItWorks } from "@/components/shares/HowItWorks"
 import { LitRun, RunLink } from "@/components/shares/RunLink"
 import { RunMap } from "@/components/shares/RunMap"
@@ -57,10 +58,10 @@ export default async function SharesHome({ searchParams }: { searchParams: Promi
 
   return (
     <LitRun>
-      <Intro viewer={viewer} />
+      {viewer.guest ? <Hero /> : <Intro viewer={viewer} />}
       {notice}
 
-      <div className={`grid-home ${hasRoute ? "" : "flat"}`}>
+      <div id="sample" className={`grid-home ${hasRoute ? "" : "flat"}`}>
         <div className="side">
           <section>
             <h2>{titleOf(run)}</h2>
@@ -182,17 +183,12 @@ async function Intro({ viewer, explain = false }: { viewer: SharesViewer; explai
   return (
     <header className="head">
       <h1>
-        {t("introTitle")} <span className="beta">{t("beta")}</span>
+        {t("introTitle")}{" "}
+        <span className="beta">{t("beta")}</span>
       </h1>
       <p className="intro">{t("introText")}</p>
       <p className="intro">{t("introData")}</p>
-      {viewer.guest ? (
-        <a href="#connect" className="btn">
-          {t("guest.connect")}
-        </a>
-      ) : (
-        <HowItWorks canConnect={!viewer.connectedProvider && !viewer.demo} autoOpen={explain} />
-      )}
+      <HowItWorks canConnect={!viewer.connectedProvider && !viewer.demo} autoOpen={explain} />
       {viewer.demo && <p className="demo">{t("demo")}</p>}
     </header>
   )
