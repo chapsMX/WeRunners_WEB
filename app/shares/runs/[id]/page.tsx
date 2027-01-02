@@ -87,15 +87,6 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
       ) : (
         <p className="soft">{t("detail.noDetail")}</p>
       )}
-
-      {viewer.guest && (
-        <section className="box run-join">
-          <h2>{t("guest.runTitle")}</h2>
-          <Link href={`${link("")}#connect`} className="btn">
-            {t("guest.connect")}
-          </Link>
-        </section>
-      )}
     </>
   )
 }

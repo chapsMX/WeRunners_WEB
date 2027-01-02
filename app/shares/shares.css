@@ -106,7 +106,6 @@
 .shares .brands a:hover { border-color: var(--green); }
 .shares .brands .soon { color: var(--dim); background: none; }
 .shares .brands .soon b { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 760; }
-.shares .run-join { margin-top: 48px; }
 
 /* "How it works", for people with an account: a sheet on phones, centered from 640px */
 .shares .how-link { justify-self: start; padding: 8px 0; color: var(--green); font-weight: 620; text-decoration: underline; text-underline-offset: 3px; }

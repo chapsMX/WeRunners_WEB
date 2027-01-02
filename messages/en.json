@@ -1370,7 +1370,6 @@
     "guest": {
       "connect": "Connect your watch",
       "weekTitle": "Your week",
-      "runTitle": "Your next run could look like this",
       "howTitle": "How it works",
       "how": {
         "connect": {

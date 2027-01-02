@@ -1370,7 +1370,6 @@
     "guest": {
       "connect": "Conecta tu reloj",
       "weekTitle": "Tu semana",
-      "runTitle": "Así se puede ver tu próxima carrera",
       "howTitle": "Cómo funciona",
       "how": {
         "connect": {
