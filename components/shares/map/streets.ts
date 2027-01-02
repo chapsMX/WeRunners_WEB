@@ -143,3 +143,53 @@ export function places(geo: Geo, patch: Patch, radius: number) {
   return out.sort((a, b) => a.d - b.d).slice(0, 14);
 }
 
+
+/** Every building within `radius` metres as one mesh, shaded once so it needs no lights. */
+export function buildings(geo: Geo, patch: Patch, radius: number): THREE.Mesh | null {
+  if (patch.z < 14) return null;
+  const n = 2 ** patch.z, size = (EARTH * geo.cos) / n, pos: number[] = [], col: number[] = [], roof = new THREE.Color('#1b3f80'), wall = new THREE.Color('#12305f'), c = new THREE.Color();
+  const push = (p: number[], shade: THREE.Color) => { pos.push(...p); for (let i = 0; i < p.length; i += 3) col.push(shade.r, shade.g, shade.b); };
+  for (const t of patch.tiles) {
+    const l = t.vt.layers.building;
+    if (!l) continue;
+    for (let i = 0; i < l.length && pos.length < 9e6; i++) {
+      const f = l.feature(i), e = f.extent, p = f.properties;
+      if (f.type !== 3 || p.hide_3d) continue;
+      const tall = Math.min(Number(p.render_height) || 6, 420) * geo.s, foot = (Number(p.render_min_height) || 0) * geo.s;
+      for (const poly of polygons(f)) {
+        const q = poly[0][0];
+        // Tiles overlap a little; a building belongs to the tile holding its first corner.
+        if (q.x < 0 || q.y < 0 || q.x >= e || q.y >= e) continue;
+        const at = (v: { x: number; y: number }) => new THREE.Vector2(((t.x + v.x / e) - geo.mx * n) * size * geo.s, ((t.y + v.y / e) - geo.my * n) * size * geo.s);
+        const rings = poly.map((r) => { const o = r.map(at); if (o.length > 1 && o[0].distanceToSquared(o.at(-1)!) < 1e-12) o.pop(); return o; }).filter((r) => r.length > 2);
+        if (!rings.length || rings[0][0].length() > radius * geo.s) continue;
+        const flat = rings.flat();
+        // The city sinks into the ground towards the edge instead of stopping at a line.
+        const near = Math.min(1, Math.max(0, (1 - rings[0][0].length() / (radius * geo.s)) * 3)), top = tall * near, base = foot * near;
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1))) push([flat[a].x, top, flat[a].y, flat[b].x, top, flat[b].y, flat[d].x, top, flat[d].y], roof);
+        for (const r of rings) for (let j = 0; j < r.length; j++) {
+          const a = r[j], b = r[(j + 1) % r.length], ang = Math.atan2(b.y - a.y, b.x - a.x);
+          c.copy(wall).multiplyScalar(0.72 + 0.5 * Math.abs(Math.sin(ang - 0.6)));
+          push([a.x, base, a.y, b.x, base, b.y, b.x, top, b.y, a.x, base, a.y, b.x, top, b.y, a.x, top, a.y], c);
+        }
+      }
+    }
+  }
+  if (!pos.length) return null;
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+}
+function polygons(f: VectorTileFeature) {
+  const out: { x: number; y: number }[][][] = [];
+  let sign = 0;
+  for (const ring of f.loadGeometry()) {
+    let a = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j].x - ring[i].x) * (ring[i].y + ring[j].y);
+    if (!a) continue;
+    sign ||= Math.sign(a);
+    if (Math.sign(a) === sign) out.push([ring]); else out.at(-1)?.push(ring);
+  }
+  return out;
+}

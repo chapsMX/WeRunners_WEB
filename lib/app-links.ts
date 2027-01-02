@@ -14,3 +14,6 @@ export const signInUrl = (locale: Locale) => `${APP_BASE}/dashboard?lang=${local
 
 /** The runner's dashboard, where the watch is connected. */
 export const dashboardUrl = `${APP_BASE}/dashboard`
+
+/** Profile and watch settings. */
+export const settingsUrl = `${APP_BASE}/settings`

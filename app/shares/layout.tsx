@@ -1,13 +1,14 @@
 import type { ReactNode } from "react"
 import type { Metadata, Viewport } from "next"
 import { Archivo } from "next/font/google"
-import Image from "next/image"
 import { NextIntlClientProvider } from "next-intl"
 import { ThemeProvider } from "next-themes"
-import { LanguageToggle } from "@/components/app/LanguageToggle"
+import Footer from "@/components/layout/Footer"
+import Header from "@/components/layout/Header"
 import { LangSetter } from "@/components/LangSetter"
 import { getAppLocale, getAppMessages } from "@/lib/app-i18n"
 import { SHARES_ORIGIN } from "@/lib/hosts"
+import { isSharesGuest, sharesSignIn } from "@/lib/shares-access"
 import "./shares.css"
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" })
@@ -24,24 +25,18 @@ export const viewport: Viewport = { themeColor: "#071b40" }
 
 export default async function SharesLayout({ children }: { children: ReactNode }) {
   const locale = await getAppLocale()
-  const { app, shares } = await getAppMessages(locale)
+  const { app, shares, nav, footer, dashboard } = await getAppMessages(locale)
+  const signInHref = (await isSharesGuest()) ? await sharesSignIn({ lang: locale }) : undefined
 
   return (
-    <NextIntlClientProvider locale={locale} messages={{ app, shares }}>
+    <NextIntlClientProvider locale={locale} messages={{ app, shares, nav, footer, dashboard: { devices: dashboard.devices } }}>
       <LangSetter locale={locale} />
       <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false} disableTransitionOnChange>
+        <Header shares signInHref={signInHref} />
         <div className={`shares ${archivo.variable}`}>
-          <header className="shares-top">
-            <div>
-              <span>
-                <Image src="/images/logoBlanco.png" alt="We Runners" width={32} height={32} className="h-8 w-8" priority />
-                Shares
-              </span>
-              <LanguageToggle />
-            </div>
-          </header>
           <main>{children}</main>
         </div>
+        <Footer shares />
       </ThemeProvider>
     </NextIntlClientProvider>
   )

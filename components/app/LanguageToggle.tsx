@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils"
 
 const LOCALES = ["en", "es"] as const
 
-export function LanguageToggle() {
+/** Switches the language of the app and Shares, which lives in a cookie. */
+export function useLocaleSwitch() {
   const locale = useLocale()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -18,6 +19,12 @@ export function LanguageToggle() {
     document.cookie = `app-locale=${next}; path=/; max-age=31536000; samesite=lax`
     startTransition(() => router.refresh())
   }
+
+  return { locale, pending, setLocale }
+}
+
+export function LanguageToggle() {
+  const { locale, pending, setLocale } = useLocaleSwitch()
 
   return (
     <div

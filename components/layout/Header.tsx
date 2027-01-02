@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 import { signInUrl } from "@/lib/app-links";
+import { WWW_ORIGIN } from "@/lib/hosts";
+import { useLocaleSwitch } from "@/components/app/LanguageToggle";
 
 // The club leaderboard lives in the app (relative in dev: localhost serves both).
 const APP_URL = process.env.NODE_ENV === "production" ? "https://app.w3runn3rs.com" : "";
@@ -23,9 +25,13 @@ const NAV_LINKS = [
 type Props = {
   /** This page in the other language, when it isn't the same path (blog posts). */
   alternateHref?: string;
+  /** On shares.: links go to the website, language is a cookie, always dark. */
+  shares?: boolean;
+  /** On shares., for visitors who aren't signed in. */
+  signInHref?: string;
 };
 
-export default function Header({ alternateHref }: Props) {
+export default function Header({ alternateHref, shares = false, signInHref }: Props) {
   const t = useTranslations();
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -41,12 +47,14 @@ export default function Header({ alternateHref }: Props) {
   }, []);
 
   // Detect current locale from path
-  const locale = pathname.startsWith("/es") ? "es" : "en";
+  const cookie = useLocaleSwitch();
+  const locale = (shares ? cookie.locale : pathname.slice(1, 3)) === "es" ? "es" : "en";
+  const site = shares ? WWW_ORIGIN : "";
   const otherLocale = locale === "en" ? "es" : "en";
   const localePath = pathname.replace(/^\/(en|es)/, "") || "/";
   const switchHref = alternateHref ?? `/${otherLocale}${localePath}`;
   // "Sign in" goes last; it carries the page's language into the app.
-  const navLinks = [...NAV_LINKS, { href: signInUrl(locale), labelKey: "nav.signin", app: true }];
+  const navLinks = [...NAV_LINKS, { href: signInHref ?? signInUrl(locale), labelKey: shares && !signInHref ? "nav.dashboard" : "nav.signin", app: true }];
 
   const textBase = scrolled ? "text-foreground/80 hover:text-foreground" : "text-white/90 hover:text-white";
 
@@ -59,16 +67,16 @@ export default function Header({ alternateHref }: Props) {
           : "bg-transparent"
       )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={cn("mx-auto px-4 sm:px-6 lg:px-8", shares ? "max-w-[1680px]" : "max-w-7xl")}>
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <Link
-            href={`/${locale}`}
+            href={`${site}/${locale}`}
             className="flex items-center gap-3 group"
             aria-label={t("nav.home")}
           >
             <Image
-              src="/images/logoAzul.png"
+              src={shares ? "/images/logoBlanco.png" : "/images/logoAzul.png"}
               alt="We Runners"
               width={980}
               height={656}
@@ -85,7 +93,7 @@ export default function Header({ alternateHref }: Props) {
             {navLinks.map(({ href, labelKey, app }) => (
               <Link
                 key={href}
-                href={app ? href : `/${locale}${href}`}
+                href={app ? href : `${site}/${locale}${href}`}
                 className={cn(
                   "text-base font-medium transition-colors",
                   !app && pathname.includes(href)
@@ -101,16 +109,27 @@ export default function Header({ alternateHref }: Props) {
           {/* Right controls */}
           <div className="hidden md:flex items-center gap-3">
             {/* Locale switcher */}
-            <Link
-              href={switchHref}
-              className={cn("text-base font-medium transition-colors uppercase", textBase)}
-              onClick={() => trackEvent.languageSwitch(otherLocale as "en" | "es")}
-            >
-              {otherLocale}
-            </Link>
+            {shares ? (
+              <button
+                type="button"
+                disabled={cookie.pending}
+                onClick={() => cookie.setLocale(otherLocale)}
+                className={cn("text-base font-medium transition-colors uppercase", textBase)}
+              >
+                {otherLocale}
+              </button>
+            ) : (
+              <Link
+                href={switchHref}
+                className={cn("text-base font-medium transition-colors uppercase", textBase)}
+                onClick={() => trackEvent.languageSwitch(otherLocale as "en" | "es")}
+              >
+                {otherLocale}
+              </Link>
+            )}
 
             {/* Theme toggle */}
-            {mounted && (
+            {mounted && !shares && (
               <button
                 onClick={() => {
                   const next = theme === "dark" ? "light" : "dark";
@@ -201,7 +220,7 @@ export default function Header({ alternateHref }: Props) {
             {navLinks.map(({ href, labelKey, app }) => (
               <Link
                 key={href}
-                href={app ? href : `/${locale}${href}`}
+                href={app ? href : `${site}/${locale}${href}`}
                 className="text-sm font-medium text-foreground/80 hover:text-brand-lime transition-colors"
                 onClick={() => setMobileOpen(false)}
               >
@@ -209,13 +228,24 @@ export default function Header({ alternateHref }: Props) {
               </Link>
             ))}
             <div className="flex items-center gap-4 pt-2 border-t border-line">
-              <Link
-                href={switchHref}
-                className="text-sm font-medium text-muted uppercase"
-              >
-                {otherLocale}
-              </Link>
-              {mounted && (
+              {shares ? (
+                <button
+                  type="button"
+                  disabled={cookie.pending}
+                  onClick={() => cookie.setLocale(otherLocale)}
+                  className="text-sm font-medium text-muted uppercase"
+                >
+                  {otherLocale}
+                </button>
+              ) : (
+                <Link
+                  href={switchHref}
+                  className="text-sm font-medium text-muted uppercase"
+                >
+                  {otherLocale}
+                </Link>
+              )}
+              {mounted && !shares && (
                 <button
                   onClick={() => {
                     const next = theme === "dark" ? "light" : "dark";

@@ -9,7 +9,8 @@
     "toggleTheme": "Toggle theme",
     "toggleMenu": "Toggle menu",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "h1": "Pick your running club, make it count!",
@@ -1217,7 +1218,19 @@
       "signUpFailed": "We couldn't create your account. Please try again.",
       "signInFailed": "We couldn't sign you in. Please try again."
     },
-    "accountDeleted": "Your account and your personal data are deleted. Thanks for the kilometers."
+    "accountDeleted": "Your account and your personal data are deleted. Thanks for the kilometers.",
+    "shares": {
+      "taglineLine1": "Your run,",
+      "taglineLine2": "ready to share.",
+      "tagline": "Your run, ready to share.",
+      "intro": "Shares turns each of your runs into a video for your socials, right on your phone.",
+      "points": {
+        "distance": "Vertical for stories and reels, horizontal for X",
+        "leaderboards": "Free, no club needed",
+        "loyalty": "Your week in Shares is deleted every Sunday"
+      },
+      "join": "Create your account"
+    }
   },
   "meta": {
     "home": {
@@ -1292,46 +1305,28 @@
     "all": "All posts"
   },
   "shares": {
+    "introTitle": "Shares by We Runners",
+    "introText": "Turn every run into a video for your socials. It's made right on your phone: vertical for Instagram stories and reels, horizontal for X.",
+    "introData": "Shares keeps its own data, separate from We Runners, and wipes it every 7 days. New week, fresh legs.",
     "deviceTitle": "Your device",
-    "deviceReady": "Already connected through We Runners. There's nothing else to do.",
-    "deviceNone": "You don't have a device connected yet.",
-    "deviceConnect": "Connect it in the app",
+    "deviceReady": "Connected. There's nothing else to do: your new runs show up here on their own.",
+    "deviceNone": "Your runs will show up here on their own, starting with the next one.",
     "weekTitle": "This week",
     "weekRuns": "{count, plural, one {# run} other {# runs}}",
     "time": "Time",
     "pace": "Pace",
     "heartRate": "Heart rate",
     "latest": "Your last run",
-    "allRuns": "Your runs this week",
     "typeRUN": "Run",
     "typeTRAIL": "Trail run",
     "typeTREADMILL": "Treadmill run",
+    "typeRACE": "Race",
     "emptyTitle": "No runs yet this week",
     "emptyText": "Go for a run and sync your watch. It will show up here on its own.",
-    "reset": "The week starts over every Sunday and its runs are deleted from Shares.",
+    "reset": "The week starts over every Sunday.",
     "demo": "Sample data",
-    "thisRun": "A run from this week",
     "distance": "Distance",
     "bpm": "bpm",
-    "headline": {
-      "easyFast": "Faster, with less effort",
-      "fast": "Faster than usual",
-      "hardFast": "Faster, and you worked for it",
-      "easy": "An easy day",
-      "slow": "Slower than usual",
-      "hard": "A tough one",
-      "same": "Right on your usual pace",
-      "longest": "Your longest in 90 days",
-      "logged": "Run logged"
-    },
-    "against": "Against your {count} runs of similar distance in the previous 90 days: {parts}.",
-    "faster": "{gap} faster",
-    "slower": "{gap} slower",
-    "samePace": "same pace",
-    "hrUp": "{n} bpm higher",
-    "hrDown": "{n} bpm lower",
-    "hrSame": "same heart rate",
-    "weekAverage": "{distance} a week on average over the last 4",
     "map": {
       "start": "Start",
       "finish": "Finish",
@@ -1342,6 +1337,88 @@
       "noStreets": "Streets could not be loaded. The route is shown without them.",
       "noWebgl": "The 3D map needs WebGL, which this browser has turned off.",
       "loading": "Loading the map"
-    }
+    },
+    "pickRun": "Tap a bar to see that run.",
+    "detail": {
+      "back": "Back to your week",
+      "older": "Previous run",
+      "newer": "Next run",
+      "climb": "Climb",
+      "cadence": "Cadence",
+      "spm": "spm",
+      "colorBy": "Color by",
+      "elevation": "Elevation",
+      "pause": "Pause",
+      "replay": "Replay",
+      "view": "Map view",
+      "overview": "Overview",
+      "follow": "Follow",
+      "along": "Along the run",
+      "splits": "Splits",
+      "bests": "Best stretches of this run",
+      "more": "More from this run",
+      "hrMax": "Max heart rate",
+      "descent": "Descent",
+      "stride": "Stride",
+      "mile": "1 mile",
+      "half": "Half marathon",
+      "marathon": "Marathon",
+      "noRoute": "This run has no route: it was recorded without GPS.",
+      "noDetail": "Your watch sent only the summary of this run, without its route or charts."
+    },
+    "beta": "Beta",
+    "guest": {
+      "connect": "Connect your watch",
+      "weekTitle": "Your week",
+      "howTitle": "How it works",
+      "how": {
+        "connect": {
+          "title": "Connect your watch",
+          "text": "Pick your brand and say yes. You only do it once."
+        },
+        "run": {
+          "title": "Go for a run",
+          "text": "Sync your watch and your run shows up on its own. We start with the first run after you connect, not your history."
+        },
+        "share": {
+          "title": "Share it",
+          "text": "Open your run, make the video on your phone and post it to Instagram or X."
+        }
+      },
+      "connectTitle": "Connect and go run",
+      "connectText": "Free, no club needed. First you create your account, or sign in with your We Runners one.",
+      "brand": "Connect",
+      "soon": "Coming soon",
+      "dataTitle": "What happens to your data",
+      "data": {
+        "own": {
+          "title": "Only you see it",
+          "text": "We use your route, time, pace, elevation and heart rate for your maps and videos. Nobody else sees them unless you share the video."
+        },
+        "week": {
+          "title": "Gone every Sunday",
+          "text": "Your week in Shares ends on Sunday at 12:00 a.m., your time, and we delete it within 24 hours."
+        },
+        "app": {
+          "title": "Already on We Runners?",
+          "text": "Your run summaries stay there and keep counting for your club. Shares only deletes its own copy."
+        }
+      },
+      "tagline": "A shareable video for each of your runs",
+      "intro": "Connect your wearable (Garmin, Polar, Suunto) or the Strava app and create a shareable video on your phone: vertical for Instagram stories and reels, horizontal for X.",
+      "cta": "Connect my wearable",
+      "see": "See it in action"
+    },
+    "deviceSharingOff": "Garmin is connected, but it isn't allowed to share your runs. Connect again and turn on \"Activity Export\".",
+    "deviceReconnect": "Connect again",
+    "deviceManage": "Manage it in We Runners",
+    "disconnect": "Disconnect",
+    "disconnectConfirm": "New runs will stop arriving. The ones you have stay until Sunday.",
+    "disconnectYes": "Yes, disconnect",
+    "disconnectNo": "Cancel",
+    "disconnectFailed": "We couldn't disconnect it. Try again.",
+    "howConnect": "Connect my watch",
+    "howDone": "Got it",
+    "howClose": "Close"
   }
 }

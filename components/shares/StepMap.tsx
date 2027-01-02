@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { milestones, pathOf, stepsAlong, type MapRun } from "@/lib/shares/route"
 import type { RunSamples } from "@/lib/shares/samples"
+import { Attribution } from "./Attribution"
 import { hasWebGL } from "./map/stage"
 import { StepStage } from "./map/steps"
 import { RouteThumb } from "./RouteThumb"
@@ -91,13 +92,7 @@ export function StepMap({ samples, seconds, meters, others }: Props) {
         )}
       </div>
       {streets === false && <p className="map-note">{t("noStreets")}</p>}
-      {streets && (
-        <p className="attr">
-          <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>{" "}
-          <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>{" "}
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-        </p>
-      )}
+      {streets && <Attribution />}
     </div>
   )
 }

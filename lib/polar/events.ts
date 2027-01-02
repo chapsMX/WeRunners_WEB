@@ -7,7 +7,9 @@ import { describePolarError, getExercise, getExerciseFit, getExerciseGpx, PolarA
 import { buildRouteShape, parseGpxPoints, saveActivityRoute } from "@/lib/routes"
 import { ingestPolarExercise, type PolarExercise } from "./ingest"
 import { readFitSamples } from "@/lib/shares/fit"
-import { saveSharesRun } from "@/lib/shares/runs"
+import { isSharesOnly } from "@/lib/shares/only"
+import { readPolarRun } from "@/lib/shares/provider-runs"
+import { saveSharesOnlyRun, saveSharesRun } from "@/lib/shares/runs"
 
 export const MAX_POLAR_EVENT_ATTEMPTS = 5
 
@@ -22,8 +24,13 @@ export async function processPolarEvent(eventId: string): Promise<{ ok: boolean;
   const event = await prisma.polarWebhookEvent.findUnique({ where: { id: eventId }, select: { payload: true, eventType: true } })
   if (!event) return { ok: false, error: "event not found" }
 
+  // Someone who only uses Shares: the run goes there and the notification is emptied.
+  let sharesOnly = false
   const done = async (result: string) => {
-    await prisma.polarWebhookEvent.update({ where: { id: eventId }, data: { processedAt: new Date(), error: null } })
+    await prisma.polarWebhookEvent.update({
+      where: { id: eventId },
+      data: { processedAt: new Date(), error: null, ...(sharesOnly ? { payload: {} } : {}) },
+    })
     console.log("[polar/events] processed", event.eventType, result)
     return { ok: true, result }
   }
@@ -33,10 +40,11 @@ export async function processPolarEvent(eventId: string): Promise<{ ok: boolean;
     if (p?.event !== "EXERCISE" || !p.url || p.user_id == null) return done(`ignored_${p?.event ?? "unknown"}`)
     const polarUserId = String(p.user_id)
     const conn = await prisma.deviceConnectionPolar.findFirst({
-      where: { polarUserId, isActive: true },
-      select: { accessToken: true, userId: true },
+      where: { polarUserId },
+      select: { accessToken: true, userId: true, isActive: true },
     })
-    if (!conn?.accessToken) return done("unknown_user")
+    if (conn) sharesOnly = await isSharesOnly(conn.userId)
+    if (!conn?.isActive || !conn.accessToken) return done("unknown_user")
 
     const accessToken = decryptToken(conn.accessToken)
     let exercise: unknown
@@ -47,18 +55,26 @@ export async function processPolarEvent(eventId: string): Promise<{ ok: boolean;
       if (e instanceof PolarApiError && (e.status === 404 || e.status === 204)) return done("exercise_gone")
       throw e
     }
-    const outcome = await prisma.$transaction((tx) => ingestPolarExercise(tx, polarUserId, exercise as PolarExercise), {
+    const ex = exercise as PolarExercise
+    const loadSamples = async () => {
+      const fit = await getExerciseFit(accessToken, String(ex.id))
+      return fit && readFitSamples(fit)
+    }
+    if (sharesOnly) {
+      const run = readPolarRun(ex)
+      if (!run) return done("skipped_not_running")
+      await saveSharesOnlyRun({ userId: conn.userId, source: "POLAR", externalId: String(ex.id) }, run, loadSamples)
+      await prisma.deviceConnectionPolar.update({ where: { polarUserId }, data: { lastSyncAt: new Date() } })
+      return done("shares_only")
+    }
+    const outcome = await prisma.$transaction((tx) => ingestPolarExercise(tx, polarUserId, ex), {
       maxWait: 15_000,
       timeout: 30_000,
     })
     const result = outcome.status === "stored" ? (outcome.counts ? "counted" : `excluded_${outcome.reason}`) : `skipped_${outcome.why}`
-    const ex = exercise as PolarExercise
     const route = outcome.status === "stored" && ex.has_route ? await savePolarRoute(accessToken, conn.userId, ex.id) : null
     if (outcome.status === "stored") {
-      await saveSharesRun(conn.userId, "POLAR", String(ex.id), async () => {
-        const fit = await getExerciseFit(accessToken, String(ex.id))
-        return fit && readFitSamples(fit)
-      })
+      await saveSharesRun(conn.userId, "POLAR", String(ex.id), loadSamples)
     }
     return done(route ? `${result}+${route}` : result)
   } catch (e) {

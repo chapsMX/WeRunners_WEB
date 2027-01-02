@@ -71,7 +71,12 @@ export function PrivacyPolicyEn() {
         If you use Shares (<strong>shares.w3runn3rs.com</strong>), we also keep the detailed samples of your runs of the
         week: GPS points, time, distance, altitude, heart rate, speed and cadence. We use them only to show you your week
         and to make your videos. They don&apos;t count toward any club or leaderboard, and nobody else sees them unless you
-        post a video that shows them. We start keeping them the first time you open Shares.
+        post a video that shows them. We start keeping them the first time you open Shares or
+        connect your device from it.
+      </p>
+      <p>
+        If you only use Shares, with no We Runners profile and no club, your runs are kept only in Shares: once processed,
+        we don&apos;t keep the summary or the notification your provider sent us.
       </p>
 
       <h3>Website forms</h3>

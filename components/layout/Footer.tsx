@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { WWW_ORIGIN } from "@/lib/hosts";
 import { XIcon, InstagramIcon, FarcasterIcon, StravaIcon } from "@/components/ui/SocialIcons";
 
 const SOCIAL_LINKS = [
@@ -13,10 +14,13 @@ const SOCIAL_LINKS = [
   { name: "Strava",     href: "https://www.strava.com/clubs/runn3rs",        icon: <StravaIcon size={18} /> },
 ];
 
-export default function Footer() {
+/** `shares`: on shares., where the links go to the website and the language is a cookie. */
+export default function Footer({ shares = false }: { shares?: boolean }) {
   const t = useTranslations("footer");
   const pathname = usePathname();
-  const locale = pathname.startsWith("/es") ? "es" : "en";
+  const appLocale = useLocale();
+  const locale = (shares ? appLocale : pathname.slice(1, 3)) === "es" ? "es" : "en";
+  const site = `${shares ? WWW_ORIGIN : ""}/${locale}`;
   return (
     <footer className="bg-surface-alt border-t border-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -58,12 +62,12 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-muted/70 text-sm">
-            © 2026 We Runners. {t("rights")}
+          <p className="text-muted/70 text-sm" suppressHydrationWarning>
+            © {new Date().getFullYear()} We Runners. {t("rights")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
             <Link
-              href={`/${locale}/for-clubs`}
+              href={`${site}/for-clubs`}
               className="text-muted/70 hover:text-foreground/80 transition-colors"
             >
               {t("forClubs")}
@@ -77,14 +81,14 @@ export default function Footer() {
             </a>
             <span className="text-slate-700">·</span>
             <Link
-              href={`/${locale}/privacy-policy`}
+              href={`${site}/privacy-policy`}
               className="text-muted/70 hover:text-foreground/80 transition-colors"
             >
               {t("privacy")}
             </Link>
             <span className="text-slate-700">·</span>
             <Link
-              href={`/${locale}/terms-of-service`}
+              href={`${site}/terms-of-service`}
               className="text-muted/70 hover:text-foreground/80 transition-colors"
             >
               {t("terms")}

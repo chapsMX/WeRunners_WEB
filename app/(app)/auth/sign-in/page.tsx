@@ -10,7 +10,7 @@ import AppFooter from "@/components/layout/AppFooter"
 import SignInForm from "./SignInForm"
 import { appOpenGraph, appTwitter } from "@/lib/app-share-metadata"
 import { getInviteClubFromCookie } from "@/lib/club-invite"
-import { safeCallback } from "@/lib/hosts"
+import { isSharesCallback, safeCallback } from "@/lib/hosts"
 
 // The tab gets "Sign In" in the app's language; link previews (app.w3runn3rs.com
 // is a link people share) get the marketing title instead, in English (bots
@@ -34,7 +34,10 @@ type Props = { searchParams: Promise<{ callbackUrl?: string | string[] }> }
 export default async function SignInPage({ searchParams }: Props) {
   // Already signed in (e.g. a landing "Join" CTA) → straight on, not the form.
   const session = await auth.api.getSession({ headers: await headers() })
-  if (session) redirect(safeCallback((await searchParams).callbackUrl))
+  const callbackUrl = safeCallback((await searchParams).callbackUrl)
+  if (session) redirect(callbackUrl)
+  // Shares has nothing to do with clubs: it says what Shares is for.
+  const copy = isSharesCallback(callbackUrl) ? "shares." : ""
 
   const [invite, { t }] = await Promise.all([
     // Came through a club invite link → show which club they're joining.
@@ -67,14 +70,14 @@ export default async function SignInPage({ searchParams }: Props) {
               We Runners
             </h1>
             <p className="text-2xl font-semibold text-brand-green mt-4 leading-snug">
-              {t("taglineLine1")}<br />{t("taglineLine2")}
+              {t(`${copy}taglineLine1`)}<br />{t(`${copy}taglineLine2`)}
             </p>
             <p className="text-white/65 mt-6 max-w-sm text-lg leading-relaxed">
-              {t("intro")}
+              {t(`${copy}intro`)}
             </p>
 
             <ul className="mt-8 space-y-3">
-              {[t("points.distance"), t("points.leaderboards"), t("points.loyalty")].map((point) => (
+              {[t(`${copy}points.distance`), t(`${copy}points.leaderboards`), t(`${copy}points.loyalty`)].map((point) => (
                 <li key={point} className="flex items-center gap-3 text-white/80">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-green flex-shrink-0" />
                   {point}

@@ -1,9 +1,11 @@
 // Short-lived httpOnly cookie carrying the OAuth state between /connect and
 // /callback (Polar's OAuth has no PKCE). Same pattern as Garmin.
+import type { ConnectOrigin } from "@/lib/shares-connect"
+
 export const POLAR_OAUTH_COOKIE = "polar_oauth"
 export const POLAR_OAUTH_COOKIE_PATH = "/api/integrations/polar"
 
-export type PolarOAuthState = { state: string; userId: string }
+export type PolarOAuthState = { state: string; userId: string } & ConnectOrigin
 
 export function polarCookieOptions() {
   return {
@@ -19,7 +21,7 @@ export function parsePolarOAuthState(raw: string | undefined): PolarOAuthState |
   if (!raw) return null
   try {
     const v = JSON.parse(raw) as Partial<PolarOAuthState>
-    if (typeof v.state === "string" && typeof v.userId === "string") return { state: v.state, userId: v.userId }
+    if (typeof v.state === "string" && typeof v.userId === "string") return { state: v.state, userId: v.userId, ...(v.to === "shares" ? { to: v.to } : {}) }
   } catch {
     // fall through
   }

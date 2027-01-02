@@ -3,6 +3,7 @@
 //   www.    website          app.    the app          shares.    Shares
 
 export const ROOT_DOMAIN = "w3runn3rs.com"
+export const WWW_ORIGIN = `https://www.${ROOT_DOMAIN}`
 export const APP_ORIGIN = `https://app.${ROOT_DOMAIN}`
 export const SHARES_ORIGIN = `https://shares.${ROOT_DOMAIN}`
 
@@ -18,9 +19,23 @@ export function isProductionHost(host: string | null | undefined): boolean {
   return (host ?? "").split(":")[0].endsWith(`.${ROOT_DOMAIN}`)
 }
 
+/**
+ * Whether anyone can look at Shares here, without an account. Not yet on our
+ * real domains: to open Shares to the public, make this true for them too.
+ */
+export function isSharesOpen(host: string | null | undefined): boolean {
+  return !isProductionHost(host)
+}
+
 /** /shares or /shares/…, not /shares-something. */
 export function isSharesPath(pathname: string): boolean {
   return pathname === SHARES_PATH || pathname.startsWith(`${SHARES_PATH}/`)
+}
+
+/** Signing in to use Shares: one of its pages, or connecting a watch from it. */
+export function isSharesCallback(callback: string): boolean {
+  const url = new URL(callback, APP_ORIGIN)
+  return url.origin === SHARES_ORIGIN || isSharesPath(url.pathname) || url.searchParams.get("to") === "shares"
 }
 
 /**
