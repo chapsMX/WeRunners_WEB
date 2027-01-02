@@ -8,6 +8,7 @@ import Header from "@/components/layout/Header"
 import { LangSetter } from "@/components/LangSetter"
 import { getAppLocale, getAppMessages } from "@/lib/app-i18n"
 import { SHARES_ORIGIN } from "@/lib/hosts"
+import { isSharesGuest, sharesSignIn } from "@/lib/shares-access"
 import "./shares.css"
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" })
@@ -24,13 +25,14 @@ export const viewport: Viewport = { themeColor: "#071b40" }
 
 export default async function SharesLayout({ children }: { children: ReactNode }) {
   const locale = await getAppLocale()
-  const { app, shares, nav, footer } = await getAppMessages(locale)
+  const { app, shares, nav, footer, dashboard } = await getAppMessages(locale)
+  const signInHref = (await isSharesGuest()) ? await sharesSignIn({ lang: locale }) : undefined
 
   return (
-    <NextIntlClientProvider locale={locale} messages={{ app, shares, nav, footer }}>
+    <NextIntlClientProvider locale={locale} messages={{ app, shares, nav, footer, dashboard: { devices: dashboard.devices } }}>
       <LangSetter locale={locale} />
       <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false} disableTransitionOnChange>
-        <Header shares />
+        <Header shares signInHref={signInHref} />
         <div className={`shares ${archivo.variable}`}>
           <main>{children}</main>
         </div>

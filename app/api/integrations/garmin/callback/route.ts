@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { connectReturnUrl } from "@/lib/shares-connect"
 import {
   ACTIVITY_EXPORT,
   deleteGarminRegistration,
@@ -18,14 +19,6 @@ import {
   parseOAuthState,
 } from "@/lib/garmin/oauth-state"
 
-function finish(request: NextRequest, result: GarminResult) {
-  const url = new URL("/dashboard", request.url)
-  url.searchParams.set("garmin", result)
-  const response = NextResponse.redirect(url)
-  response.cookies.delete({ name: GARMIN_OAUTH_COOKIE, path: GARMIN_OAUTH_COOKIE_PATH })
-  return response
-}
-
 // Step 2 of Garmin OAuth2 PKCE: validate state, exchange the code server-side,
 // resolve the stable Garmin user id + permissions, store the connection.
 export async function GET(request: NextRequest) {
@@ -36,12 +29,19 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams
   const stored = parseOAuthState(request.cookies.get(GARMIN_OAUTH_COOKIE)?.value)
+  const home = await connectReturnUrl(request, session.user.id, stored)
+  const finish = (result: GarminResult) => {
+    home.searchParams.set("garmin", result)
+    const response = NextResponse.redirect(home)
+    response.cookies.delete({ name: GARMIN_OAUTH_COOKIE, path: GARMIN_OAUTH_COOKIE_PATH })
+    return response
+  }
   if (!stored || stored.state !== params.get("state") || stored.userId !== session.user.id) {
-    return finish(request, "invalid_state")
+    return finish("invalid_state")
   }
 
   const code = params.get("code")
-  if (!code) return finish(request, "denied")
+  if (!code) return finish("denied")
 
   try {
     const tokens = await exchangeCode(code, stored.verifier)
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     // One Garmin account ↔ one W3Runn3rs account. Don't DELETE the registration
     // here: it belongs to the other user's active link.
     if (existing && existing.userId !== session.user.id && existing.isActive) {
-      return finish(request, "in_use")
+      return finish("in_use")
     }
 
     // One device provider per runner.
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
       await deleteGarminRegistration(tokens.accessToken).catch((e) =>
         console.error("[garmin/callback] cleanup DELETE registration failed", describe(e))
       )
-      return finish(request, "other_provider")
+      return finish("other_provider")
     }
 
     const now = new Date()
@@ -108,11 +108,10 @@ export async function GET(request: NextRequest) {
 
     // Only claim sharing is off when Garmin positively said so.
     return finish(
-      request,
       permissions && !permissions.includes(ACTIVITY_EXPORT) ? "connected_no_activity" : "connected"
     )
   } catch (e) {
     console.error("[garmin/callback] failed", describe(e))
-    return finish(request, "failed")
+    return finish("failed")
   }
 }

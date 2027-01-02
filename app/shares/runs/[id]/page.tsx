@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { Figure } from "@/components/shares/Figure"
 import { RunDetail } from "@/components/shares/RunDetail"
 import { getAppTranslator } from "@/lib/app-i18n"
-import { requireSharesUser, sharesLinks } from "@/lib/shares-access"
+import { requireSharesViewer, sharesLinks } from "@/lib/shares-access"
 import { descentOf, maxHeartRateOf } from "@/lib/shares/detail"
 import { sharesFormat } from "@/lib/shares/format"
 import { cadenceOf } from "@/lib/shares/route"
@@ -11,8 +11,8 @@ import { getWeekRuns, localStart } from "@/lib/shares/runs"
 
 // Running Dashboard's run page, with what every watch gives us.
 export default async function SharesRunPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireSharesUser()
-  const [{ t, locale }, runs, link, { id }] = await Promise.all([getAppTranslator("shares"), getWeekRuns(user), sharesLinks(), params])
+  const viewer = await requireSharesViewer()
+  const [{ t, locale }, runs, link, { id }] = await Promise.all([getAppTranslator("shares"), getWeekRuns(viewer, viewer.now), sharesLinks(), params])
   const at = runs.findIndex((r) => r.id === decodeURIComponent(id))
   // Last week's runs are gone, and their links go back to this week.
   if (at < 0) redirect(link("/"))
@@ -56,7 +56,7 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
       <header className="head">
         <h1>{run.title ?? type}</h1>
         <p className="soft">{lead.filter(Boolean).join(" · ")}</p>
-        {user.demo && <p className="demo">{t("demo")}</p>}
+        {viewer.demo && <p className="demo">{t("demo")}</p>}
       </header>
 
       <dl className="figs run-figs">
@@ -86,6 +86,15 @@ export default async function SharesRunPage({ params }: { params: Promise<{ id: 
         </RunDetail>
       ) : (
         <p className="soft">{t("detail.noDetail")}</p>
+      )}
+
+      {viewer.guest && (
+        <section className="box run-join">
+          <h2>{t("guest.runTitle")}</h2>
+          <Link href={`${link("")}#connect`} className="btn">
+            {t("guest.connect")}
+          </Link>
+        </section>
       )}
     </>
   )

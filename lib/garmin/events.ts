@@ -4,7 +4,7 @@
 // again from the retry cron. Ingest is idempotent (upserts), so a retry is safe.
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@prisma/client"
-import { saveSharesGarminRuns } from "@/lib/shares/garmin"
+import { saveSharesGarminRuns, saveSharesOnlyGarminRuns, splitSharesOnly } from "@/lib/shares/garmin"
 import { ingestGarminPayload, stripActivityDetailSamples, type PayloadSummary } from "./ingest"
 
 export const MAX_EVENT_ATTEMPTS = 5
@@ -26,14 +26,19 @@ export async function processGarminEvent(
   if (!event) return { ok: false, error: "event not found" }
 
   try {
-    const summary = await prisma.$transaction((tx) => ingestGarminPayload(tx, event.payload), {
+    // Runs of people who only use Shares never reach the app's tables.
+    const { rest, own } = await splitSharesOnly(event.payload)
+    const summary = await prisma.$transaction((tx) => ingestGarminPayload(tx, rest), {
       maxWait: 15_000, // Neon may need to wake the compute (default is 2 s)
       timeout: 30_000,
     })
     // Shares keeps this week's samples of its own runners. Never throws.
-    await saveSharesGarminRuns(event.payload)
+    await saveSharesGarminRuns(rest)
+    await saveSharesOnlyGarminRuns(own)
+    if (own.length > 0) summary.shares_only = own.length
     // Activity Details carry the full GPS track: once the shape is saved, drop it.
-    const stripped = stripActivityDetailSamples(event.payload)
+    // Nothing at all stays of the runs that only belong in Shares.
+    const stripped = stripActivityDetailSamples(rest)
     await prisma.garminWebhookEvent.update({
       where: { id: eventId },
       data: {

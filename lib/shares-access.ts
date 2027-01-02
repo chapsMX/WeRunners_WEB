@@ -1,34 +1,90 @@
-// Server-only: who can open Shares. While it's being built, only superadmins
-// (User.role = ADMIN) and the demo account (SharesProfile.demo, set by hand in the
-// database); everyone else gets a 404.
+// Server-only: who can open Shares. Where it's open (isSharesOpen), anyone: with
+// an account (no beta gate, no onboarding, no club) they see their own week, and
+// without one, the sample week. Elsewhere, while it's being built, only
+// superadmins (User.role = ADMIN) and the demo account (SharesProfile.demo, set
+// by hand in the database); everyone else gets a 404.
 import { cache } from "react"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
-import { APP_ORIGIN, isSharesHost, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
+import { APP_ORIGIN, isSharesHost, isSharesOpen, SHARES_ORIGIN, SHARES_PATH } from "@/lib/hosts"
 import { prisma } from "@/lib/prisma"
+import type { Brand } from "@/components/brand-logos"
+import { showcaseTime } from "@/lib/shares/demo"
+import { offsetOf } from "@/lib/shares/week"
 
-/** The signed-in runner. Every Shares page calls it: a layout alone doesn't guard its pages. */
-export const requireSharesUser = cache(async () => {
-  const requestHeaders = await headers()
-  const session = await auth.api.getSession({ headers: requestHeaders })
+export type SharesViewer = {
+  id: string
+  timezone: string
+  connectedProvider: string | null
+  /** Sees the sample week instead of runs of their own. */
+  demo: boolean
+  /** Has no account, or isn't signed in. */
+  guest: boolean
+  /** The moment their week is seen at. */
+  now: Date
+}
+
+const getSession = cache(async () => auth.api.getSession({ headers: await headers() }))
+
+/** The app's sign-in page, which brings them back to Shares. */
+export async function sharesSignIn(params: { lang?: string } = {}): Promise<string> {
+  const onShares = isSharesHost((await headers()).get("host"))
+  const query = new URLSearchParams({ callbackUrl: onShares ? SHARES_ORIGIN : SHARES_PATH, ...params })
+  return `${onShares ? APP_ORIGIN : ""}/auth/sign-in?${query}`
+}
+
+/** Where each brand's "Connect" goes. In the app: the providers only return there. */
+export async function sharesConnectLinks(lang: string): Promise<(brand: Brand) => string> {
+  const origin = isSharesHost((await headers()).get("host")) ? APP_ORIGIN : ""
+  return (brand) => `${origin}/api/integrations/${brand}/connect?to=shares&lang=${lang}`
+}
+
+/** Whether this account can use Shares on this host. */
+export async function canUseShares(host: string | null, userId: string): Promise<boolean> {
+  if (isSharesOpen(host)) return true
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, sharesProfile: { select: { demo: true } } },
+  })
+  return user?.role === "ADMIN" || user?.sharesProfile?.demo === true
+}
+
+/** From here on, the samples of their runs are kept (lib/shares/runs). */
+export async function ensureSharesProfile(userId: string): Promise<void> {
+  await prisma.sharesProfile.createMany({ data: { userId }, skipDuplicates: true })
+}
+
+/** For the header, which every Shares page has. */
+export const isSharesGuest = async () => !(await getSession())
+
+/** Who is looking. Every Shares page calls it: a layout alone doesn't guard its pages. */
+export const requireSharesViewer = cache(async (): Promise<SharesViewer> => {
+  const [session, requestHeaders] = await Promise.all([getSession(), headers()])
+  const host = requestHeaders.get("host")
+  // Where they are now, when we know: their week starts on their own Sunday.
+  const localTimezone = requestHeaders.get("x-vercel-ip-timezone")
   if (!session) {
     // The middleware only sees that there's a cookie; this one has expired.
-    const onShares = isSharesHost(requestHeaders.get("host"))
-    const callback = encodeURIComponent(onShares ? SHARES_ORIGIN : SHARES_PATH)
-    redirect(`${onShares ? APP_ORIGIN : ""}/auth/sign-in?callbackUrl=${callback}`)
+    if (!isSharesOpen(host)) redirect(await sharesSignIn())
+    const timezone = localTimezone ?? "America/Mexico_City"
+    const now = new Date()
+    return { id: "", timezone, connectedProvider: null, demo: true, guest: true, now: showcaseTime(now, offsetOf(timezone, now)) }
   }
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, role: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } } },
+    select: { id: true, timezone: true, connectedProvider: true, sharesProfile: { select: { demo: true } } },
   })
-  const demo = user?.sharesProfile?.demo ?? false
-  if (!user || (user.role !== "ADMIN" && !demo)) notFound()
-  // First visit: from here on, the samples of their runs are kept (lib/shares/runs).
-  if (!user.sharesProfile) {
-    await prisma.sharesProfile.createMany({ data: { userId: user.id }, skipDuplicates: true })
+  if (!user || !(await canUseShares(host, user.id))) notFound()
+  if (!user.sharesProfile) await ensureSharesProfile(user.id)
+  return {
+    id: user.id,
+    timezone: localTimezone ?? user.timezone,
+    connectedProvider: user.connectedProvider,
+    demo: user.sharesProfile?.demo ?? false,
+    guest: false,
+    now: new Date(),
   }
-  return { id: user.id, name: user.name, timezone: user.timezone, connectedProvider: user.connectedProvider, demo }
 })
 
 /** Builds links inside Shares: /x on its own domain, /shares/x on localhost and previews. */

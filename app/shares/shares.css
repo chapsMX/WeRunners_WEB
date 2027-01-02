@@ -53,6 +53,36 @@
 .shares .box { border: 1px solid var(--rule); background: #0a2150; padding: 20px; max-width: 560px; }
 .shares .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin-top: 16px; background: var(--green); color: #06230a; font-weight: 680; }
 
+.shares [role="status"] { margin-bottom: 20px; }
+.shares .device { margin-top: 48px; }
+.shares .empty + .device { margin-top: 0; }
+.shares .device .quiet { display: block; margin-top: 16px; }
+.shares .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.shares .confirm p { flex-basis: 100%; }
+.shares .confirm button { height: 44px; padding: 0 16px; border: 1px solid var(--rule); font-weight: 620; }
+.shares .confirm .danger { border-color: #ff8f8f; color: #ffb3b3; }
+.shares .confirm button:disabled { opacity: .5; }
+
+/* The public home: what visitors see around the sample week */
+.shares .beta { display: inline-block; vertical-align: middle; border: 1px solid var(--rule); background: var(--raise); color: var(--soft); font-size: 13px; line-height: 1.5; font-weight: 620; font-stretch: 100%; letter-spacing: 0; padding: 2px 9px; }
+.shares .head .btn { justify-self: start; margin: 8px 0; }
+.shares .welcome { display: grid; gap: 56px; margin-top: 56px; }
+.shares .welcome > section { border-top: 1px solid var(--rule); padding-top: 28px; scroll-margin-top: 80px; }
+.shares .welcome h2 { font-size: 26px; line-height: 1.15; font-weight: 800; font-stretch: 114%; letter-spacing: -.01em; margin-bottom: 8px; }
+.shares .welcome h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.shares .welcome :is(.steps, .facts) { display: grid; gap: 24px; margin-top: 20px; }
+.shares .welcome :is(.steps, .facts) p { color: var(--soft); max-width: 52ch; }
+.shares .steps { counter-reset: step; }
+.shares .steps li { counter-increment: step; display: grid; grid-template: auto 1fr / 44px 1fr; }
+.shares .steps li::before { content: counter(step); grid-row: span 2; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 114%; color: var(--green); }
+.shares .brands { display: grid; gap: 12px; margin-top: 20px; }
+.shares .brands :is(a, .soon) { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; padding: 0 20px; border: 1px solid var(--rule); background: #0a2150; }
+.shares .brands a span:last-child { color: var(--green); font-weight: 680; }
+.shares .brands a:hover { border-color: var(--green); }
+.shares .brands .soon { color: var(--dim); background: none; }
+.shares .brands .soon b { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 760; }
+.shares .run-join { margin-top: 48px; }
+
 /* The map */
 .shares .map { position: absolute; inset: 0; overflow: hidden; }
 .shares .nogl { display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--soft); }
@@ -141,7 +171,10 @@
 .shares .run-more dt { color: var(--soft); }
 .shares .run-more dd { font-weight: 650; }
 
-@media (min-width: 640px) { .shares { --pad: 24px; } }
+@media (min-width: 640px) {
+  .shares { --pad: 24px; }
+  .shares .brands { grid-template-columns: 1fr 1fr; }
+}
 @media (min-width: 760px) {
   .shares .run-figs { display: flex; flex-wrap: wrap; gap: 20px 48px; }
   .shares .relief { height: min(66dvh, 720px); min-height: 480px; margin: 0; }
@@ -164,5 +197,9 @@
   .shares .side .figs dd { font-size: 38px; }
   .shares .run-cols { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 56px; margin-top: 44px; }
   .shares .step-key { padding-bottom: 12px; }
+  .shares .welcome { gap: 72px; margin-top: 72px; }
+  .shares .welcome h2 { font-size: 34px; }
+  .shares .welcome :is(.steps, .facts) { grid-template-columns: repeat(3, 1fr); gap: 48px; }
+  .shares .brands { grid-template-columns: repeat(4, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .shares *, .shares *::after { transition: none !important; } }

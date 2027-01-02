@@ -14,7 +14,7 @@ type Tx = Prisma.TransactionClient
 // ── Activity types ──────────────────────────────────────────
 // Only running is stored. OBSTACLE_RUN / VIRTUAL_RUN are open questions
 // (roadmap) → ignored until decided.
-const RUN_TYPES: Record<string, ActivityType> = {
+export const RUN_TYPES: Record<string, ActivityType> = {
   RUNNING: "RUN",
   STREET_RUNNING: "RUN",
   TRACK_RUNNING: "RUN",

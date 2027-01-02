@@ -1218,7 +1218,19 @@
       "signUpFailed": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
       "signInFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo."
     },
-    "accountDeleted": "Borramos tu cuenta y tus datos personales. Gracias por los kilómetros."
+    "accountDeleted": "Borramos tu cuenta y tus datos personales. Gracias por los kilómetros.",
+    "shares": {
+      "taglineLine1": "Tu carrera,",
+      "taglineLine2": "lista para compartir.",
+      "tagline": "Tu carrera, lista para compartir.",
+      "intro": "Shares convierte cada una de tus carreras en un video para tus redes, directo en tu celular.",
+      "points": {
+        "distance": "Vertical para historias y reels, horizontal para X",
+        "leaderboards": "Gratis y sin necesidad de club",
+        "loyalty": "Tu semana en Shares se borra cada domingo"
+      },
+      "join": "Crea tu cuenta"
+    }
   },
   "meta": {
     "home": {
@@ -1293,13 +1305,12 @@
     "all": "Ver todo el blog"
   },
   "shares": {
-    "introTitle": "Shares by We Runners",
+    "introTitle": "Shares by We Runners",
     "introText": "Convierte cada carrera en un video para tus redes. Se crea en tu celular: vertical para historias y reels de Instagram, horizontal para X.",
     "introData": "Shares guarda sus propios datos, aparte de We Runners, y los borra cada 7 días. Semana nueva, piernas nuevas.",
     "deviceTitle": "Tu dispositivo",
-    "deviceReady": "Ya está conectado desde We Runners. No tienes que hacer nada más.",
-    "deviceNone": "Todavía no tienes un dispositivo conectado.",
-    "deviceConnect": "Conéctalo en la app",
+    "deviceReady": "Conectado. No tienes que hacer nada más: tus carreras nuevas aparecen aquí solas.",
+    "deviceNone": "Tus carreras aparecerán aquí solas, a partir de la próxima.",
     "weekTitle": "Esta semana",
     "weekRuns": "{count, plural, one {# carrera} other {# carreras}}",
     "time": "Tiempo",
@@ -1354,6 +1365,54 @@
       "marathon": "Maratón",
       "noRoute": "Esta carrera no tiene ruta: se grabó sin GPS.",
       "noDetail": "Tu reloj solo mandó el resumen de esta carrera, sin la ruta ni las gráficas."
-    }
+    },
+    "beta": "Beta",
+    "guest": {
+      "connect": "Conecta tu reloj",
+      "weekTitle": "Tu semana",
+      "runTitle": "Así se puede ver tu próxima carrera",
+      "howTitle": "Cómo funciona",
+      "how": {
+        "connect": {
+          "title": "Conecta tu reloj",
+          "text": "Elige tu marca y dale permiso. Solo lo haces una vez."
+        },
+        "run": {
+          "title": "Sal a correr",
+          "text": "Sincroniza tu reloj y tu carrera aparece sola. Empezamos con la primera que corras después de conectarte, no con tu historial."
+        },
+        "share": {
+          "title": "Compártela",
+          "text": "Abre tu carrera, crea el video en tu celular y súbelo a Instagram o X."
+        }
+      },
+      "connectTitle": "Conéctate y a correr",
+      "connectText": "Es gratis y no necesitas club. Primero creas tu cuenta, o entras con la que ya tienes en We Runners.",
+      "brand": "Conectar",
+      "soon": "Próximamente",
+      "dataTitle": "Qué pasa con tus datos",
+      "data": {
+        "own": {
+          "title": "Solo tú los ves",
+          "text": "Usamos tu ruta, tiempo, ritmo, elevación y pulso para tus mapas y videos. Nadie más los ve, a menos que compartas el video."
+        },
+        "week": {
+          "title": "Se van cada domingo",
+          "text": "Tu semana en Shares termina el domingo a las 00:00, tu hora, y la borramos en las siguientes 24 horas."
+        },
+        "app": {
+          "title": "¿Ya usas We Runners?",
+          "text": "El resumen de tus carreras se queda allá y sigue sumando a tu club. Shares solo borra su copia."
+        }
+      }
+    },
+    "deviceSharingOff": "Garmin está conectado, pero no tiene permiso para compartir tus carreras. Vuelve a conectarlo y activa “Activity Export”.",
+    "deviceReconnect": "Volver a conectar",
+    "deviceManage": "Adminístralo en We Runners",
+    "disconnect": "Desconectar",
+    "disconnectConfirm": "Ya no llegarán carreras nuevas. Las que tienes se quedan hasta el domingo.",
+    "disconnectYes": "Sí, desconectar",
+    "disconnectNo": "Cancelar",
+    "disconnectFailed": "No pudimos desconectarlo. Intenta de nuevo."
   }
 }

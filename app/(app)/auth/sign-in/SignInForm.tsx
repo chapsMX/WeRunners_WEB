@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { authClient } from "@/lib/auth-client"
-import { safeCallback } from "@/lib/hosts"
+import { isSharesCallback, safeCallback } from "@/lib/hosts"
 
 type Mode = "signin" | "signup"
 
@@ -31,6 +31,7 @@ export default function SignInForm({
   const locale = useLocale()
   const searchParams = useSearchParams()
   const callbackUrl = safeCallback(searchParams.get("callbackUrl"))
+  const copy = isSharesCallback(callbackUrl) ? "shares." : ""
 
   // ?mode=signup (e.g. the admin's account invite email) opens on "create account".
   const [mode, setMode] = useState<Mode>(inviteClub || searchParams.get("mode") === "signup" ? "signup" : "signin")
@@ -97,7 +98,7 @@ export default function SignInForm({
       <div className="text-center mb-8 lg:hidden">
         <span className="text-brand-green font-bold text-3xl tracking-tight">WE</span>{" "}
         <span className="text-white font-bold text-3xl tracking-tight">RUNNERS</span>
-        <p className="text-white/60 text-sm mt-1">{t("tagline")}</p>
+        <p className="text-white/60 text-sm mt-1">{t(`${copy}tagline`)}</p>
       </div>
 
       {/* Card */}
@@ -147,7 +148,7 @@ export default function SignInForm({
         )}
 
         <h1 className="text-white text-2xl font-bold text-center">
-          {mode === "signin" ? t("welcomeBack") : t("join")}
+          {mode === "signin" ? t("welcomeBack") : t(`${copy}join`)}
         </h1>
 
         {/* Google */}

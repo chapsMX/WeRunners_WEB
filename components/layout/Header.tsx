@@ -25,11 +25,13 @@ const NAV_LINKS = [
 type Props = {
   /** This page in the other language, when it isn't the same path (blog posts). */
   alternateHref?: string;
-  /** On shares.: links go to the website, language is a cookie, always dark and signed in. */
+  /** On shares.: links go to the website, language is a cookie, always dark. */
   shares?: boolean;
+  /** On shares., for visitors who aren't signed in. */
+  signInHref?: string;
 };
 
-export default function Header({ alternateHref, shares = false }: Props) {
+export default function Header({ alternateHref, shares = false, signInHref }: Props) {
   const t = useTranslations();
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -52,7 +54,7 @@ export default function Header({ alternateHref, shares = false }: Props) {
   const localePath = pathname.replace(/^\/(en|es)/, "") || "/";
   const switchHref = alternateHref ?? `/${otherLocale}${localePath}`;
   // "Sign in" goes last; it carries the page's language into the app.
-  const navLinks = [...NAV_LINKS, { href: signInUrl(locale), labelKey: shares ? "nav.dashboard" : "nav.signin", app: true }];
+  const navLinks = [...NAV_LINKS, { href: signInHref ?? signInUrl(locale), labelKey: shares && !signInHref ? "nav.dashboard" : "nav.signin", app: true }];
 
   const textBase = scrolled ? "text-foreground/80 hover:text-foreground" : "text-white/90 hover:text-white";
 

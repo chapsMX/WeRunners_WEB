@@ -71,7 +71,12 @@ export function PrivacyPolicyEs() {
         Si usas Shares (<strong>shares.w3runn3rs.com</strong>), también guardamos las muestras detalladas de tus corridas
         de la semana: puntos GPS, tiempo, distancia, altitud, frecuencia cardiaca, velocidad y cadencia. Las usamos solo
         para mostrarte tu semana y crear tus videos. No suman a ningún club ni leaderboard, y nadie más las ve, a menos que
-        publiques un video que las muestre. Empezamos a guardarlas la primera vez que abres Shares.
+        publiques un video que las muestre. Empezamos a guardarlas la primera vez que abres Shares o
+        conectas tu dispositivo desde ahí.
+      </p>
+      <p>
+        Si solo usas Shares, sin perfil ni club en We Runners, tus corridas se guardan únicamente en Shares: una vez
+        procesadas, no conservamos el resumen ni el aviso que nos mandó tu proveedor.
       </p>
 
       <h3>Formularios del sitio</h3>

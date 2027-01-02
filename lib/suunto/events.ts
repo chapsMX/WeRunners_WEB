@@ -11,7 +11,9 @@ import { ingestSuuntoWorkout, isSuuntoRun, SUUNTO_RUN_TYPES, type SuuntoGear, ty
 import { parseFitPoints } from "@/lib/fit"
 import { buildRouteShape, saveActivityRoute } from "@/lib/routes"
 import { readFitSamples } from "@/lib/shares/fit"
-import { saveSharesRun } from "@/lib/shares/runs"
+import { isSharesOnly } from "@/lib/shares/only"
+import { readSuuntoRun } from "@/lib/shares/provider-runs"
+import { saveSharesOnlyRun, saveSharesRun } from "@/lib/shares/runs"
 
 export const MAX_SUUNTO_EVENT_ATTEMPTS = 5
 
@@ -31,8 +33,17 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
   const event = await prisma.suuntoWebhookEvent.findUnique({ where: { id: eventId }, select: { payload: true, eventType: true } })
   if (!event) return { ok: false, error: "event not found" }
 
+  // Someone who only uses Shares: the run goes there and the notification is emptied.
+  let sharesOnly = false
   const done = async (result: string) => {
-    await prisma.suuntoWebhookEvent.update({ where: { id: eventId }, data: { processedAt: new Date(), error: null } })
+    await prisma.suuntoWebhookEvent.update({
+      where: { id: eventId },
+      data: {
+        processedAt: new Date(),
+        error: null,
+        ...(sharesOnly ? { payload: {}, username: null, workoutKey: null } : {}),
+      },
+    })
     console.log("[suunto/events] processed", event.eventType, result)
     return { ok: true, result }
   }
@@ -42,11 +53,11 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
     if (n?.type !== "WORKOUT_CREATED") return done(`ignored_${n?.type ?? "unknown"}`)
     const workoutKey = n.workout?.workoutKey
     if (typeof n.username !== "string" || !isWorkoutKey(workoutKey)) return done("invalid")
+    const conn = await prisma.deviceConnectionSuunto.findUnique({ where: { suuntoUsername: n.username } })
+    if (conn) sharesOnly = await isSharesOnly(conn.userId)
     // Not a run per the notification → no API call needed.
     if (n.workout?.activityId != null && !isSuuntoRun(n.workout.activityId)) return done("not_running")
-
-    const conn = await prisma.deviceConnectionSuunto.findFirst({ where: { suuntoUsername: n.username, isActive: true } })
-    if (!conn) return done("unknown_user")
+    if (!conn?.isActive) return done("unknown_user")
     // null = the runner revoked us in the Suunto App (connection now inactive).
     const accessToken = await getValidAccessToken(prisma, conn)
     if (!accessToken) return done("revoked")
@@ -59,6 +70,17 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
       throw e
     }
     const gear = n.gear && typeof n.gear === "object" ? n.gear : null
+    const loadSamples = async () => {
+      const fit = await getWorkoutFit(accessToken, workoutKey)
+      return fit && readFitSamples(fit)
+    }
+    if (sharesOnly) {
+      const run = readSuuntoRun(workout as SuuntoWorkout, gear)
+      if (!run) return done("skipped_not_running")
+      await saveSharesOnlyRun({ userId: conn.userId, source: "SUUNTO", externalId: workoutKey }, run, loadSamples)
+      await prisma.deviceConnectionSuunto.update({ where: { id: conn.id }, data: { lastSyncAt: new Date() } })
+      return done("shares_only")
+    }
     const outcome = await prisma.$transaction((tx) => ingestSuuntoWorkout(tx, n.username!, workout as SuuntoWorkout, gear), {
       maxWait: 15_000,
       timeout: 30_000,
@@ -67,10 +89,7 @@ export async function processSuuntoEvent(eventId: string): Promise<{ ok: boolean
     const w = workout as SuuntoWorkout
     const route = outcome.status === "stored" && hasGps(w) ? await saveSuuntoRoute(accessToken, conn.userId, workoutKey) : null
     if (outcome.status === "stored") {
-      await saveSharesRun(conn.userId, "SUUNTO", workoutKey, async () => {
-        const fit = await getWorkoutFit(accessToken, workoutKey)
-        return fit && readFitSamples(fit)
-      })
+      await saveSharesRun(conn.userId, "SUUNTO", workoutKey, loadSamples)
     }
     return done(route ? `${result}+${route}` : result)
   } catch (e) {

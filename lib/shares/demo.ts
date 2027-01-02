@@ -111,6 +111,15 @@ function climbOf(samples: Sample[]): number {
   return Math.round(up)
 }
 
+/**
+ * When visitors see the sample week: the latest Friday evening. By then it has
+ * most of its runs, so the page never looks empty on a Sunday or a Monday.
+ */
+export function showcaseTime(now: Date, offsetSeconds: number): Date {
+  const friday = weekEnd(now, offsetSeconds).getTime() - 28 * 3_600_000
+  return new Date(friday > now.getTime() ? friday - 7 * DAY_MS : friday)
+}
+
 /** The demo runner's week so far, latest run first. There's always a run today if the plan has one. */
 export function demoWeek(now: Date, offsetSeconds: number): WeekRun[] {
   const sunday = weekEnd(now, offsetSeconds).getTime() - 7 * DAY_MS

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
 import { routing } from "./i18n/routing"
 import { AMBASSADOR_APPLY_PATH, AMBASSADOR_INTENT_COOKIE, AMBASSADOR_INTENT_MAX_AGE } from "./lib/ambassador-intent"
-import { APP_ORIGIN, isProductionHost, isSharesHost, isSharesPath, SHARES_ORIGIN, SHARES_PATH } from "./lib/hosts"
+import { APP_ORIGIN, isProductionHost, isSharesHost, isSharesOpen, isSharesPath, SHARES_ORIGIN, SHARES_PATH } from "./lib/hosts"
 import { findLegacySession, SESSION_COOKIE_PREFIX, upgradeBrowserCookies, upgradeRequestCookies } from "./lib/session-cookie"
 import { APP_LOCALE_COOKIE, APP_LOCALE_MAX_AGE, isAppLocale } from "./lib/app-locale"
 
@@ -69,7 +69,7 @@ function handleAppRequest(request: NextRequest): NextResponse {
   // Checa solo la existencia de la cookie — sin DB, edge-compatible.
   // La validación real de sesión + beta gate ocurre en (protected)/layout.tsx
   const hasSession = hasSessionCookie(request)
-  const isPublic = isPublicAppPath(pathname)
+  const isPublic = isPublicAppPath(pathname) || (isSharesPath(pathname) && isSharesOpen(request.headers.get("host")))
 
   if (!isPublic && !hasSession) {
     const signInUrl = new URL("/auth/sign-in", request.url)
@@ -120,7 +120,7 @@ function setAmbassadorIntentCookie(response: NextResponse) {
 // shares its session cookie and sends the runner back here.
 function handleSharesRequest(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl
-  if (!hasSessionCookie(request)) {
+  if (!hasSessionCookie(request) && !isSharesOpen(request.headers.get("host"))) {
     const signIn = new URL("/auth/sign-in", APP_ORIGIN)
     signIn.searchParams.set("callbackUrl", `${SHARES_ORIGIN}${pathname}${search}`)
     return NextResponse.redirect(signIn)
