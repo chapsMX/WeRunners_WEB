@@ -182,7 +182,9 @@ export function VideoDialog({ run, shape, clubsHref, onClose }: Props) {
     try {
       const made = await film(stage, words, reel.current!, stop.signal, (part) => setStep({ at: "making", percent: Math.floor(part * 100) }))
       if (stop.signal.aborted) return
-      const file = new File([made.file], `we-runners-${run.dateKey}.mp4`, { type: "video/mp4" })
+      // we-runners-2026-12-31-es-ver.mp4
+      const name = `we-runners-${run.dateKey}-${locale}-${wide ? "hor" : "ver"}.mp4`
+      const file = new File([made.file], name, { type: "video/mp4" })
       madeUrl.current = URL.createObjectURL(file)
       setStep({ at: "done", url: madeUrl.current, file, silent: made.silent })
     } catch (e) {
